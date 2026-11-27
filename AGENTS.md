@@ -21,6 +21,15 @@ bun run dev:api    # start the API
 
 See `apps/web/README.md` and `apps/api/README.md` for app-specific details.
 
+## Scope of the AGENTS.md files
+
+- This root `AGENTS.md` holds the rules shared by **all** apps. They always apply.
+- Each app has its own `AGENTS.md` with the rules that only apply to it:
+  - [`apps/api/AGENTS.md`](apps/api/AGENTS.md): API rules (module organization, layers, database, tests).
+  - [`apps/web/AGENTS.md`](apps/web/AGENTS.md): web rules (components, layout, design tokens).
+- When working inside an app, follow the root file **and** that app's file. If they conflict, the app's file wins for that app only.
+- A new app must come with its own `AGENTS.md` and be listed here.
+
 ## Code
 
 - Do not write comments in code (no `//`, `/* */`, JSDoc or commented-out code). Code must explain itself through clear names and small functions.
