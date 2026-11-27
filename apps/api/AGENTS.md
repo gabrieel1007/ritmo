@@ -4,7 +4,9 @@ Rules for `apps/api`. The root `AGENTS.md` rules also apply here.
 
 ## README
 
-- After every change, check whether `apps/api/README.md` is still accurate: stack, setup steps, environment variables, scripts, structure, database tables and documentation links.
+- `apps/api/README.md` must stay **short and easy to read**: what the API is, stack, how to run it from a fresh clone, environment variables, scripts, troubleshooting and links.
+- Architecture, project structure, database model, API contract and Docker details live in **this file**, not in the README.
+- After every change, check whether the README is still accurate (setup steps, environment variables, scripts, links).
 - If it needs an update, make it and **tell the user** what changed in the README and why.
 - If it does not need an update, say nothing about it.
 
@@ -23,8 +25,63 @@ bun dev                # start the API in watch mode
 bun run db:generate    # generate a migration from the Drizzle schema
 bun run db:migrate     # apply migrations
 bun run db:studio      # open Drizzle Studio
-docker compose up -d   # start the local Postgres
+docker compose up -d postgres   # start only the local Postgres
 ```
+
+## Project structure
+
+```
+apps/api/
+├── src/
+│   ├── app.ts                  Creates the Elysia app: docs, shared plugins, /health and the modules under /api
+│   ├── index.ts                Starts the server (app.listen) and closes the database on SIGINT/SIGTERM
+│   ├── env.ts                  Environment variables validated with Zod (the app fails on startup if invalid)
+│   └── modules/
+│       ├── shared/
+│       │   ├── shared.module.ts            Global plugins (error handler)
+│       │   ├── database/
+│       │   │   ├── index.ts                Drizzle instance (db), postgres client and Database type
+│       │   │   ├── schema.ts               Tables, enums, indexes, checks and relations
+│       │   │   └── queries/
+│       │   │       └── goals-progress.query.ts   Weekly progress per goal, reused by goals and week
+│       │   ├── docs/openapi-docs.ts        OpenAPI (Scalar) in pt-BR, protected by Basic Auth
+│       │   ├── errors/
+│       │   │   ├── app-error.ts            AppError and the ErrorCode union
+│       │   │   ├── error-handler.ts        Global onError: AppError, validation, 404 and 500
+│       │   │   └── database-error.ts       isUniqueViolation(error, constraint)
+│       │   ├── helpers/
+│       │   │   ├── calendar.ts             Timezone parsing, local date, week (Sunday to Saturday)
+│       │   │   ├── week-progress.ts        summarizeWeek: completed, total, percentage, isClosed
+│       │   │   ├── rate-limiter.ts         In-memory fixed window limiter
+│       │   │   ├── mailer.ts               sendEmail (logs to the console for now)
+│       │   │   └── user-presenter.ts       presentUser and getInitials
+│       │   └── interfaces/
+│       │       ├── calendar.interface.ts   CalendarWeek
+│       │       └── responses.interface.ts  Response shapes (user, goal progress, summary, history, errors)
+│       ├── auth/                   Sign up, sign in, sign out, password reset, sessions, auth guard (guards/)
+│       ├── users/                  GET /me
+│       ├── goals/                  Goals CRUD, mark and undo completions
+│       └── week/                   GET /week
+├── test/                       Tests by module and type (see Tests)
+├── drizzle/                    Generated SQL migrations and their snapshots
+├── Dockerfile                  API image
+├── .dockerignore               Keeps node_modules, tests, .env and database files out of the image
+├── compose.yml                 Postgres + API
+├── compose.example.yml         Template of compose.yml
+├── drizzle.config.ts           drizzle-kit config (schema path, migrations folder, DATABASE_URL)
+├── bunfig.toml                 Test preload
+├── .env.example                Environment variables template
+└── package.json                Scripts and dependencies
+```
+
+### Modules and their use cases
+
+| Module | Prefix | Commands | Queries | Extra |
+| --- | --- | --- | --- | --- |
+| `auth` | `/api/auth` | `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `reset-password` | `validate-reset-token` | `guards/auth.guard.ts`, exports `authGuard` |
+| `users` | `/api/me` | — | `get-me` | — |
+| `goals` | `/api/goals` | `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` | `list-goals` | — |
+| `week` | `/api/week` | — | `get-week` | — |
 
 ## Architecture
 
@@ -196,6 +253,35 @@ Authentication code (sessions, password hashing, auth guard) lives in the `auth`
 - Tags in use: `Autenticação`, `Usuários`, `Metas`, `Semana`, `Saúde`. A new tag must also be listed in `shared/docs/openapi-docs.ts`.
 - `/openapi` and `/openapi/json` require Basic Auth with `USER_OPENAPI` and `PASSWORD_OPENAPI`. API routes are not affected.
 
+## API contract
+
+All routes are under `/api`, except `/health` and the docs (`/openapi`, `/openapi/json`).
+
+- **Session**: sign up and sign in set the `ritmo_session` cookie (`httpOnly`, `SameSite=Lax`, `Secure` in production, 30 days). Protected routes use `authGuard` and return `401 UNAUTHORIZED` (no cookie) or `401 SESSION_EXPIRED`.
+- **Timezone**: the client sends `X-Timezone` (IANA name). The guard validates it, updates `users.timezone` when it changes and builds the `calendar` week.
+- **Responses**: always a JSON object (never a top-level array), camelCase keys, UUID v7 ids, days as `YYYY-MM-DD` in the user timezone and moments as ISO 8601 UTC. `204` has no body.
+- **Errors**: `{ "code": ErrorCode, "message": string, ...details }`. The client decides the text from `code`; `message` is for developers, in English.
+
+| Method | Route | Login | Success | Errors |
+| --- | --- | --- | --- | --- |
+| `GET` | `/health` | — | `200` | — |
+| `POST` | `/api/auth/sign-up` | — | `201 { user }` | `409 EMAIL_TAKEN`, `422` |
+| `POST` | `/api/auth/sign-in` | — | `200 { user }` | `401 INVALID_CREDENTIALS`, `409 GOOGLE_ONLY_ACCOUNT`, `429 TOO_MANY_ATTEMPTS`, `422` |
+| `POST` | `/api/auth/sign-out` | ✅ | `204` | `401` |
+| `POST` | `/api/auth/password/forgot` | — | `202 { resendAvailableAt }` | `429 RESEND_COOLDOWN`, `422` |
+| `GET` | `/api/auth/password/reset/:token` | — | `200 { email }` | `410 RESET_TOKEN_EXPIRED` |
+| `POST` | `/api/auth/password/reset` | — | `204` | `410 RESET_TOKEN_EXPIRED`, `422` |
+| `GET` | `/api/me` | ✅ | `200 { user }` | `401` |
+| `GET` | `/api/week` | ✅ | `200 { today, weekStart, weekEnd, nextWeekStart, summary, goals, history }` | `401` |
+| `GET` | `/api/goals` | ✅ | `200 { summary: { goalsCount, totalWeeklyFrequency }, goals }` | `401` |
+| `POST` | `/api/goals` | ✅ | `201 { goal, summary }` | `409 GOAL_TITLE_TAKEN`, `422`, `401` |
+| `PATCH` | `/api/goals/:goalId` | ✅ | `200 { goal, summary }` | `404 GOAL_NOT_FOUND`, `409 GOAL_TITLE_TAKEN`, `422`, `401` |
+| `DELETE` | `/api/goals/:goalId` | ✅ | `204` | `404 GOAL_NOT_FOUND`, `401` |
+| `POST` | `/api/goals/:goalId/completions` | ✅ | `201 { completion, goal, summary }` | `404 GOAL_NOT_FOUND`, `409 ALREADY_DONE_TODAY`, `409 GOAL_ALREADY_COMPLETED`, `401` |
+| `DELETE` | `/api/goals/:goalId/completions/:completionId` | ✅ | `200 { goal, summary }` | `404 COMPLETION_NOT_FOUND`, `422 COMPLETION_NOT_IN_CURRENT_WEEK`, `401` |
+
+Limits: sign in allows 5 attempts per 15 minutes (per IP and email); a new reset link for the same email only after 60 seconds. Both limiters keep state in memory.
+
 ## Conventions
 
 - File names: kebab-case with the layer as suffix (`create-goal.handler.ts`, `goals.repository.ts`).
@@ -209,11 +295,124 @@ Authentication code (sessions, password hashing, auth guard) lives in the `auth`
 - Dates: store `timestamptz`; compute "today" and the week (Sunday to Saturday) with the user timezone.
 - Authentication is implemented by hand (no auth libraries): argon2id with `Bun.password`, session and reset tokens stored only as SHA-256 hashes.
 
-## Database
+## Database model
+
+PostgreSQL 17 with Drizzle ORM. `src/modules/shared/database/schema.ts` is the single source of truth; migrations in `drizzle/` are generated from it.
+
+### Diagram
+
+```mermaid
+erDiagram
+    users ||--o{ accounts : "signs in with"
+    users ||--o{ sessions : "has"
+    users ||--o{ password_reset_tokens : "requests"
+    users ||--o{ goals : "owns"
+    goals ||--o{ goal_completions : "is marked in"
+    users ||--o{ goal_completions : "marks"
+```
+
+### Tables
+
+**`users`**
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | `uuid` PK | UUID v7 generated by the API |
+| `name` | `text` | Not null. Used for the avatar initials |
+| `email` | `text` | Not null, **unique** (`users_email_unique`). Always stored in lowercase |
+| `timezone` | `text` | Not null, default `America/Sao_Paulo`. Updated from the `X-Timezone` header |
+| `created_at`, `updated_at` | `timestamptz` | `updated_at` is refreshed on every update |
+
+**`accounts`**: how a user signs in.
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | `uuid` PK | |
+| `user_id` | `uuid` FK → `users` | `on delete cascade` |
+| `provider` | enum `auth_provider` | `password` or `google` |
+| `provider_account_id` | `text` | The email for `password`, the Google `sub` for `google` |
+| `password_hash` | `text` null | argon2id. Check `accounts_password_hash_ck`: present **only** for `password` |
+| `created_at`, `updated_at` | `timestamptz` | |
+
+Unique: `(provider, provider_account_id)` and `(user_id, provider)` (one account per provider per user).
+
+**`sessions`**
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | `uuid` PK | |
+| `user_id` | `uuid` FK → `users` | `on delete cascade`, indexed |
+| `token_hash` | `text` | **Unique**. SHA-256 of the cookie token; the token itself is never stored |
+| `expires_at` | `timestamptz` | 30 days after creation |
+| `created_at` | `timestamptz` | |
+
+**`password_reset_tokens`**
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | `uuid` PK | |
+| `user_id` | `uuid` FK → `users` | `on delete cascade` |
+| `token_hash` | `text` | **Unique**. SHA-256 of the token sent by email |
+| `expires_at` | `timestamptz` | 1 hour after creation |
+| `used_at` | `timestamptz` null | Set when used or when a newer link is requested |
+| `created_at` | `timestamptz` | Index `(user_id, created_at)` |
+
+**`goals`**
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | `uuid` PK | |
+| `user_id` | `uuid` FK → `users` | `on delete cascade` |
+| `title` | `text` | Not blank (`goals_title_not_blank_ck`). **Unique per user, case-insensitive**: index `goals_user_title_uq` on `(user_id, lower(title))` |
+| `weekly_frequency` | `smallint` | Check `goals_weekly_frequency_ck`: between 1 and 7 |
+| `created_at`, `updated_at` | `timestamptz` | Goals are listed by `created_at` |
+
+**`goal_completions`**: each time a goal was marked as done.
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | `uuid` PK | |
+| `goal_id` | `uuid` FK → `goals` | `on delete cascade`: deleting a goal deletes its completions |
+| `user_id` | `uuid` FK → `users` | `on delete cascade`. Denormalized to query the week by user |
+| `completed_on` | `date` | Local day of the user (in `users.timezone`) |
+| `completed_at` | `timestamptz` | Exact moment, shown as "às 19:05" |
+
+Unique `goal_completions_goal_day_uq` on `(goal_id, completed_on)`: **at most one completion per goal per day**, even with double clicks or two devices. Index `(user_id, completed_on)` for the week queries.
+
+### Derived data (not stored)
+
+| Value | How it is computed |
+| --- | --- |
+| Week | Sunday to Saturday around "today" in the user timezone (`helpers/calendar.ts`) |
+| `completedCount` | Completions of the goal with `completed_on` inside the week |
+| `doneToday` | A completion exists with `completed_on = today` |
+| `isCompleted` | `completedCount >= weekly_frequency` |
+| Week summary | `completed = Σ min(completedCount, weekly_frequency)`, `total = Σ weekly_frequency`, `percentage = round(completed / total × 100)`, `isClosed = total > 0 && completed >= total` |
+
+The per-goal progress query lives in `shared/database/queries/goals-progress.query.ts` and is reused by the `goals` and `week` repositories.
+
+### Rules
 
 - The Drizzle schema is the only place where tables are defined.
-- Every schema change goes through `bun run db:generate`; never edit a generated migration by hand.
-- Constraints that protect business rules live in the database too (unique indexes, checks, cascades).
+- Every schema change: edit `schema.ts` → `bun run db:generate` → review the SQL in `drizzle/` → `bun run db:migrate`. Never edit a generated migration by hand.
+- Migrations are idempotent: drizzle-kit records applied ones in `drizzle.__drizzle_migrations` and only applies pending ones.
+- Constraints that protect business rules live in the database too (unique indexes, checks, cascades). Handlers check first to return a friendly error; the constraint is the safety net for races (see `isUniqueViolation`).
+- Deleting a goal is a hard delete with cascade. There is no soft delete.
+
+## Docker
+
+| File | Role |
+| --- | --- |
+| `Dockerfile` | Two stages on `oven/bun:1.3-alpine`: install dependencies, then copy `src/`, `drizzle/` and configs. Runs as the non-root `bun` user, exposes `3333`, healthcheck on `/health` |
+| `.dockerignore` | Excludes `node_modules`, `docker/` (database files), `test/`, `.env` and docs from the build context |
+| `compose.yml` | `postgres` (healthcheck, data in `./docker/pgdata`) and `api` (built from this folder) |
+| `compose.example.yml` | Template of `compose.yml`; keep both in sync |
+
+- The build context is `apps/api` (local build); the image is tagged `ritmo-api:local`.
+- `api` reads `.env` (`env_file`), but `DATABASE_URL` and `PORT` are set in `environment` so the container reaches the `postgres` service.
+- `api` runs `bun run db:migrate && exec bun src/index.ts`: pending migrations first, then the server. `exec` makes the API the main process, so it receives `SIGTERM` and closes the database connections.
+- `api` starts only when `postgres` is healthy. Both restart `unless-stopped`.
+- For development, start only the database: `docker compose up -d postgres`.
 
 ## Tests
 
@@ -326,7 +525,7 @@ describe("POST /api/goals", () => {
 
 ### Commands
 
-The local Postgres must be running for integration and e2e tests (`docker compose up -d`).
+The local Postgres must be running for integration and e2e tests (`docker compose up -d postgres`).
 
 ```bash
 bun run test               # all tests
@@ -337,7 +536,7 @@ bun run test:e2e
 
 ## Before committing
 
-1. Make sure the local Postgres is running (`docker compose up -d` in `apps/api`).
+1. Make sure the local Postgres is running (`docker compose up -d postgres` in `apps/api`).
 2. Run the whole suite from `apps/api`: `bun run test`.
 3. **If any test fails, do not commit.** Stop and tell the user:
    - which tests failed (file and test name);
