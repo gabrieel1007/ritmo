@@ -1,7 +1,7 @@
 import { Elysia } from "elysia";
 import { authModule } from "./modules/auth/auth.module";
 import { goalsModule } from "./modules/goals/goals.module";
-import { openapiDocs } from "./modules/shared/docs/openapi-docs";
+import { openapiDocs } from "./modules/shared/openapi/docs";
 import { sharedModule } from "./modules/shared/shared.module";
 import { usersModule } from "./modules/users/users.module";
 import { weekModule } from "./modules/week/week.module";

@@ -42,7 +42,7 @@ apps/api/
 │       │   ├── database/
 │       │   │   ├── index.ts                Drizzle instance (db), postgres client and Database type
 │       │   │   └── schema.ts               Tables, enums, indexes, checks and relations
-│       │   ├── docs/openapi-docs.ts        OpenAPI (Scalar) in pt-BR, protected by Basic Auth
+│       │   ├── openapi/docs.ts             OpenAPI (Scalar) in pt-BR, protected by Basic Auth
 │       │   ├── errors/
 │       │   │   ├── app-error.ts            AppError and the ErrorCode union
 │       │   │   ├── error-handler.ts        Global onError: AppError, validation, 404 and 500
@@ -231,7 +231,7 @@ modules/shared/
 ├── database/
 │   ├── index.ts            Drizzle instance (db) and Database type
 │   └── schema.ts           Tables, indexes and relations
-├── docs/                   OpenAPI docs plugin, protected by Basic Auth (USER_OPENAPI / PASSWORD_OPENAPI)
+├── openapi/                OpenAPI docs plugin, protected by Basic Auth (USER_OPENAPI / PASSWORD_OPENAPI)
 ├── errors/                 AppError, ErrorCode, error handler, database error helpers
 ├── helpers/                Calendar and timezone, week progress, rate limiter, mailer, user presenter
 └── interfaces/             Endpoint response interfaces
@@ -251,7 +251,7 @@ Authentication code (sessions, password hashing, auth guard) lives in the `auth`
 - Every route has `detail` with `summary`, `description` and `tags` for the OpenAPI docs at `/openapi`.
 - The OpenAPI texts (`summary`, `description`, tag names and the API description) are written in **pt-BR**, because they are read by people in the docs page. Code identifiers stay in English.
 - Every `description` follows the same layout, written as an array of lines joined with `"\n"`: one sentence about what the route does → `**Requer login**` (protected routes) → `**Regras**` → `**Resposta**` (fields, when useful) → `**Respostas**` (each status with its error code).
-- Tags in use: `Autenticação`, `Usuários`, `Metas`, `Semana`, `Saúde`. A new tag must also be listed in `shared/docs/openapi-docs.ts`.
+- Tags in use: `Autenticação`, `Usuários`, `Metas`, `Semana`, `Saúde`. A new tag must also be listed in `shared/openapi/docs.ts`.
 - `/openapi` and `/openapi/json` require Basic Auth with `USER_OPENAPI` and `PASSWORD_OPENAPI`. API routes are not affected.
 
 ## API contract
