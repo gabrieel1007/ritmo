@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "bun:test";
-import { addDays, getCalendarWeek } from "../../../src/modules/shared/helpers/calendar";
 import { db } from "../../../src/modules/shared/database";
+import { addDays, getCalendarWeek } from "../../../src/modules/shared/helpers/calendar";
 import { createSignedInClient } from "../../setup/auth-session";
 import { createCompletion } from "../../setup/factories";
 import type { TestClient } from "../../setup/test-client";
@@ -14,7 +14,8 @@ describe("DELETE /api/goals/:goalId/completions/:completionId", () => {
 
   beforeEach(async () => {
     ({ client } = await createSignedInClient());
-    goalId = (await client.post("/api/goals", { title: "Meditar", weeklyFrequency: 5 })).body.goal.id;
+    goalId = (await client.post("/api/goals", { title: "Meditar", weeklyFrequency: 5 })).body.goal
+      .id;
   });
 
   const completeGoal = async () =>

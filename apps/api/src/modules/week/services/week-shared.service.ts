@@ -1,9 +1,6 @@
 import type { CalendarWeek } from "@ritmo/schemas";
 import { summarizeWeek } from "../../goals/helpers/week-progress";
-import type {
-  GoalsProgressReader,
-  WeekRepositoryInterface,
-} from "../interfaces/week.interface";
+import type { GoalsProgressReader, WeekRepositoryInterface } from "../interfaces/week.interface";
 
 export class WeekSharedService {
   constructor(

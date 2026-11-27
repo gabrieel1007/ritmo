@@ -21,24 +21,11 @@ const goalsSharedService = new GoalsSharedService(goalsRepository);
 
 export const goalsModule = new Elysia({ name: "goals", prefix: "/goals" })
   .use(listGoalsController(new ListGoalsHandler(goalsRepository), authGuard))
-  .use(
-    createGoalController(
-      new CreateGoalHandler(goalsRepository, goalsSharedService),
-      authGuard,
-    ),
-  )
-  .use(
-    updateGoalController(
-      new UpdateGoalHandler(goalsRepository, goalsSharedService),
-      authGuard,
-    ),
-  )
+  .use(createGoalController(new CreateGoalHandler(goalsRepository, goalsSharedService), authGuard))
+  .use(updateGoalController(new UpdateGoalHandler(goalsRepository, goalsSharedService), authGuard))
   .use(deleteGoalController(new DeleteGoalHandler(goalsRepository), authGuard))
   .use(
-    completeGoalController(
-      new CompleteGoalHandler(goalsRepository, goalsSharedService),
-      authGuard,
-    ),
+    completeGoalController(new CompleteGoalHandler(goalsRepository, goalsSharedService), authGuard),
   )
   .use(
     undoCompletionController(

@@ -1,5 +1,5 @@
-import { and, asc, between, count, eq, ne, sql } from "drizzle-orm";
 import type { CalendarWeek, CreateGoalDto, UpdateGoalDto } from "@ritmo/schemas";
+import { and, asc, between, count, eq, ne, sql } from "drizzle-orm";
 import type { Database } from "../../shared/database";
 import { goalCompletions, goals } from "../../shared/database/schema";
 import type { GoalsRepositoryInterface } from "../interfaces/goals.interface";
@@ -117,8 +117,6 @@ export class GoalsRepository implements GoalsRepositoryInterface {
   }
 
   async deleteCompletion(completionId: string) {
-    await this.database
-      .delete(goalCompletions)
-      .where(eq(goalCompletions.id, completionId));
+    await this.database.delete(goalCompletions).where(eq(goalCompletions.id, completionId));
   }
 }

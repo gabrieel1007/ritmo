@@ -1,5 +1,5 @@
-import { Elysia, type ValidationError } from "elysia";
 import type { ErrorResponse, ValidationErrorField } from "@ritmo/schemas";
+import { Elysia, type ValidationError } from "elysia";
 import { AppError } from "./app-error";
 
 const toValidationFields = (error: Readonly<ValidationError>): ValidationErrorField[] =>

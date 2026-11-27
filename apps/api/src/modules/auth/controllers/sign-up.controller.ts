@@ -1,13 +1,10 @@
-import { Elysia } from "elysia";
 import { signUpSchema } from "@ritmo/schemas";
+import { Elysia } from "elysia";
 import { parseTimezone } from "../../shared/helpers/calendar";
 import { presentUser } from "../../users/helpers/user-presenter";
 import { SignUpCommand } from "../commands/sign-up.command";
 import type { SignUpHandler } from "../handlers/sign-up.handler";
-import {
-  SESSION_COOKIE,
-  sessionCookieOptions,
-} from "../services/auth-shared.service";
+import { SESSION_COOKIE, sessionCookieOptions } from "../services/auth-shared.service";
 
 export const signUpController = (handler: SignUpHandler) =>
   new Elysia({ name: "auth.sign-up" }).post(

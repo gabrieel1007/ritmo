@@ -1,9 +1,4 @@
-import type {
-  Account,
-  PasswordResetToken,
-  Session,
-  User,
-} from "../../shared/database/schema";
+import type { Account, PasswordResetToken, Session, User } from "../../shared/database/schema";
 
 export type UserWithAccounts = User & { accounts: Account[] };
 
@@ -32,9 +27,7 @@ export interface AuthRepositoryInterface {
   createPasswordUser(data: CreatePasswordUserData): Promise<User>;
   updateUserTimezone(userId: string, timezone: string): Promise<User>;
   createSession(data: CreateTokenData): Promise<void>;
-  findActiveSession(
-    tokenHash: string,
-  ): Promise<{ session: Session; user: User } | undefined>;
+  findActiveSession(tokenHash: string): Promise<{ session: Session; user: User } | undefined>;
   deleteSession(sessionId: string): Promise<void>;
   deleteSessionByTokenHash(tokenHash: string): Promise<void>;
   replaceResetToken(data: CreateTokenData): Promise<void>;

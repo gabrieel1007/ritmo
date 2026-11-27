@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "bun:test";
 import { DeleteGoalCommand } from "../../../src/modules/goals/commands/delete-goal.command";
 import { DeleteGoalHandler } from "../../../src/modules/goals/handlers/delete-goal.handler";
-import { testWeek } from "../../setup/calendar-fixture";
 import { InMemoryGoalsRepository } from "../../mocks/in-memory-goals.repository";
+import { testWeek } from "../../setup/calendar-fixture";
 
 describe("DeleteGoalHandler", () => {
   let goalsRepository: InMemoryGoalsRepository;

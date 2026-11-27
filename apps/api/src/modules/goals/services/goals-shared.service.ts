@@ -20,11 +20,7 @@ export class GoalsSharedService {
   }
 
   async ensureTitleAvailable(userId: string, title: string, ignoreGoalId?: string) {
-    const existing = await this.goalsRepository.findByTitle(
-      userId,
-      title,
-      ignoreGoalId,
-    );
+    const existing = await this.goalsRepository.findByTitle(userId, title, ignoreGoalId);
     if (existing) throw goalTitleTaken(title);
   }
 

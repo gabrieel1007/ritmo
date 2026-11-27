@@ -18,11 +18,9 @@ export const app = new Elysia()
         "Não precisa de login.",
         "",
         "**Respostas**",
-        "- `200`: `{ \"status\": \"ok\" }`.",
+        '- `200`: `{ "status": "ok" }`.',
       ].join("\n"),
       tags: ["Saúde"],
     },
   })
-  .group("/api", (api) =>
-    api.use(authModule).use(usersModule).use(goalsModule).use(weekModule),
-  );
+  .group("/api", (api) => api.use(authModule).use(usersModule).use(goalsModule).use(weekModule));

@@ -6,8 +6,7 @@ import { env } from "../../../env";
 
 const DOCS_PATH = "/openapi";
 
-const digest = (value: string) =>
-  new Bun.CryptoHasher("sha256").update(value).digest();
+const digest = (value: string) => new Bun.CryptoHasher("sha256").update(value).digest();
 
 const safeEquals = (received: string, expected: string) =>
   timingSafeEqual(digest(received), digest(expected));
@@ -65,10 +64,10 @@ export const openapiDocs = new Elysia({ name: "shared.openapi-docs" })
             "",
             "**Fuso horário**",
             "- Envie o fuso do navegador no header `X-Timezone` (ex.: `America/Sao_Paulo`).",
-            "- Ele define o que é \"hoje\" e a semana (domingo a sábado).",
+            '- Ele define o que é "hoje" e a semana (domingo a sábado).',
             "",
             "**Erros**",
-            "- Todo erro vem no formato `{ \"code\": \"...\", \"message\": \"...\" }`.",
+            '- Todo erro vem no formato `{ "code": "...", "message": "..." }`.',
             "- Use o `code` para decidir a mensagem na tela (ex.: `GOAL_TITLE_TAKEN`).",
             "- `422 VALIDATION_ERROR` indica campos inválidos no corpo ou na URL.",
           ].join("\n"),
@@ -76,7 +75,10 @@ export const openapiDocs = new Elysia({ name: "shared.openapi-docs" })
         tags: [
           { name: "Autenticação", description: "Cadastro, login, logout e recuperação de senha" },
           { name: "Usuários", description: "Dados da pessoa logada" },
-          { name: "Metas", description: "Cadastrar, listar, editar, excluir, marcar e desfazer metas" },
+          {
+            name: "Metas",
+            description: "Cadastrar, listar, editar, excluir, marcar e desfazer metas",
+          },
           { name: "Semana", description: "Dados da tela 'Sua semana'" },
           { name: "Saúde", description: "Verificação de disponibilidade da API" },
         ],

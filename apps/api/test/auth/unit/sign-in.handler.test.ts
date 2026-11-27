@@ -51,9 +51,7 @@ describe("SignInHandler", () => {
   });
 
   it("should reject an unknown email with the same error", async () => {
-    const promise = handler.execute(
-      new SignInCommand("nobody@ritmo.dev", "12345678", undefined),
-    );
+    const promise = handler.execute(new SignInCommand("nobody@ritmo.dev", "12345678", undefined));
 
     await expect(promise).rejects.toMatchObject({ code: "INVALID_CREDENTIALS", status: 401 });
   });
@@ -61,9 +59,7 @@ describe("SignInHandler", () => {
   it("should reject a password sign in for a Google-only account", async () => {
     await authRepository.createGoogleUser({ name: "Google", email: "google@ritmo.dev" });
 
-    const promise = handler.execute(
-      new SignInCommand("google@ritmo.dev", "12345678", undefined),
-    );
+    const promise = handler.execute(new SignInCommand("google@ritmo.dev", "12345678", undefined));
 
     await expect(promise).rejects.toMatchObject({ code: "GOOGLE_ONLY_ACCOUNT", status: 409 });
   });

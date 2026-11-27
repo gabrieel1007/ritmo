@@ -1,5 +1,5 @@
-import type { User } from "../../shared/database/schema";
 import { isProduction } from "../../../env";
+import type { User } from "../../shared/database/schema";
 import type { AuthRepositoryInterface } from "../interfaces/auth.interface";
 
 export const SESSION_COOKIE = "ritmo_session";
@@ -15,10 +15,9 @@ export const sessionCookieOptions = (expires: Date) => ({
 });
 
 export class AuthSharedService {
-  private readonly timingSafetyHash = Bun.password.hash(
-    "timing-safety-password",
-    { algorithm: "argon2id" },
-  );
+  private readonly timingSafetyHash = Bun.password.hash("timing-safety-password", {
+    algorithm: "argon2id",
+  });
 
   constructor(private readonly authRepository: AuthRepositoryInterface) {}
 
@@ -40,9 +39,7 @@ export class AuthSharedService {
   }
 
   generateToken() {
-    return Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString(
-      "base64url",
-    );
+    return Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url");
   }
 
   hashToken(token: string) {

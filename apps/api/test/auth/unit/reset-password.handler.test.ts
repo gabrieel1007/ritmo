@@ -35,7 +35,9 @@ describe("ResetPasswordHandler", () => {
     await handler.execute(new ResetPasswordCommand("reset-token", "new-password"));
 
     const account = authRepository.accounts.find((item) => item.userId === userId)!;
-    expect(await authSharedService.verifyPassword("new-password", account.passwordHash!)).toBeTrue();
+    expect(
+      await authSharedService.verifyPassword("new-password", account.passwordHash!),
+    ).toBeTrue();
     expect(authRepository.resetTokens[0].usedAt).toBeInstanceOf(Date);
     expect(authRepository.sessions).toHaveLength(0);
   });

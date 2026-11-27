@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from "bun:test";
 import { CompleteGoalCommand } from "../../../src/modules/goals/commands/complete-goal.command";
 import { CompleteGoalHandler } from "../../../src/modules/goals/handlers/complete-goal.handler";
 import { GoalsSharedService } from "../../../src/modules/goals/services/goals-shared.service";
-import { previousWeekDay, testWeek, yesterday } from "../../setup/calendar-fixture";
 import { InMemoryGoalsRepository } from "../../mocks/in-memory-goals.repository";
+import { previousWeekDay, testWeek, yesterday } from "../../setup/calendar-fixture";
 
 describe("CompleteGoalHandler", () => {
   let goalsRepository: InMemoryGoalsRepository;

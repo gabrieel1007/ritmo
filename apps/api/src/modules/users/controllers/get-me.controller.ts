@@ -4,10 +4,9 @@ import type { GetMeHandler } from "../handlers/get-me.handler";
 import { GetMeQuery } from "../queries/get-me.query";
 
 export const getMeController = (handler: GetMeHandler, authGuard: AuthGuard) =>
-  new Elysia({ name: "users.get-me" }).use(authGuard).get(
-    "",
-    ({ user }) => handler.execute(new GetMeQuery(user.id)),
-    {
+  new Elysia({ name: "users.get-me" })
+    .use(authGuard)
+    .get("", ({ user }) => handler.execute(new GetMeQuery(user.id)), {
       detail: {
         summary: "Dados da pessoa logada",
         description: [
@@ -22,5 +21,4 @@ export const getMeController = (handler: GetMeHandler, authGuard: AuthGuard) =>
         ].join("\n"),
         tags: ["Usuários"],
       },
-    },
-  );
+    });

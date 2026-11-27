@@ -6,7 +6,7 @@ function App() {
         <p className="mt-2 text-slate-400">Calcule e acompanhe suas metas semanais.</p>
       </div>
     </main>
-  )
+  );
 }
 
-export default App
+export default App;

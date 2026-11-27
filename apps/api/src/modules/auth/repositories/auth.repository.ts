@@ -1,11 +1,6 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
 import type { Database } from "../../shared/database";
-import {
-  accounts,
-  passwordResetTokens,
-  sessions,
-  users,
-} from "../../shared/database/schema";
+import { accounts, passwordResetTokens, sessions, users } from "../../shared/database/schema";
 import type {
   AuthRepositoryInterface,
   CreatePasswordUserData,
@@ -57,12 +52,7 @@ export class AuthRepository implements AuthRepositoryInterface {
       .select({ session: sessions, user: users })
       .from(sessions)
       .innerJoin(users, eq(users.id, sessions.userId))
-      .where(
-        and(
-          eq(sessions.tokenHash, tokenHash),
-          gt(sessions.expiresAt, new Date()),
-        ),
-      )
+      .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, new Date())))
       .limit(1);
 
     return result;
@@ -73,9 +63,7 @@ export class AuthRepository implements AuthRepositoryInterface {
   }
 
   async deleteSessionByTokenHash(tokenHash: string) {
-    await this.database
-      .delete(sessions)
-      .where(eq(sessions.tokenHash, tokenHash));
+    await this.database.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
   }
 
   async replaceResetToken(data: CreateTokenData) {
@@ -84,10 +72,7 @@ export class AuthRepository implements AuthRepositoryInterface {
         .update(passwordResetTokens)
         .set({ usedAt: new Date() })
         .where(
-          and(
-            eq(passwordResetTokens.userId, data.userId),
-            isNull(passwordResetTokens.usedAt),
-          ),
+          and(eq(passwordResetTokens.userId, data.userId), isNull(passwordResetTokens.usedAt)),
         );
 
       await tx.insert(passwordResetTokens).values(data);
@@ -116,12 +101,7 @@ export class AuthRepository implements AuthRepositoryInterface {
       const [consumed] = await tx
         .update(passwordResetTokens)
         .set({ usedAt: new Date() })
-        .where(
-          and(
-            eq(passwordResetTokens.id, resetTokenId),
-            isNull(passwordResetTokens.usedAt),
-          ),
-        )
+        .where(and(eq(passwordResetTokens.id, resetTokenId), isNull(passwordResetTokens.usedAt)))
         .returning({ id: passwordResetTokens.id });
 
       if (!consumed) return false;

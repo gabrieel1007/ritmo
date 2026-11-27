@@ -4,10 +4,7 @@ import type { AuthGuard } from "../guards/auth.guard";
 import type { SignOutHandler } from "../handlers/sign-out.handler";
 import { SESSION_COOKIE } from "../services/auth-shared.service";
 
-export const signOutController = (
-  handler: SignOutHandler,
-  authGuard: AuthGuard,
-) =>
+export const signOutController = (handler: SignOutHandler, authGuard: AuthGuard) =>
   new Elysia({ name: "auth.sign-out" }).use(authGuard).post(
     "/sign-out",
     async ({ session, cookie, status }) => {

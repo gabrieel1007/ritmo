@@ -24,10 +24,9 @@ export const updateGoalSchema = z
     title: title.optional(),
     weeklyFrequency: weeklyFrequency.optional(),
   })
-  .refine(
-    (input) => input.title !== undefined || input.weeklyFrequency !== undefined,
-    { error: "Mude o nome ou quantas vezes por semana." },
-  );
+  .refine((input) => input.title !== undefined || input.weeklyFrequency !== undefined, {
+    error: "Mude o nome ou quantas vezes por semana.",
+  });
 
 export type CreateGoalDto = z.infer<typeof createGoalSchema>;
 export type UpdateGoalDto = z.infer<typeof updateGoalSchema>;

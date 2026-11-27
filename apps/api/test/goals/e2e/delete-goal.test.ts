@@ -11,7 +11,8 @@ describe("DELETE /api/goals/:goalId", () => {
 
   beforeEach(async () => {
     ({ client } = await createSignedInClient());
-    goalId = (await client.post("/api/goals", { title: "Meditar", weeklyFrequency: 5 })).body.goal.id;
+    goalId = (await client.post("/api/goals", { title: "Meditar", weeklyFrequency: 5 })).body.goal
+      .id;
   });
 
   it("should delete the goal and remove its completions from the week", async () => {

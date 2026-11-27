@@ -2,10 +2,7 @@ import { describe, expect, it } from "bun:test";
 import type { GoalProgressResponse } from "@ritmo/schemas";
 import { summarizeWeek } from "../../../src/modules/goals/helpers/week-progress";
 
-const goal = (
-  weeklyFrequency: number,
-  completedCount: number,
-): GoalProgressResponse => ({
+const goal = (weeklyFrequency: number, completedCount: number): GoalProgressResponse => ({
   id: Bun.randomUUIDv7(),
   title: "Goal",
   weeklyFrequency,

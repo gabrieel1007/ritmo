@@ -1,8 +1,6 @@
 import type { GoalProgressResponse, WeekSummaryResponse } from "@ritmo/schemas";
 
-export const summarizeWeek = (
-  goals: GoalProgressResponse[],
-): WeekSummaryResponse => {
+export const summarizeWeek = (goals: GoalProgressResponse[]): WeekSummaryResponse => {
   const total = goals.reduce((sum, goal) => sum + goal.weeklyFrequency, 0);
   const completed = goals.reduce(
     (sum, goal) => sum + Math.min(goal.completedCount, goal.weeklyFrequency),

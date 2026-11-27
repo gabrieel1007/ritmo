@@ -1,8 +1,8 @@
 import { env } from "../../../env";
 import { AppError } from "../../shared/errors/app-error";
+import type { ForgotPasswordCommand } from "../commands/forgot-password.command";
 import { sendEmail } from "../helpers/mailer";
 import { RateLimiter } from "../helpers/rate-limiter";
-import type { ForgotPasswordCommand } from "../commands/forgot-password.command";
 import type { AuthRepositoryInterface } from "../interfaces/auth.interface";
 import type { AuthSharedService } from "../services/auth-shared.service";
 
@@ -23,12 +23,9 @@ export class ForgotPasswordHandler {
     const resendAvailableAt = attempt.resetAt.toISOString();
 
     if (!attempt.allowed) {
-      throw new AppError(
-        "RESEND_COOLDOWN",
-        429,
-        "Wait before requesting another link",
-        { resendAvailableAt },
-      );
+      throw new AppError("RESEND_COOLDOWN", 429, "Wait before requesting another link", {
+        resendAvailableAt,
+      });
     }
 
     const user = await this.authRepository.findUserByEmail(email);

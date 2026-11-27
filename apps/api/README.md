@@ -49,39 +49,39 @@ Para parar: `docker compose down` (os dados ficam em `./docker/pgdata`).
 
 ## Variáveis de ambiente
 
-| Variável | Obrigatória | Padrão | O que é |
-| --- | --- | --- | --- |
-| `DATABASE_URL` | **Sim** | — | Conexão com o Postgres. Local: `postgres://postgres:postgres@localhost:5432/ritmo` |
-| `USER_OPENAPI` | **Sim** | — | Usuário da documentação da API |
-| `PASSWORD_OPENAPI` | **Sim** | — | Senha da documentação da API |
-| `PORT` | Não | `3333` | Porta da API |
-| `NODE_ENV` | Não | `development` | Em `production`, o cookie de sessão exige HTTPS |
-| `WEB_URL` | Não | `http://localhost:5173` | URL do front, usada no link de nova senha |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Não | `postgres` / `postgres` / `ritmo` | Credenciais do banco usadas pelo Docker Compose |
-| `POSTGRES_PORT` | Não | `5432` | Porta do Postgres na sua máquina |
-| `TEST_DATABASE_URL` | Não | `…/ritmo_test` | Banco usado pelos testes (o nome precisa terminar em `_test`) |
+| Variável                                              | Obrigatória | Padrão                            | O que é                                                                            |
+| ----------------------------------------------------- | ----------- | --------------------------------- | ---------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                        | **Sim**     | —                                 | Conexão com o Postgres. Local: `postgres://postgres:postgres@localhost:5432/ritmo` |
+| `USER_OPENAPI`                                        | **Sim**     | —                                 | Usuário da documentação da API                                                     |
+| `PASSWORD_OPENAPI`                                    | **Sim**     | —                                 | Senha da documentação da API                                                       |
+| `PORT`                                                | Não         | `3333`                            | Porta da API                                                                       |
+| `NODE_ENV`                                            | Não         | `development`                     | Em `production`, o cookie de sessão exige HTTPS                                    |
+| `WEB_URL`                                             | Não         | `http://localhost:5173`           | URL do front, usada no link de nova senha                                          |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Não         | `postgres` / `postgres` / `ritmo` | Credenciais do banco usadas pelo Docker Compose                                    |
+| `POSTGRES_PORT`                                       | Não         | `5432`                            | Porta do Postgres na sua máquina                                                   |
+| `TEST_DATABASE_URL`                                   | Não         | `…/ritmo_test`                    | Banco usado pelos testes (o nome precisa terminar em `_test`)                      |
 
 ## Scripts
 
-| Comando | O que faz |
-| --- | --- |
-| `bun dev` | API em modo watch |
-| `bun start` | API |
-| `bun run db:generate` | Nova migration a partir do schema |
-| `bun run db:migrate` | Aplica as migrations pendentes |
-| `bun run db:studio` | Navegar pelo banco |
-| `bun run test` | Todos os testes (precisa do Postgres rodando) |
-| `bun run test:unit` / `test:integration` / `test:e2e` | Um tipo de teste |
+| Comando                                               | O que faz                                     |
+| ----------------------------------------------------- | --------------------------------------------- |
+| `bun dev`                                             | API em modo watch                             |
+| `bun start`                                           | API                                           |
+| `bun run db:generate`                                 | Nova migration a partir do schema             |
+| `bun run db:migrate`                                  | Aplica as migrations pendentes                |
+| `bun run db:studio`                                   | Navegar pelo banco                            |
+| `bun run test`                                        | Todos os testes (precisa do Postgres rodando) |
+| `bun run test:unit` / `test:integration` / `test:e2e` | Um tipo de teste                              |
 
 ## Problemas comuns
 
-| Problema | Solução |
-| --- | --- |
-| `failed to connect to the docker API` | Ligue o Docker (Docker Desktop, ou o serviço do Docker no Linux/WSL) |
-| `port is already allocated` / `EADDRINUSE` | Libere as portas `3333` / `5432`, ou mude `PORT` / `POSTGRES_PORT` |
-| A API para ao subir com um erro do Zod | Falta uma variável obrigatória no `.env` |
-| `500` ao criar conta | Faltam as tabelas: rode `bun run db:migrate` |
-| O navegador não mantém a sessão | Use `NODE_ENV=development` localmente (em produção o cookie exige HTTPS) |
+| Problema                                   | Solução                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------ |
+| `failed to connect to the docker API`      | Ligue o Docker (Docker Desktop, ou o serviço do Docker no Linux/WSL)     |
+| `port is already allocated` / `EADDRINUSE` | Libere as portas `3333` / `5432`, ou mude `PORT` / `POSTGRES_PORT`       |
+| A API para ao subir com um erro do Zod     | Falta uma variável obrigatória no `.env`                                 |
+| `500` ao criar conta                       | Faltam as tabelas: rode `bun run db:migrate`                             |
+| O navegador não mantém a sessão            | Use `NODE_ENV=development` localmente (em produção o cookie exige HTTPS) |
 
 ## Saiba mais
 

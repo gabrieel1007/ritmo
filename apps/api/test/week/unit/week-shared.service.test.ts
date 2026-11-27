@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "bun:test";
 import { WeekSharedService } from "../../../src/modules/week/services/week-shared.service";
-import { testWeek, yesterday } from "../../setup/calendar-fixture";
 import { InMemoryGoalsRepository } from "../../mocks/in-memory-goals.repository";
 import { InMemoryWeekRepository } from "../../mocks/in-memory-week.repository";
+import { testWeek, yesterday } from "../../setup/calendar-fixture";
 
 describe("WeekSharedService", () => {
   let weekRepository: InMemoryWeekRepository;

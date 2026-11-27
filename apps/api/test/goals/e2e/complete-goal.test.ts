@@ -47,7 +47,12 @@ describe("POST /api/goals/:goalId/completions", () => {
     const response = await client.post(`/api/goals/${goalId}/completions`);
 
     expect(response.body.goal.isCompleted).toBeTrue();
-    expect(response.body.summary).toEqual({ completed: 1, total: 1, percentage: 100, isClosed: true });
+    expect(response.body.summary).toEqual({
+      completed: 1,
+      total: 1,
+      percentage: 100,
+      isClosed: true,
+    });
   });
 
   it("should not mark a goal from another user", async () => {

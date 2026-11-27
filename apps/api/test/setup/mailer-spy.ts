@@ -4,9 +4,7 @@ export const spyOnMailer = () => {
   const spy = spyOn(console, "info").mockImplementation(() => {});
 
   const sentEmails = () =>
-    spy.mock.calls
-      .map(([line]) => String(line))
-      .filter((line) => line.startsWith("[mailer]"));
+    spy.mock.calls.map(([line]) => String(line)).filter((line) => line.startsWith("[mailer]"));
 
   const lastResetToken = () => {
     const email = sentEmails().at(-1);

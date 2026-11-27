@@ -1,5 +1,5 @@
-import { Elysia } from "elysia";
 import { resetPasswordSchema } from "@ritmo/schemas";
+import { Elysia } from "elysia";
 import { ResetPasswordCommand } from "../commands/reset-password.command";
 import type { ResetPasswordHandler } from "../handlers/reset-password.handler";
 

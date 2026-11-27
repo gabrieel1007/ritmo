@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "bun:test";
 import { ListGoalsHandler } from "../../../src/modules/goals/handlers/list-goals.handler";
 import { ListGoalsQuery } from "../../../src/modules/goals/queries/list-goals.query";
-import { testWeek } from "../../setup/calendar-fixture";
 import { InMemoryGoalsRepository } from "../../mocks/in-memory-goals.repository";
+import { testWeek } from "../../setup/calendar-fixture";
 
 describe("ListGoalsHandler", () => {
   let goalsRepository: InMemoryGoalsRepository;

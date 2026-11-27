@@ -13,11 +13,7 @@ export class UndoCompletionHandler {
   async execute(command: UndoCompletionCommand) {
     const { userId, goalId, completionId, week } = command;
 
-    const completion = await this.goalsRepository.findCompletion(
-      userId,
-      goalId,
-      completionId,
-    );
+    const completion = await this.goalsRepository.findCompletion(userId, goalId, completionId);
 
     if (!completion) {
       throw new AppError("COMPLETION_NOT_FOUND", 404, "Completion not found");

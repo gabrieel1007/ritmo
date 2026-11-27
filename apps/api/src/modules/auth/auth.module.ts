@@ -25,18 +25,8 @@ export const authModule = new Elysia({ name: "auth", prefix: "/auth" })
   .use(signUpController(new SignUpHandler(authRepository, authSharedService)))
   .use(signInController(new SignInHandler(authRepository, authSharedService)))
   .use(signOutController(new SignOutHandler(authRepository), authGuard))
+  .use(forgotPasswordController(new ForgotPasswordHandler(authRepository, authSharedService)))
   .use(
-    forgotPasswordController(
-      new ForgotPasswordHandler(authRepository, authSharedService),
-    ),
+    validateResetTokenController(new ValidateResetTokenHandler(authRepository, authSharedService)),
   )
-  .use(
-    validateResetTokenController(
-      new ValidateResetTokenHandler(authRepository, authSharedService),
-    ),
-  )
-  .use(
-    resetPasswordController(
-      new ResetPasswordHandler(authRepository, authSharedService),
-    ),
-  );
+  .use(resetPasswordController(new ResetPasswordHandler(authRepository, authSharedService)));

@@ -86,8 +86,18 @@ describe("GoalsRepository", () => {
     const progress = await goalsRepository.findProgress(user.id, testWeek);
 
     expect(progress).toEqual([
-      expect.objectContaining({ id: meditate.id, completedCount: 2, doneToday: true, isCompleted: false }),
-      expect.objectContaining({ id: swim.id, completedCount: 1, doneToday: false, isCompleted: false }),
+      expect.objectContaining({
+        id: meditate.id,
+        completedCount: 2,
+        doneToday: true,
+        isCompleted: false,
+      }),
+      expect.objectContaining({
+        id: swim.id,
+        completedCount: 1,
+        doneToday: false,
+        isCompleted: false,
+      }),
     ]);
     expect(await goalsRepository.countCompletionsInWeek(meditate.id, testWeek)).toBe(2);
   });
@@ -125,7 +135,9 @@ describe("GoalsRepository", () => {
     const completion = await createCompletion(goal, testWeek.today);
     const otherUser = await createUser();
 
-    expect(await goalsRepository.findCompletion(otherUser.id, goal.id, completion.id)).toBeUndefined();
+    expect(
+      await goalsRepository.findCompletion(otherUser.id, goal.id, completion.id),
+    ).toBeUndefined();
     expect(await goalsRepository.findCompletion(user.id, goal.id, completion.id)).toMatchObject({
       id: completion.id,
     });

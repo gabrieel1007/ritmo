@@ -3,8 +3,8 @@ import { UpdateGoalCommand } from "../../../src/modules/goals/commands/update-go
 import { UpdateGoalHandler } from "../../../src/modules/goals/handlers/update-goal.handler";
 import { GoalsSharedService } from "../../../src/modules/goals/services/goals-shared.service";
 import type { Goal } from "../../../src/modules/shared/database/schema";
-import { testWeek, yesterday } from "../../setup/calendar-fixture";
 import { InMemoryGoalsRepository } from "../../mocks/in-memory-goals.repository";
+import { testWeek, yesterday } from "../../setup/calendar-fixture";
 
 describe("UpdateGoalHandler", () => {
   let goalsRepository: InMemoryGoalsRepository;

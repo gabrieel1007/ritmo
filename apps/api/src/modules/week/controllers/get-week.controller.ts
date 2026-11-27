@@ -4,14 +4,13 @@ import type { GetWeekHandler } from "../handlers/get-week.handler";
 import { GetWeekQuery } from "../queries/get-week.query";
 
 export const getWeekController = (handler: GetWeekHandler, authGuard: AuthGuard) =>
-  new Elysia({ name: "week.get" }).use(authGuard).get(
-    "",
-    ({ user, calendar }) => handler.execute(new GetWeekQuery(user.id, calendar)),
-    {
+  new Elysia({ name: "week.get" })
+    .use(authGuard)
+    .get("", ({ user, calendar }) => handler.execute(new GetWeekQuery(user.id, calendar)), {
       detail: {
         summary: "Semana atual",
         description: [
-          "Tudo o que a tela \"Sua semana\" precisa, em uma chamada só.",
+          'Tudo o que a tela "Sua semana" precisa, em uma chamada só.',
           "",
           "**Requer login** (cookie `ritmo_session`).",
           "",
@@ -29,5 +28,4 @@ export const getWeekController = (handler: GetWeekHandler, authGuard: AuthGuard)
         ].join("\n"),
         tags: ["Semana"],
       },
-    },
-  );
+    });
