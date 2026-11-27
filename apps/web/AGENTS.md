@@ -6,7 +6,6 @@ Rules for `apps/web`. The root `AGENTS.md` rules also apply here.
 
 - React with Vite, running on Bun
 - Tailwind CSS v4 (`@tailwindcss/vite`)
-- Lint: oxlint
 
 ## Commands
 
@@ -14,7 +13,6 @@ Rules for `apps/web`. The root `AGENTS.md` rules also apply here.
 bun dev         # start the dev server
 bun run build   # production build
 bun preview     # preview the production build
-bun lint        # lint
 ```
 
 ## Organization
