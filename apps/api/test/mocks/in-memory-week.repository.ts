@@ -1,5 +1,4 @@
-import type { CalendarWeek } from "../../src/modules/shared/interfaces/calendar.interface";
-import type { HistoryItemResponse } from "../../src/modules/shared/interfaces/responses.interface";
+import type { CalendarWeek, HistoryItemResponse } from "@ritmo/schemas";
 import type { WeekRepositoryInterface } from "../../src/modules/week/interfaces/week.interface";
 
 export class InMemoryWeekRepository implements WeekRepositoryInterface {

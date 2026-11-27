@@ -1,7 +1,7 @@
 import { Elysia } from "elysia";
+import { resetPasswordSchema } from "@ritmo/schemas";
 import { ResetPasswordCommand } from "../commands/reset-password.command";
 import type { ResetPasswordHandler } from "../handlers/reset-password.handler";
-import { resetPasswordSchema } from "../schemas/auth.schemas";
 
 export const resetPasswordController = (handler: ResetPasswordHandler) =>
   new Elysia({ name: "auth.reset-password" }).post(

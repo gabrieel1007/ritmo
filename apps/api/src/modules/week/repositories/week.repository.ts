@@ -1,7 +1,7 @@
 import { and, between, desc, eq } from "drizzle-orm";
+import type { CalendarWeek } from "@ritmo/schemas";
 import type { Database } from "../../shared/database";
 import { goalCompletions, goals } from "../../shared/database/schema";
-import type { CalendarWeek } from "../../shared/interfaces/calendar.interface";
 import type { WeekRepositoryInterface } from "../interfaces/week.interface";
 
 export class WeekRepository implements WeekRepositoryInterface {

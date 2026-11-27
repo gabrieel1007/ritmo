@@ -1,4 +1,4 @@
-import type { CalendarWeek } from "../../src/modules/shared/interfaces/calendar.interface";
+import type { CalendarWeek } from "@ritmo/schemas";
 
 export const testWeek: CalendarWeek = {
   today: "2026-11-26",

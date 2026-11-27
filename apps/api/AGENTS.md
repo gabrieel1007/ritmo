@@ -47,18 +47,14 @@ apps/api/
 │       │   │   ├── app-error.ts            AppError and the ErrorCode union
 │       │   │   ├── error-handler.ts        Global onError: AppError, validation, 404 and 500
 │       │   │   └── database-error.ts       isUniqueViolation(error, constraint)
-│       │   ├── helpers/
-│       │   │   ├── calendar.ts             Timezone parsing, local date, week (Sunday to Saturday)
-│       │   │   ├── week-progress.ts        summarizeWeek: completed, total, percentage, isClosed
-│       │   │   ├── rate-limiter.ts         In-memory fixed window limiter
-│       │   │   ├── mailer.ts               sendEmail (logs to the console for now)
-│       │   │   └── user-presenter.ts       presentUser and getInitials
-│       │   └── interfaces/
-│       │       ├── calendar.interface.ts   CalendarWeek
-│       │       └── responses.interface.ts  Response shapes (user, goal progress, summary, history, errors)
+│       │   └── helpers/
+│       │       └── calendar.ts             Timezone parsing, local date, week (Sunday to Saturday)
 │       ├── auth/                   Sign up, sign in, sign out, password reset, sessions, auth guard (guards/)
+│       │   └── helpers/            rate-limiter.ts (in-memory fixed window), mailer.ts (sendEmail, logs for now)
 │       ├── users/                  GET /me
+│       │   └── helpers/            user-presenter.ts (presentUser, getInitials), also used by auth
 │       ├── goals/                  Goals CRUD, mark and undo completions
+│       │   └── helpers/            week-progress.ts (summarizeWeek), also used by week
 │       └── week/                   GET /week
 ├── test/                       Tests by module and type (see Tests)
 ├── drizzle/                    Generated SQL migrations and their snapshots
@@ -115,6 +111,8 @@ modules/<context>/
 │   └── <context>-shared.service.ts
 ├── interfaces/
 │   └── <context>.interface.ts
+├── helpers/
+│   └── <name>.ts
 ├── repositories/
 │   └── <context>.repository.ts
 └── schemas/
@@ -133,13 +131,13 @@ modules/<context>/
 | **Service** | **One per module**: `<context>-shared.service.ts`. Business rules used by more than one handler of the module. | Repository | Be called by the controller |
 | **Interface** | **One per module**: `<context>.interface.ts`. The repository contract. | — | — |
 | **Repository** | The only layer that touches the database (Drizzle). Implements the module interface correctly. | Database | Contain business rules |
-| **Schemas** | Zod schemas for the request input. Their inferred types are the DTOs. Body schemas are re-exported from `@ritmo/schemas`; params schemas are local. | — | — |
+| **Schemas** | Zod schemas for the request input. Their inferred types are the DTOs. Only API-only schemas (route params) live here; body schemas are imported from `@ritmo/schemas`. | — | — |
 
 ### Validation
 
 - **Input shape** (required fields, types, sizes, formats): Zod schemas in `schemas/<context>.schemas.ts`, applied in the controller (`body`, `params`, `query`).
 - Body schemas, error codes and response types live in `packages/schemas` (`@ritmo/schemas`) and are shared with the web app. Their error messages are pt-BR text shown to the user. Change them there, never copy them into the API.
-- `shared/interfaces/*.ts`, `shared/errors/app-error.ts` (`ErrorCode`) and the module `schemas/` files re-export from `@ritmo/schemas`.
+- Import those straight from `@ritmo/schemas`. Never add a local file that only re-exports from it.
 - **Business rules** (duplicated title, one completion per day, ownership): handler or service, throwing `AppError`.
 - When a DTO is needed, export the schema type: `export type CreateGoalDto = z.infer<typeof createGoalSchema>`.
 
@@ -233,11 +231,12 @@ modules/shared/
 │   └── schema.ts           Tables, indexes and relations
 ├── openapi/                OpenAPI docs plugin, protected by Basic Auth (USER_OPENAPI / PASSWORD_OPENAPI)
 ├── errors/                 AppError, ErrorCode, error handler, database error helpers
-├── helpers/                Calendar and timezone, week progress, rate limiter, mailer, user presenter
-└── interfaces/             Endpoint response interfaces
+└── helpers/                Calendar and timezone
 ```
 
 `shared` must not hold queries about a business context. A query belongs to the repository of its context; another module that needs it receives that repository (typed by a `Pick` of its interface) through the constructor.
+
+Helpers follow the same rule: a helper lives in the module it belongs to (`<context>/helpers/`). It goes to `shared/helpers` only when it is generic (no business context) and used by more than one module. Response types and `CalendarWeek` come from `@ritmo/schemas`.
 
 Authentication code (sessions, password hashing, auth guard) lives in the `auth` module:
 
@@ -449,9 +448,9 @@ test/
 | Module | Unit | Integration | E2E |
 | --- | --- | --- | --- |
 | `auth` | `auth-shared.service`, `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `validate-reset-token`, `reset-password` handlers | `auth.repository` | `sign-up`, `sign-in`, `sign-out`, `password-reset` |
-| `shared` | `calendar`, `week-progress`, `user-presenter` | — | — |
-| `users` | `users-shared.service`, `get-me.handler` | `users.repository` | `me` |
-| `goals` | `goals-shared.service`, `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` handlers | `goals.repository` | `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` |
+| `shared` | `calendar` | — | — |
+| `users` | `users-shared.service`, `get-me.handler`, `user-presenter` | `users.repository` | `me` |
+| `goals` | `goals-shared.service`, `week-progress`, `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` handlers | `goals.repository` | `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` |
 | `week` | `week-shared.service`, `get-week.handler` | `week.repository` | `get-week` |
 
 Mocks: `in-memory-auth`, `in-memory-users`, `in-memory-goals`, `in-memory-week` repositories.

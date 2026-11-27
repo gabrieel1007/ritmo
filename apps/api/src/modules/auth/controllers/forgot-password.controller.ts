@@ -1,7 +1,7 @@
 import { Elysia } from "elysia";
+import { forgotPasswordSchema } from "@ritmo/schemas";
 import { ForgotPasswordCommand } from "../commands/forgot-password.command";
 import type { ForgotPasswordHandler } from "../handlers/forgot-password.handler";
-import { forgotPasswordSchema } from "../schemas/auth.schemas";
 
 export const forgotPasswordController = (handler: ForgotPasswordHandler) =>
   new Elysia({ name: "auth.forgot-password" }).post(

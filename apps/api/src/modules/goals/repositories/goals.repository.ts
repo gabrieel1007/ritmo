@@ -1,9 +1,8 @@
 import { and, asc, between, count, eq, ne, sql } from "drizzle-orm";
+import type { CalendarWeek, CreateGoalDto, UpdateGoalDto } from "@ritmo/schemas";
 import type { Database } from "../../shared/database";
 import { goalCompletions, goals } from "../../shared/database/schema";
-import type { CalendarWeek } from "../../shared/interfaces/calendar.interface";
 import type { GoalsRepositoryInterface } from "../interfaces/goals.interface";
-import type { CreateGoalDto, UpdateGoalDto } from "../schemas/goals.schemas";
 
 export class GoalsRepository implements GoalsRepositoryInterface {
   constructor(private readonly database: Database) {}

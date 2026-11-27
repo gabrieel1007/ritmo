@@ -1,5 +1,5 @@
-import { summarizeWeek } from "../../shared/helpers/week-progress";
-import type { CalendarWeek } from "../../shared/interfaces/calendar.interface";
+import type { CalendarWeek } from "@ritmo/schemas";
+import { summarizeWeek } from "../../goals/helpers/week-progress";
 import type {
   GoalsProgressReader,
   WeekRepositoryInterface,

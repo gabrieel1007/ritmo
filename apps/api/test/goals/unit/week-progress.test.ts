@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { summarizeWeek } from "../../../src/modules/shared/helpers/week-progress";
-import type { GoalProgressResponse } from "../../../src/modules/shared/interfaces/responses.interface";
+import type { GoalProgressResponse } from "@ritmo/schemas";
+import { summarizeWeek } from "../../../src/modules/goals/helpers/week-progress";
 
 const goal = (
   weeklyFrequency: number,

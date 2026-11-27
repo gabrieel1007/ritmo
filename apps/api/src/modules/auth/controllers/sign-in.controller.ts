@@ -1,11 +1,11 @@
 import { Elysia } from "elysia";
+import { signInSchema } from "@ritmo/schemas";
 import { AppError } from "../../shared/errors/app-error";
 import { parseTimezone } from "../../shared/helpers/calendar";
-import { RateLimiter } from "../../shared/helpers/rate-limiter";
-import { presentUser } from "../../shared/helpers/user-presenter";
+import { RateLimiter } from "../helpers/rate-limiter";
+import { presentUser } from "../../users/helpers/user-presenter";
 import { SignInCommand } from "../commands/sign-in.command";
 import type { SignInHandler } from "../handlers/sign-in.handler";
-import { signInSchema } from "../schemas/auth.schemas";
 import {
   SESSION_COOKIE,
   sessionCookieOptions,

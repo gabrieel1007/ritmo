@@ -1,7 +1,7 @@
 import { env } from "../../../env";
 import { AppError } from "../../shared/errors/app-error";
-import { sendEmail } from "../../shared/helpers/mailer";
-import { RateLimiter } from "../../shared/helpers/rate-limiter";
+import { sendEmail } from "../helpers/mailer";
+import { RateLimiter } from "../helpers/rate-limiter";
 import type { ForgotPasswordCommand } from "../commands/forgot-password.command";
 import type { AuthRepositoryInterface } from "../interfaces/auth.interface";
 import type { AuthSharedService } from "../services/auth-shared.service";

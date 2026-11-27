@@ -1,9 +1,9 @@
 import { Elysia } from "elysia";
+import { signUpSchema } from "@ritmo/schemas";
 import { parseTimezone } from "../../shared/helpers/calendar";
-import { presentUser } from "../../shared/helpers/user-presenter";
+import { presentUser } from "../../users/helpers/user-presenter";
 import { SignUpCommand } from "../commands/sign-up.command";
 import type { SignUpHandler } from "../handlers/sign-up.handler";
-import { signUpSchema } from "../schemas/auth.schemas";
 import {
   SESSION_COOKIE,
   sessionCookieOptions,

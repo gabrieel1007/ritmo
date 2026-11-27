@@ -1,8 +1,8 @@
 import { Elysia } from "elysia";
+import { createGoalSchema } from "@ritmo/schemas";
 import type { AuthGuard } from "../../auth/guards/auth.guard";
 import { CreateGoalCommand } from "../commands/create-goal.command";
 import type { CreateGoalHandler } from "../handlers/create-goal.handler";
-import { createGoalSchema } from "../schemas/goals.schemas";
 
 export const createGoalController = (
   handler: CreateGoalHandler,

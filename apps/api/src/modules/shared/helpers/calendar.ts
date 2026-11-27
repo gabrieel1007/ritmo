@@ -1,4 +1,4 @@
-import type { CalendarWeek } from "../interfaces/calendar.interface";
+import type { CalendarWeek } from "@ritmo/schemas";
 
 export const DEFAULT_TIMEZONE = "America/Sao_Paulo";
 

@@ -1,7 +1,4 @@
-import type {
-  GoalProgressResponse,
-  WeekSummaryResponse,
-} from "../interfaces/responses.interface";
+import type { GoalProgressResponse, WeekSummaryResponse } from "@ritmo/schemas";
 
 export const summarizeWeek = (
   goals: GoalProgressResponse[],
