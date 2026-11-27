@@ -39,7 +39,8 @@ See `apps/web/README.md` and `apps/api/README.md` for app-specific details.
 
 ## Documentation
 
-- All documentation must be written in English.
+- Every `README.md` in the project (root and each app) is written in **pt-BR**.
+- `AGENTS.md` files and any other technical documentation are written in English.
 
 ## Commits
 

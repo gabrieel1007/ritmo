@@ -4,7 +4,7 @@ Rules for `apps/api`. The root `AGENTS.md` rules also apply here.
 
 ## README
 
-- `apps/api/README.md` must stay **short and easy to read**: what the API is, stack, how to run it from a fresh clone, environment variables, scripts, troubleshooting and links.
+- `apps/api/README.md` is written in **pt-BR** and must stay **short and easy to read**: what the API is, stack, how to run it from a fresh clone, environment variables, scripts, troubleshooting and links.
 - Architecture, project structure, database model, API contract and Docker details live in **this file**, not in the README.
 - After every change, check whether the README is still accurate (setup steps, environment variables, scripts, links).
 - If it needs an update, make it and **tell the user** what changed in the README and why.
