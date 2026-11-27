@@ -3,13 +3,14 @@ import { GetWeekHandler } from "../../../src/modules/week/handlers/get-week.hand
 import { GetWeekQuery } from "../../../src/modules/week/queries/get-week.query";
 import { WeekSharedService } from "../../../src/modules/week/services/week-shared.service";
 import { testWeek } from "../../setup/calendar-fixture";
+import { InMemoryGoalsRepository } from "../../mocks/in-memory-goals.repository";
 import { InMemoryWeekRepository } from "../../mocks/in-memory-week.repository";
 
 describe("GetWeekHandler", () => {
   let handler: GetWeekHandler;
 
   beforeEach(() => {
-    handler = new GetWeekHandler(new WeekSharedService(new InMemoryWeekRepository()));
+    handler = new GetWeekHandler(new WeekSharedService(new InMemoryWeekRepository(), new InMemoryGoalsRepository()));
   });
 
   it("should return the week dates with the summary, goals and history", async () => {

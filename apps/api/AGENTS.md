@@ -41,9 +41,7 @@ apps/api/
 │       │   ├── shared.module.ts            Global plugins (error handler)
 │       │   ├── database/
 │       │   │   ├── index.ts                Drizzle instance (db), postgres client and Database type
-│       │   │   ├── schema.ts               Tables, enums, indexes, checks and relations
-│       │   │   └── queries/
-│       │   │       └── goals-progress.query.ts   Weekly progress per goal, reused by goals and week
+│       │   │   └── schema.ts               Tables, enums, indexes, checks and relations
 │       │   ├── docs/openapi-docs.ts        OpenAPI (Scalar) in pt-BR, protected by Basic Auth
 │       │   ├── errors/
 │       │   │   ├── app-error.ts            AppError and the ErrorCode union
@@ -232,13 +230,14 @@ modules/shared/
 ├── shared.module.ts        Global plugins (error handler), registered in src/index.ts
 ├── database/
 │   ├── index.ts            Drizzle instance (db) and Database type
-│   ├── schema.ts           Tables, indexes and relations
-│   └── queries/            Queries reused by more than one repository
+│   └── schema.ts           Tables, indexes and relations
 ├── docs/                   OpenAPI docs plugin, protected by Basic Auth (USER_OPENAPI / PASSWORD_OPENAPI)
 ├── errors/                 AppError, ErrorCode, error handler, database error helpers
 ├── helpers/                Calendar and timezone, week progress, rate limiter, mailer, user presenter
 └── interfaces/             Endpoint response interfaces
 ```
+
+`shared` must not hold queries about a business context. A query belongs to the repository of its context; another module that needs it receives that repository (typed by a `Pick` of its interface) through the constructor.
 
 Authentication code (sessions, password hashing, auth guard) lives in the `auth` module:
 
@@ -393,7 +392,7 @@ Unique `goal_completions_goal_day_uq` on `(goal_id, completed_on)`: **at most on
 | `isCompleted` | `completedCount >= weekly_frequency` |
 | Week summary | `completed = Σ min(completedCount, weekly_frequency)`, `total = Σ weekly_frequency`, `percentage = round(completed / total × 100)`, `isClosed = total > 0 && completed >= total` |
 
-The per-goal progress query lives in `shared/database/queries/goals-progress.query.ts` and is reused by the `goals` and `week` repositories.
+The per-goal progress query belongs to the `goals` context: `GoalsRepository.findProgress`. The `week` module reads it through `GoalsProgressReader` (`Pick<GoalsRepositoryInterface, "findProgress">`), injected into `WeekSharedService`, so the query exists in one place only.
 
 ### Rules
 

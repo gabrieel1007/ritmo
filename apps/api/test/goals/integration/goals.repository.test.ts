@@ -92,6 +92,24 @@ describe("GoalsRepository", () => {
     expect(await goalsRepository.countCompletionsInWeek(meditate.id, testWeek)).toBe(2);
   });
 
+  it("should mark a goal as completed when it reaches the weekly frequency", async () => {
+    const goal = await createGoal(user.id, { title: "Meditar", weeklyFrequency: 1 });
+    await createCompletion(goal, testWeek.today);
+
+    const progress = await goalsRepository.findProgress(user.id, testWeek);
+
+    expect(progress).toEqual([
+      {
+        id: goal.id,
+        title: "Meditar",
+        weeklyFrequency: 1,
+        completedCount: 1,
+        doneToday: true,
+        isCompleted: true,
+      },
+    ]);
+  });
+
   it("should create one completion per goal per day", async () => {
     const goal = await createGoal(user.id);
 

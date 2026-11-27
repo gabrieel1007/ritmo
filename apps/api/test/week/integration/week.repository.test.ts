@@ -40,22 +40,4 @@ describe("WeekRepository", () => {
 
     expect(await weekRepository.findHistory(user.id, testWeek)).toEqual([]);
   });
-
-  it("should return the goals progress for the week", async () => {
-    const goal = await createGoal(user.id, { title: "Meditar", weeklyFrequency: 1 });
-    await createCompletion(goal, testWeek.today);
-
-    const progress = await weekRepository.findGoalsProgress(user.id, testWeek);
-
-    expect(progress).toEqual([
-      {
-        id: goal.id,
-        title: "Meditar",
-        weeklyFrequency: 1,
-        completedCount: 1,
-        doneToday: true,
-        isCompleted: true,
-      },
-    ]);
-  });
 });
