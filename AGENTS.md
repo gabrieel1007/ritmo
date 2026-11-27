@@ -10,6 +10,7 @@ It is a monorepo managed with [Bun workspaces](https://bun.sh/docs/install/works
 | ---------- | ----------- | ------------------------------- |
 | `apps/web` | Frontend    | React, Vite, Tailwind CSS (Bun) |
 | `apps/api` | Backend     | Elysia, Drizzle ORM, PostgreSQL |
+| `packages/schemas` | Shared contract (`@ritmo/schemas`) | Zod |
 
 ### Commands
 
