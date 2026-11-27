@@ -5,3 +5,8 @@ dist
 !.env.example
 *.log
 .DS_Store
+
+
+
+.docker
+apps/api/docker
