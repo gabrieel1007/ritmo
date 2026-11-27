@@ -21,6 +21,13 @@ bun run dev:api    # start the API
 
 See `apps/web/README.md` and `apps/api/README.md` for app-specific details.
 
+## Code
+
+- Do not write comments in code (no `//`, `/* */`, JSDoc or commented-out code). Code must explain itself through clear names and small functions.
+- Write everything in code in English: variables, functions, methods, classes, types, interfaces, enums, files, folders, database tables and columns, routes, error codes and test descriptions.
+- The only exception is text shown to the user in the interface, which is written in pt-BR.
+- Before finishing any change, review the diff and remove any comment or non-English identifier.
+
 ## Documentation
 
 - All documentation must be written in English.
