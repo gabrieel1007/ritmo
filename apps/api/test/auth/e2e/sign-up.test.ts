@@ -1,0 +1,54 @@
+import { describe, expect, it } from "bun:test";
+import { TestClient } from "../../setup/test-client";
+import { useTestDatabase } from "../../setup/test-database";
+
+describe("POST /api/auth/sign-up", () => {
+  useTestDatabase();
+
+  const validBody = {
+    name: "Mariana Albuquerque",
+    email: "mariana@ritmo.dev",
+    password: "12345678",
+  };
+
+  it("should create the account and start a session", async () => {
+    const client = new TestClient();
+
+    const response = await client.post("/api/auth/sign-up", validBody);
+
+    expect(response.status).toBe(201);
+    expect(response.body.user).toMatchObject({
+      email: "mariana@ritmo.dev",
+      initials: "MA",
+      timezone: "America/Sao_Paulo",
+    });
+    expect(response.headers.get("set-cookie")).toContain("HttpOnly");
+    expect((await client.get("/api/me")).status).toBe(200);
+  });
+
+  it("should reject an email that already has an account", async () => {
+    await new TestClient().post("/api/auth/sign-up", validBody);
+
+    const response = await new TestClient().post("/api/auth/sign-up", {
+      ...validBody,
+      email: "MARIANA@ritmo.dev",
+    });
+
+    expect(response.status).toBe(409);
+    expect(response.body.code).toBe("EMAIL_TAKEN");
+  });
+
+  it.each([
+    ["an invalid email", { email: "not-an-email" }],
+    ["a short password", { password: "123" }],
+    ["an empty name", { name: "   " }],
+  ])("should reject %s", async (_, override) => {
+    const response = await new TestClient().post("/api/auth/sign-up", {
+      ...validBody,
+      ...override,
+    });
+
+    expect(response.status).toBe(422);
+    expect(response.body.code).toBe("VALIDATION_ERROR");
+  });
+});
