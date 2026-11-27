@@ -65,7 +65,7 @@ apps/api/
 ├── test/                       Tests by module and type (see Tests)
 ├── drizzle/                    Generated SQL migrations and their snapshots
 ├── Dockerfile                  API image
-├── .dockerignore               Keeps node_modules, tests, .env and database files out of the image
+├── Dockerfile.dockerignore     Ignore rules for the build (context is the repo root)
 ├── compose.yml                 Postgres + API
 ├── compose.example.yml         Template of compose.yml
 ├── drizzle.config.ts           drizzle-kit config (schema path, migrations folder, DATABASE_URL)
@@ -135,11 +135,13 @@ modules/<context>/
 | **Service** | **One per module**: `<context>-shared.service.ts`. Business rules used by more than one handler of the module. | Repository | Be called by the controller |
 | **Interface** | **One per module**: `<context>.interface.ts`. The repository contract. | — | — |
 | **Repository** | The only layer that touches the database (Drizzle). Implements the module interface correctly. | Database | Contain business rules |
-| **Schemas** | Zod schemas for the request input. Their inferred types are the DTOs. | — | — |
+| **Schemas** | Zod schemas for the request input. Their inferred types are the DTOs. Body schemas are re-exported from `@ritmo/schemas`; params schemas are local. | — | — |
 
 ### Validation
 
 - **Input shape** (required fields, types, sizes, formats): Zod schemas in `schemas/<context>.schemas.ts`, applied in the controller (`body`, `params`, `query`).
+- Body schemas, error codes and response types live in `packages/schemas` (`@ritmo/schemas`) and are shared with the web app. Their error messages are pt-BR text shown to the user. Change them there, never copy them into the API.
+- `shared/interfaces/*.ts`, `shared/errors/app-error.ts` (`ErrorCode`) and the module `schemas/` files re-export from `@ritmo/schemas`.
 - **Business rules** (duplicated title, one completion per day, ownership): handler or service, throwing `AppError`.
 - When a DTO is needed, export the schema type: `export type CreateGoalDto = z.infer<typeof createGoalSchema>`.
 
@@ -261,6 +263,8 @@ All routes are under `/api`, except `/health` and the docs (`/openapi`, `/openap
 - **Timezone**: the client sends `X-Timezone` (IANA name). The guard validates it, updates `users.timezone` when it changes and builds the `calendar` week.
 - **Responses**: always a JSON object (never a top-level array), camelCase keys, UUID v7 ids, days as `YYYY-MM-DD` in the user timezone and moments as ISO 8601 UTC. `204` has no body.
 - **Errors**: `{ "code": ErrorCode, "message": string, ...details }`. The client decides the text from `code`; `message` is for developers, in English.
+- **Validation**: `422 VALIDATION_ERROR` with `fields: [{ path, message }]` (`path` is `root` for object-level rules). The submitted values are never echoed back.
+- **Malformed body**: `400 INVALID_JSON`.
 
 | Method | Route | Login | Success | Errors |
 | --- | --- | --- | --- | --- |
@@ -403,12 +407,13 @@ The per-goal progress query lives in `shared/database/queries/goals-progress.que
 
 | File | Role |
 | --- | --- |
-| `Dockerfile` | Two stages on `oven/bun:1.3-alpine`: install dependencies, then copy `src/`, `drizzle/` and configs. Runs as the non-root `bun` user, exposes `3333`, healthcheck on `/health` |
-| `.dockerignore` | Excludes `node_modules`, `docker/` (database files), `test/`, `.env` and docs from the build context |
+| `Dockerfile` | Two stages on `oven/bun:1.3-alpine`: install dependencies from the root `bun.lock` (`--frozen-lockfile --filter api`), then copy `packages/schemas`, `src/`, `drizzle/` and configs. Runs as the non-root `bun` user, exposes `3333`, healthcheck on `/health` |
+| `Dockerfile.dockerignore` | Used because the context is the repo root: excludes `node_modules`, `.env`, `.git`, docs, `apps/web` (except its `package.json`, needed by the frozen lockfile), `apps/api/docker` and `apps/api/test` |
 | `compose.yml` | `postgres` (healthcheck, data in `./docker/pgdata`) and `api` (built from this folder) |
 | `compose.example.yml` | Template of `compose.yml`; keep both in sync |
 
-- The build context is `apps/api` (local build); the image is tagged `ritmo-api:local`.
+- The build context is the **repo root** (`context: ../..`, `dockerfile: apps/api/Dockerfile`), so the image uses the monorepo `bun.lock` and the `@ritmo/schemas` workspace. The image is tagged `ritmo-api:local`.
+- A new workspace the API depends on must be copied in the `Dockerfile` (its `package.json` in the `deps` stage and its sources in the `runner` stage).
 - `api` reads `.env` (`env_file`), but `DATABASE_URL` and `PORT` are set in `environment` so the container reaches the `postgres` service.
 - `api` runs `bun run db:migrate && exec bun src/index.ts`: pending migrations first, then the server. `exec` makes the API the main process, so it receives `SIGTERM` and closes the database connections.
 - `api` starts only when `postgres` is healthy. Both restart `unless-stopped`.
