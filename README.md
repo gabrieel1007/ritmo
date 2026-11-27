@@ -1,43 +1,43 @@
 # Ritmo
 
-**Ritmo** is an app to plan and track weekly goals. You choose activities that are good for you and how many times per week you want to do them ("meditate 5 times", "swim twice"), mark each time you do one, and follow your progress until the week closes.
+**Ritmo** é um app para planejar e acompanhar metas semanais. Você escolhe atividades que te fazem bem e quantas vezes por semana quer fazer cada uma ("meditar 5 vezes", "nadar 2 vezes"), marca cada vez que faz e acompanha o progresso até a semana fechar.
 
-## Features
+## Funcionalidades
 
-- Sign up and sign in with email and password, and password reset by email.
-- Create, edit and delete goals with 1 to 7 times per week.
-- Mark a goal as done (once per day, up to the weekly goal) and undo it.
-- Weekly progress from Sunday to Saturday, in the user timezone, with the history of the week.
+- Cadastro e login com e-mail e senha, e recuperação de senha por e-mail.
+- Cadastrar, editar e excluir metas de 1 a 7 vezes por semana.
+- Marcar uma meta como feita (uma vez por dia, até o limite da semana) e desfazer.
+- Progresso da semana de domingo a sábado, no fuso horário da pessoa, com o histórico da semana.
 
-## Project status
+## Status do projeto
 
 | App | Status |
 | --- | --- |
-| [`apps/api`](apps/api) | ✅ Ready: authentication, goals, completions, week, API docs, tests and Docker image |
-| [`apps/web`](apps/web) | 🚧 Starting: project setup only; the screens are not built yet |
+| [`apps/api`](apps/api) | ✅ Pronta: autenticação, metas, marcações, semana, documentação da API, testes e imagem Docker |
+| [`apps/web`](apps/web) | 🚧 Começando: só a configuração do projeto; as telas ainda não foram feitas |
 
 ## Monorepo
 
-The repository uses [Bun workspaces](https://bun.sh/docs/install/workspaces). Each app has its own `README.md` with the details to run it.
+O repositório usa [Bun workspaces](https://bun.sh/docs/install/workspaces). Cada app tem o seu próprio `README.md` com os detalhes para rodar.
 
-| Workspace | What it is | Stack |
+| Workspace | O que é | Stack |
 | --- | --- | --- |
-| [`apps/api`](apps/api) | Backend (REST API) | Bun, Elysia, Zod, Drizzle ORM, PostgreSQL, Docker |
+| [`apps/api`](apps/api) | Backend (API REST) | Bun, Elysia, Zod, Drizzle ORM, PostgreSQL, Docker |
 | [`apps/web`](apps/web) | Frontend | React, Vite, Tailwind CSS, Bun |
 
 ```
 ritmo/
 ├── apps/
-│   ├── api/          Backend: see apps/api/README.md
-│   └── web/          Frontend: see apps/web/README.md
-├── AGENTS.md         Rules shared by every app (code, docs, commits)
-├── package.json      Workspaces and root scripts
-└── bun.lock          Lockfile of every workspace
+│   ├── api/          Backend: veja apps/api/README.md
+│   └── web/          Frontend: veja apps/web/README.md
+├── AGENTS.md         Regras comuns a todos os apps (código, documentação, commits)
+├── package.json      Workspaces e scripts da raiz
+└── bun.lock          Lockfile de todos os workspaces
 ```
 
-## Quick start
+## Início rápido
 
-Requirements: [Git](https://git-scm.com), [Bun](https://bun.sh) 1.3+ and [Docker](https://docs.docker.com/get-docker/) with Docker Compose.
+Requisitos: [Git](https://git-scm.com), [Bun](https://bun.sh) 1.3+ e [Docker](https://docs.docker.com/get-docker/) com Docker Compose.
 
 ```bash
 git clone https://github.com/gabrieel1007/ritmo.git
@@ -55,9 +55,9 @@ bun run db:migrate
 bun dev
 ```
 
-The API runs at `http://localhost:3333` and its interactive docs at `http://localhost:3333/openapi`.
+A API roda em `http://localhost:3333` e a documentação interativa em `http://localhost:3333/openapi`.
 
-The full step by step (including how to run everything in Docker, every environment variable and troubleshooting) is in **[apps/api/README.md](apps/api/README.md)**.
+O passo a passo completo (incluindo como rodar tudo no Docker, todas as variáveis de ambiente e solução de problemas) está em **[apps/api/README.md](apps/api/README.md)**.
 
 ### Web
 
@@ -65,23 +65,23 @@ The full step by step (including how to run everything in Docker, every environm
 bun run dev:web
 ```
 
-The web app runs at `http://localhost:5173`. See [apps/web/README.md](apps/web/README.md).
+O front roda em `http://localhost:5173`. Veja [apps/web/README.md](apps/web/README.md).
 
-## Root scripts
+## Scripts da raiz
 
-Run them at the repository root.
+Rode na raiz do repositório.
 
-| Command | What it does |
+| Comando | O que faz |
 | --- | --- |
-| `bun install` | Installs the dependencies of every app |
-| `bun run dev:api` | Starts the API in watch mode (needs Postgres running and `apps/api/.env`) |
-| `bun run dev:web` | Starts the web app |
+| `bun install` | Instala as dependências de todos os apps |
+| `bun run dev:api` | Sobe a API em modo watch (precisa do Postgres rodando e do `apps/api/.env`) |
+| `bun run dev:web` | Sobe o front |
 
-## Conventions
+## Convenções
 
-- Code, identifiers and documentation in English; text shown to the user in pt-BR.
-- No comments in code.
-- [Conventional Commits](https://www.conventionalcommits.org/), up to 80 characters per line.
-- The API test suite must pass before every commit.
+- Código e nomes em inglês; textos para o usuário e READMEs em pt-BR.
+- Sem comentários no código.
+- [Conventional Commits](https://www.conventionalcommits.org/), com até 80 caracteres por linha.
+- A suíte de testes da API precisa passar antes de todo commit.
 
-The full rules are in [`AGENTS.md`](AGENTS.md) and in the `AGENTS.md` of each app.
+As regras completas estão no [`AGENTS.md`](AGENTS.md) e no `AGENTS.md` de cada app.

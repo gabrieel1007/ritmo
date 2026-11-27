@@ -1,16 +1,16 @@
 # Ritmo — API
 
-Backend of **Ritmo**: people set weekly goals ("meditate 5 times a week"), mark each time they do them and follow their progress through the week.
+Backend do **Ritmo**: a pessoa cadastra metas semanais ("meditar 5 vezes por semana"), marca cada vez que faz e acompanha o progresso da semana.
 
-It covers sign up and sign in (hand-made auth), password reset, goals, daily completions and the weekly progress, with interactive docs in pt-BR.
+Cobre cadastro e login (autenticação feita na mão), recuperação de senha, metas, marcações diárias e o progresso da semana, com documentação interativa em pt-BR.
 
 **Stack:** Bun · Elysia · Zod · PostgreSQL 17 · Drizzle ORM · Docker
 
-## Getting started
+## Como rodar
 
-**Requirements:** Git, Docker with Docker Compose, and [Bun](https://bun.sh) 1.3+ (only for option A). Ports `3333` and `5432` must be free.
+**Requisitos:** Git, Docker com Docker Compose e [Bun](https://bun.sh) 1.3+ (só para a opção A). As portas `3333` e `5432` precisam estar livres.
 
-### 1. Clone and configure
+### 1. Clonar e configurar
 
 ```bash
 git clone https://github.com/gabrieel1007/ritmo.git
@@ -18,11 +18,11 @@ cd ritmo/apps/api
 cp .env.example .env
 ```
 
-Set `PASSWORD_OPENAPI` in `.env`. If `compose.yml` is missing, run `cp compose.example.yml compose.yml`.
+Defina o `PASSWORD_OPENAPI` no `.env`. Se o `compose.yml` não existir, rode `cp compose.example.yml compose.yml`.
 
-### 2. Run
+### 2. Subir
 
-**Option A: development** (Bun on your machine, Postgres in Docker, reloads on save)
+**Opção A: desenvolvimento** (Bun na sua máquina, Postgres no Docker, recarrega ao salvar)
 
 ```bash
 bun install
@@ -31,59 +31,59 @@ bun run db:migrate
 bun dev
 ```
 
-**Option B: everything in Docker** (no Bun needed, migrations run on start)
+**Opção B: tudo no Docker** (não precisa de Bun; as migrations rodam ao subir)
 
 ```bash
 docker compose up -d --build
 ```
 
-### 3. Check
+### 3. Conferir
 
 ```bash
 curl http://localhost:3333/health
 ```
 
-It should answer `{"status":"ok"}`. Then open **http://localhost:3333/openapi** with `USER_OPENAPI` / `PASSWORD_OPENAPI` to see and try every route.
+A resposta deve ser `{"status":"ok"}`. Depois abra **http://localhost:3333/openapi** com `USER_OPENAPI` / `PASSWORD_OPENAPI` para ver e testar todas as rotas.
 
-To stop: `docker compose down` (data stays in `./docker/pgdata`).
+Para parar: `docker compose down` (os dados ficam em `./docker/pgdata`).
 
-## Environment variables
+## Variáveis de ambiente
 
-| Variable | Required | Default | What it is |
+| Variável | Obrigatória | Padrão | O que é |
 | --- | --- | --- | --- |
-| `DATABASE_URL` | **Yes** | — | Postgres connection. Local: `postgres://postgres:postgres@localhost:5432/ritmo` |
-| `USER_OPENAPI` | **Yes** | — | Username of the API docs |
-| `PASSWORD_OPENAPI` | **Yes** | — | Password of the API docs |
-| `PORT` | No | `3333` | API port |
-| `NODE_ENV` | No | `development` | In `production` the session cookie requires HTTPS |
-| `WEB_URL` | No | `http://localhost:5173` | Web app URL, used in the password reset link |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | No | `postgres` / `postgres` / `ritmo` | Database credentials used by Docker Compose |
-| `POSTGRES_PORT` | No | `5432` | Postgres port on your machine |
-| `TEST_DATABASE_URL` | No | `…/ritmo_test` | Database for the tests (name must end with `_test`) |
+| `DATABASE_URL` | **Sim** | — | Conexão com o Postgres. Local: `postgres://postgres:postgres@localhost:5432/ritmo` |
+| `USER_OPENAPI` | **Sim** | — | Usuário da documentação da API |
+| `PASSWORD_OPENAPI` | **Sim** | — | Senha da documentação da API |
+| `PORT` | Não | `3333` | Porta da API |
+| `NODE_ENV` | Não | `development` | Em `production`, o cookie de sessão exige HTTPS |
+| `WEB_URL` | Não | `http://localhost:5173` | URL do front, usada no link de nova senha |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Não | `postgres` / `postgres` / `ritmo` | Credenciais do banco usadas pelo Docker Compose |
+| `POSTGRES_PORT` | Não | `5432` | Porta do Postgres na sua máquina |
+| `TEST_DATABASE_URL` | Não | `…/ritmo_test` | Banco usado pelos testes (o nome precisa terminar em `_test`) |
 
 ## Scripts
 
-| Command | What it does |
+| Comando | O que faz |
 | --- | --- |
-| `bun dev` | API in watch mode |
+| `bun dev` | API em modo watch |
 | `bun start` | API |
-| `bun run db:generate` | New migration from the schema |
-| `bun run db:migrate` | Apply pending migrations |
-| `bun run db:studio` | Browse the database |
-| `bun run test` | All tests (needs Postgres running) |
-| `bun run test:unit` / `test:integration` / `test:e2e` | One test type |
+| `bun run db:generate` | Nova migration a partir do schema |
+| `bun run db:migrate` | Aplica as migrations pendentes |
+| `bun run db:studio` | Navegar pelo banco |
+| `bun run test` | Todos os testes (precisa do Postgres rodando) |
+| `bun run test:unit` / `test:integration` / `test:e2e` | Um tipo de teste |
 
-## Troubleshooting
+## Problemas comuns
 
-| Problem | Fix |
+| Problema | Solução |
 | --- | --- |
-| `failed to connect to the docker API` | Start Docker (Docker Desktop, or the Docker service on Linux/WSL) |
-| `port is already allocated` / `EADDRINUSE` | Free `3333` / `5432`, or change `PORT` / `POSTGRES_PORT` |
-| API stops on startup with a Zod error | A required variable is missing in `.env` |
-| `500` on sign up | Tables are missing: run `bun run db:migrate` |
-| Browser does not keep the session | Use `NODE_ENV=development` locally (production cookies need HTTPS) |
+| `failed to connect to the docker API` | Ligue o Docker (Docker Desktop, ou o serviço do Docker no Linux/WSL) |
+| `port is already allocated` / `EADDRINUSE` | Libere as portas `3333` / `5432`, ou mude `PORT` / `POSTGRES_PORT` |
+| A API para ao subir com um erro do Zod | Falta uma variável obrigatória no `.env` |
+| `500` ao criar conta | Faltam as tabelas: rode `bun run db:migrate` |
+| O navegador não mantém a sessão | Use `NODE_ENV=development` localmente (em produção o cookie exige HTTPS) |
 
-## Learn more
+## Saiba mais
 
-- **API docs**: http://localhost:3333/openapi (or `/openapi/json` for Postman/Insomnia)
-- **Architecture, structure, database model, API contract, Docker and tests**: [`AGENTS.md`](AGENTS.md)
+- **Documentação da API**: http://localhost:3333/openapi (ou `/openapi/json` para Postman/Insomnia)
+- **Arquitetura, estrutura, modelagem do banco, contrato da API, Docker e testes**: [`AGENTS.md`](AGENTS.md)
