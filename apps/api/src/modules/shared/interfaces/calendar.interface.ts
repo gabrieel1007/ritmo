@@ -1,6 +1,1 @@
-export interface CalendarWeek {
-  today: string;
-  weekStart: string;
-  weekEnd: string;
-  nextWeekStart: string;
-}
+export type { CalendarWeek } from "@ritmo/schemas";
