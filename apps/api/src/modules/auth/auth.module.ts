@@ -1,0 +1,42 @@
+import { Elysia } from "elysia";
+import { db } from "../shared/database";
+import { forgotPasswordController } from "./controllers/forgot-password.controller";
+import { resetPasswordController } from "./controllers/reset-password.controller";
+import { signInController } from "./controllers/sign-in.controller";
+import { signOutController } from "./controllers/sign-out.controller";
+import { signUpController } from "./controllers/sign-up.controller";
+import { validateResetTokenController } from "./controllers/validate-reset-token.controller";
+import { createAuthGuard } from "./guards/auth.guard";
+import { ForgotPasswordHandler } from "./handlers/forgot-password.handler";
+import { ResetPasswordHandler } from "./handlers/reset-password.handler";
+import { SignInHandler } from "./handlers/sign-in.handler";
+import { SignOutHandler } from "./handlers/sign-out.handler";
+import { SignUpHandler } from "./handlers/sign-up.handler";
+import { ValidateResetTokenHandler } from "./handlers/validate-reset-token.handler";
+import { AuthRepository } from "./repositories/auth.repository";
+import { AuthSharedService } from "./services/auth-shared.service";
+
+const authRepository = new AuthRepository(db);
+const authSharedService = new AuthSharedService(authRepository);
+
+export const authGuard = createAuthGuard(authSharedService);
+
+export const authModule = new Elysia({ name: "auth", prefix: "/auth" })
+  .use(signUpController(new SignUpHandler(authRepository, authSharedService)))
+  .use(signInController(new SignInHandler(authRepository, authSharedService)))
+  .use(signOutController(new SignOutHandler(authRepository), authGuard))
+  .use(
+    forgotPasswordController(
+      new ForgotPasswordHandler(authRepository, authSharedService),
+    ),
+  )
+  .use(
+    validateResetTokenController(
+      new ValidateResetTokenHandler(authRepository, authSharedService),
+    ),
+  )
+  .use(
+    resetPasswordController(
+      new ResetPasswordHandler(authRepository, authSharedService),
+    ),
+  );

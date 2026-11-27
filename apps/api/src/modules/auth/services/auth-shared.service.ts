@@ -1,0 +1,78 @@
+import type { User } from "../../shared/database/schema";
+import { isProduction } from "../../../env";
+import type { AuthRepositoryInterface } from "../interfaces/auth.interface";
+
+export const SESSION_COOKIE = "ritmo_session";
+
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+export const sessionCookieOptions = (expires: Date) => ({
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: "lax" as const,
+  path: "/",
+  expires,
+});
+
+export class AuthSharedService {
+  private readonly timingSafetyHash = Bun.password.hash(
+    "timing-safety-password",
+    { algorithm: "argon2id" },
+  );
+
+  constructor(private readonly authRepository: AuthRepositoryInterface) {}
+
+  normalizeEmail(email: string) {
+    return email.trim().toLowerCase();
+  }
+
+  hashPassword(password: string) {
+    return Bun.password.hash(password, { algorithm: "argon2id" });
+  }
+
+  async verifyPassword(password: string, passwordHash: string | undefined) {
+    if (!passwordHash) {
+      await Bun.password.verify(password, await this.timingSafetyHash);
+      return false;
+    }
+
+    return Bun.password.verify(password, passwordHash);
+  }
+
+  generateToken() {
+    return Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString(
+      "base64url",
+    );
+  }
+
+  hashToken(token: string) {
+    return new Bun.CryptoHasher("sha256").update(token).digest("hex");
+  }
+
+  async createSession(userId: string) {
+    const token = this.generateToken();
+    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+
+    await this.authRepository.createSession({
+      userId,
+      tokenHash: this.hashToken(token),
+      expiresAt,
+    });
+
+    return { token, expiresAt };
+  }
+
+  async findActiveSession(token: string) {
+    const tokenHash = this.hashToken(token);
+    const active = await this.authRepository.findActiveSession(tokenHash);
+
+    if (!active) await this.authRepository.deleteSessionByTokenHash(tokenHash);
+
+    return active;
+  }
+
+  async syncTimezone(user: User, timezone: string | undefined) {
+    if (!timezone || timezone === user.timezone) return user;
+    return this.authRepository.updateUserTimezone(user.id, timezone);
+  }
+}
