@@ -11,19 +11,19 @@
 
 ## Status do projeto
 
-| App | Status |
-| --- | --- |
+| App                    | Status                                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
 | [`apps/api`](apps/api) | ✅ Pronta: autenticação, metas, marcações, semana, documentação da API, testes e imagem Docker |
-| [`apps/web`](apps/web) | 🚧 Começando: só a configuração do projeto; as telas ainda não foram feitas |
+| [`apps/web`](apps/web) | 🚧 Começando: só a configuração do projeto; as telas ainda não foram feitas                    |
 
 ## Monorepo
 
 O repositório usa [Bun workspaces](https://bun.sh/docs/install/workspaces). Cada app tem o seu próprio `README.md` com os detalhes para rodar.
 
-| Workspace | O que é | Stack |
-| --- | --- | --- |
+| Workspace              | O que é            | Stack                                             |
+| ---------------------- | ------------------ | ------------------------------------------------- |
 | [`apps/api`](apps/api) | Backend (API REST) | Bun, Elysia, Zod, Drizzle ORM, PostgreSQL, Docker |
-| [`apps/web`](apps/web) | Frontend | React, Vite, Tailwind CSS, Bun |
+| [`apps/web`](apps/web) | Frontend           | React, Vite, Tailwind CSS, Bun                    |
 
 ```
 ritmo/
@@ -71,11 +71,11 @@ O front roda em `http://localhost:5173`. Veja [apps/web/README.md](apps/web/READ
 
 Rode na raiz do repositório.
 
-| Comando | O que faz |
-| --- | --- |
-| `bun install` | Instala as dependências de todos os apps |
+| Comando           | O que faz                                                                   |
+| ----------------- | --------------------------------------------------------------------------- |
+| `bun install`     | Instala as dependências de todos os apps                                    |
 | `bun run dev:api` | Sobe a API em modo watch (precisa do Postgres rodando e do `apps/api/.env`) |
-| `bun run dev:web` | Sobe o front |
+| `bun run dev:web` | Sobe o front                                                                |
 
 ## Convenções
 
