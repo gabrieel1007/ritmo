@@ -217,8 +217,131 @@ Authentication code (sessions, password hashing, auth guard) lives in the `auth`
 
 ## Tests
 
-- Unit tests: handlers and services with fake repositories that implement the module interface. Fast, no database.
-- Integration tests: repositories and controllers against a real Postgres test database.
-- E2E tests: a few full flows (sign up → create goal → mark → undo).
-- Test files sit next to the code they test: `create-goal.handler.test.ts`.
-- Run with `bun test`.
+Tests live **outside `src`**, in `apps/api/test`, grouped by module and then by type (unit, integration, e2e).
+
+### Folder layout
+
+```
+test/
+├── setup/
+│   ├── preload.ts            Forces the test env (DATABASE_URL → ritmo_test). Loaded by bunfig.toml
+│   ├── test-database.ts      Creates the test database, runs migrations, truncates tables (useTestDatabase)
+│   ├── test-client.ts        HTTP client over app.handle() that keeps the session cookie
+│   ├── auth-session.ts       createSignedInClient(): signs up a new user and returns a signed-in client
+│   ├── factories.ts          createUser / createGoal / createCompletion: insert data straight into the test database
+│   ├── calendar-fixture.ts   Fixed week (testWeek, yesterday, previousWeekDay) for unit tests
+│   └── mailer-spy.ts         Captures sent emails (e.g. the password reset token)
+├── mocks/
+│   └── in-memory-<context>.repository.ts   Fake repository implementing the module interface
+├── shared/
+│   └── unit/                 Pure helpers
+└── <context>/
+    ├── unit/                 Handlers and services with the in-memory repository. No database
+    ├── integration/          Repositories against the real test database
+    └── e2e/                  HTTP routes (app.handle) against the real test database
+```
+
+### Current map
+
+| Module | Unit | Integration | E2E |
+| --- | --- | --- | --- |
+| `auth` | `auth-shared.service`, `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `validate-reset-token`, `reset-password` handlers | `auth.repository` | `sign-up`, `sign-in`, `sign-out`, `password-reset` |
+| `shared` | `calendar`, `week-progress`, `user-presenter` | — | — |
+| `users` | `users-shared.service`, `get-me.handler` | `users.repository` | `me` |
+| `goals` | `goals-shared.service`, `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` handlers | `goals.repository` | `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` |
+| `week` | `week-shared.service`, `get-week.handler` | `week.repository` | `get-week` |
+
+Mocks: `in-memory-auth`, `in-memory-users`, `in-memory-goals`, `in-memory-week` repositories.
+
+### Test types
+
+| Type | File | Database | What it checks |
+| --- | --- | --- | --- |
+| Unit | `test/<context>/unit/<name>.handler.test.ts`, `<context>-shared.service.test.ts` | No | Business rules and error codes |
+| Integration | `test/<context>/integration/<context>.repository.test.ts` | Yes | Queries, constraints, cascades, transactions |
+| E2E | `test/<context>/e2e/<route-or-flow>.test.ts` | Yes | Status codes, response bodies, cookies, ownership |
+
+### Templates
+
+Unit test (handler with the in-memory repository):
+
+```ts
+describe("CreateGoalHandler", () => {
+  let goalsRepository: InMemoryGoalsRepository;
+  let handler: CreateGoalHandler;
+
+  beforeEach(() => {
+    goalsRepository = new InMemoryGoalsRepository();
+    handler = new CreateGoalHandler(goalsRepository, new GoalsSharedService(goalsRepository));
+  });
+
+  it("should reject a title the user already has", async () => {
+    goalsRepository.seedGoal("user-id", "Meditar");
+
+    const promise = handler.execute(new CreateGoalCommand("user-id", testWeek, "meditar", 3));
+
+    await expect(promise).rejects.toMatchObject({ code: "GOAL_TITLE_TAKEN", status: 409 });
+  });
+});
+```
+
+E2E test (real database, cleaned by `useTestDatabase`):
+
+```ts
+describe("POST /api/goals", () => {
+  useTestDatabase();
+
+  it("should create a goal and return the week summary", async () => {
+    const { client } = await createSignedInClient();
+
+    const response = await client.post("/api/goals", { title: "Meditar", weeklyFrequency: 5 });
+
+    expect(response.status).toBe(201);
+    expect(response.body.goal).toMatchObject({ title: "Meditar", completedCount: 0 });
+  });
+});
+```
+
+### Rules
+
+- One `describe` per class or route (`describe("SignUpHandler")`, `describe("POST /api/auth/sign-up")`), one `it("should ...")` per behavior, written as arrange → act → assert.
+- Unit tests build the handler in `beforeEach` with a new in-memory repository, so tests never share state.
+- Integration and e2e tests call `useTestDatabase()` at the top of the `describe`: it creates and migrates `ritmo_test` once, and truncates every table before the file, after each test and at the end.
+- Tests only run against a database whose name ends with `_test`; anything else throws before touching data. Override it with `TEST_DATABASE_URL`.
+- Rate limiters keep state in memory during the run, so e2e tests that hit them use unique emails.
+- Unit tests use the fixed `testWeek`; e2e tests compute the real week with `getCalendarWeek("America/Sao_Paulo")`.
+- E2E tests create users through the API (`createSignedInClient`); use `factories.ts` only for data the API cannot create, such as completions from a previous week.
+- Every module checks ownership in e2e: a second signed-in user must get `404` on the first user's data.
+- Error assertions check `code` and `status`, never the message text.
+- Test descriptions are in English. No comments in tests.
+
+### Adding tests for a new module or route
+
+1. Create `test/<context>/{unit,integration,e2e}`.
+2. Add `test/mocks/in-memory-<context>.repository.ts` implementing `<Context>RepositoryInterface`.
+3. Unit: one file per handler and one for `<context>-shared.service`.
+4. Integration: one `<context>.repository.test.ts` covering queries and database constraints.
+5. E2E: one file per route, including the `401` without session and the ownership `404`.
+6. Update the **Current map** above.
+
+### Commands
+
+The local Postgres must be running for integration and e2e tests (`docker compose up -d`).
+
+```bash
+bun run test               # all tests
+bun run test:unit
+bun run test:integration
+bun run test:e2e
+```
+
+## Before committing
+
+1. Make sure the local Postgres is running (`docker compose up -d` in `apps/api`).
+2. Run the whole suite from `apps/api`: `bun run test`.
+3. **If any test fails, do not commit.** Stop and tell the user:
+   - which tests failed (file and test name);
+   - the error shown (expected vs received, or the thrown error);
+   - the likely cause and what is needed to fix it.
+4. If the suite cannot run (e.g. Postgres or Docker is down), do not commit either: tell the user why it could not run.
+5. Only commit when every test passes, and say in the summary that the suite passed and how many tests ran.

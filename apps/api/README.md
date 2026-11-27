@@ -50,12 +50,17 @@ Defined in `.env` (copy from `.env.example`).
 | `bun run db:generate` | Creates a migration from `src/modules/shared/database/schema.ts` |
 | `bun run db:migrate` | Applies pending migrations |
 | `bun run db:studio` | Opens Drizzle Studio to browse the database |
+| `bun run test` | Runs all tests (unit, integration and e2e) |
+| `bun run test:unit` | Unit tests only (no database) |
+| `bun run test:integration` | Repository tests against the test database |
+| `bun run test:e2e` | Route tests against the test database |
 
 ## Structure
 
 ```
 src/
-├── index.ts            App entry: creates the Elysia app and registers the modules
+├── app.ts              Creates the Elysia app and registers the modules
+├── index.ts            Starts the server (app.listen) and handles shutdown
 ├── env.ts              Environment variables (validated with Zod on startup)
 └── modules/
     ├── shared/
@@ -99,6 +104,17 @@ Controller → Command / Query → Handler → Service → Repository → Databa
 ```
 
 Repositories, services and handlers are classes, NestJS style, with dependencies passed through the constructor. Details in [`AGENTS.md`](AGENTS.md).
+
+## Tests
+
+Tests live in `test/`, outside `src`, grouped by module and type (`test/<context>/unit|integration|e2e`). Integration and e2e tests use a separate database, `ritmo_test`, created and migrated automatically on the local Postgres and emptied after each test. Your development data in `ritmo` is never touched.
+
+```bash
+docker compose up -d
+bun run test
+```
+
+Details and conventions in [`AGENTS.md`](AGENTS.md#tests).
 
 ## Database
 
