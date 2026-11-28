@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 type TextFieldProps = Omit<ComponentProps<typeof Input>, "className"> & {
   label: string;
-  error?: string;
+  error?: ReactNode;
   invalid?: boolean;
   description?: string;
   trailing?: ReactNode;

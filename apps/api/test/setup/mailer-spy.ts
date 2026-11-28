@@ -8,7 +8,7 @@ export const spyOnMailer = () => {
 
   const lastResetToken = () => {
     const email = sentEmails().at(-1);
-    return email?.match(/reset-password\?token=([\w-]+)/)?.[1];
+    return email?.match(/nova-senha\?token=([\w-]+)/)?.[1];
   };
 
   return { spy, sentEmails, lastResetToken, restore: () => spy.mockRestore() };

@@ -1,4 +1,8 @@
-export function Logo() {
+type LogoProps = {
+  iconOnly?: boolean;
+};
+
+export function Logo({ iconOnly = false }: LogoProps) {
   return (
     <div className="flex items-center gap-2">
       <svg
@@ -13,7 +17,7 @@ export function Logo() {
         <path d="M20 4.6A11 11 0 1 0 25 14" />
         <circle cx="22.5" cy="5.5" r="2.5" fill="currentColor" stroke="none" />
       </svg>
-      <span className="text-title font-medium text-text">ritmo</span>
+      {iconOnly ? null : <span className="text-title font-medium text-text">ritmo</span>}
     </div>
   );
 }

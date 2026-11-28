@@ -39,7 +39,7 @@ export class ForgotPasswordHandler {
         expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS),
       });
 
-      const url = new URL("/reset-password", env.WEB_URL);
+      const url = new URL("/nova-senha", env.WEB_URL);
       url.searchParams.set("token", token);
 
       await sendEmail({
