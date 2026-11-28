@@ -4,34 +4,34 @@
 @theme {
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --color-bg: var(--color-zinc-950);
-  --color-surface: #111113;
-  --color-fill-1: var(--color-zinc-900);
+  --color-bg: #09090b;
+  --color-surface: #0f0f12;
+  --color-fill-1: #18181b;
   --color-fill-2: #202023;
-  --color-border: var(--color-zinc-800);
-  --color-border-hover: var(--color-zinc-700);
-  --color-divider: var(--color-zinc-900);
+  --color-border: #27272a;
+  --color-border-hover: #3f3f46;
+  --color-divider: #18181b;
   --color-overlay: rgb(0 0 0 / 0.6);
 
-  --color-text: var(--color-zinc-100);
-  --color-text-muted: var(--color-zinc-400);
-  --color-text-placeholder: var(--color-zinc-500);
-  --color-text-disabled: var(--color-zinc-600);
-  --color-on-primary: var(--color-zinc-950);
+  --color-text: #f4f4f5;
+  --color-text-muted: #a1a1aa;
+  --color-text-placeholder: #71717a;
+  --color-text-disabled: #52525b;
+  --color-on-primary: #09090b;
 
   --color-tint-hover-soft: rgb(255 255 255 / 0.04);
   --color-tint-selected: rgb(255 255 255 / 0.08);
   --color-tint-pressed: rgb(255 255 255 / 0.12);
 
-  --color-primary: var(--color-lime-400);
-  --color-primary-hover: var(--color-lime-300);
-  --color-primary-pressed: var(--color-lime-500);
+  --color-primary: #a3e635;
+  --color-primary-hover: #bef264;
+  --color-primary-pressed: #84cc16;
   --color-primary-soft: rgb(163 230 53 / 0.12);
-  --color-primary-text: var(--color-lime-300);
-  --color-focus: var(--color-lime-300);
+  --color-primary-text: #bef264;
+  --color-focus: #bef264;
 
-  --color-danger: var(--color-red-400);
-  --color-danger-bg: var(--color-red-950);
+  --color-danger: #f87171;
+  --color-danger-bg: #450a0a;
 
   --text-display: 28px;
   --text-display--line-height: 36px;
