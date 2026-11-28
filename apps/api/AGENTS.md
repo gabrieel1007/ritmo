@@ -236,7 +236,7 @@ modules/shared/
 │   └── schema.ts           Tables, indexes and relations
 ├── openapi/                OpenAPI docs plugin, protected by Basic Auth (USER_OPENAPI / PASSWORD_OPENAPI)
 ├── errors/                 AppError, ErrorCode, error handler, database error helpers
-├── http/                   body-guard.ts (JSON only, 100 KB limit), request-logger.ts (one JSON line per request)
+├── http/                   body-guard.ts (JSON only, 100 KB limit), request-logger.ts (one JSON line per non-2xx request)
 ├── nodemailer/             IMailerAdapter and MailerAdapter (SMTP)
 └── helpers/                Calendar and timezone
 ```
@@ -272,7 +272,7 @@ All routes are under `/api`, except `/health` and the docs (`/openapi`, `/openap
 - **Malformed body**: `400 INVALID_JSON`.
 - **JSON only**: a request with a body must send `Content-Type: application/json`, otherwise `415 UNSUPPORTED_MEDIA_TYPE`. Requests without a body (for example marking a goal) need no content type.
 - **Body size**: at most 100 KB (`MAX_BODY_BYTES`), with or without `Content-Length`, otherwise `413 PAYLOAD_TOO_LARGE`. Bun also rejects anything over 200 KB before it reaches the app.
-- **Logs**: each request is logged as one JSON line (`method`, `path`, `status`, `durationMs`), except `/health` and in tests.
+- **Logs**: each request that does not end in `2xx` is logged as one JSON line (`method`, `path`, `status`, `durationMs`). Successful requests, `/health` and tests are not logged (see `.docs/trade-offs.md`, TO-03).
 - **Rate limits** (in memory, per process): sign in 5 per 15 min per IP + email, sign up 10 per hour per IP, password reset 1 per 60 s per email.
 
 | Method   | Route                                          | Login | Success                                                                     | Errors                                                                               |
