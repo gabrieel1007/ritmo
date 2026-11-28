@@ -15,6 +15,7 @@ import { meQueryOptions } from "../lib/api/users";
 import { weekQueryOptions } from "../lib/api/week";
 import { formatWeekRange } from "../lib/dates";
 import { getErrorMessage } from "../lib/errors";
+import { useOnline } from "../lib/use-online";
 
 type AccountMenuProps = {
   user: UserResponse;
@@ -88,6 +89,7 @@ export function AppLayout() {
   const queryClient = useQueryClient();
   const meQuery = useQuery(meQueryOptions);
   const weekQuery = useQuery(weekQueryOptions);
+  const isOnline = useOnline();
 
   const signOutMutation = useMutation({
     mutationFn: signOut,
@@ -115,7 +117,7 @@ export function AppLayout() {
   const isGoals = location.pathname === "/metas";
   const isFirstGoal = week?.goals.length === 0;
   const showRegister = !isFirstGoal || isGoals;
-  const registerDisabled = !isGoals && !weekQuery.isSuccess;
+  const registerDisabled = !isOnline || (!isGoals && !weekQuery.isSuccess);
   const handleSignOut = () => signOutMutation.mutate();
 
   return (

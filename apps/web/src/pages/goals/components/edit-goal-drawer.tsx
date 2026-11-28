@@ -8,6 +8,7 @@ import { useToast } from "../../../components/ui/toast";
 import { ApiError } from "../../../lib/api/client";
 import { updateGoal } from "../../../lib/api/goals";
 import { queryKeys } from "../../../lib/api/query-keys";
+import { useOnline } from "../../../lib/use-online";
 
 type EditGoalValues = {
   title: string;
@@ -22,6 +23,7 @@ type EditGoalDrawerProps = {
 export function EditGoalDrawer({ goal, onOpenChange }: EditGoalDrawerProps) {
   const queryClient = useQueryClient();
   const toast = useToast();
+  const isOnline = useOnline();
   const [values, setValues] = useState<EditGoalValues | null>(null);
   const [takenTitle, setTakenTitle] = useState<string | null>(null);
 
@@ -99,6 +101,7 @@ export function EditGoalDrawer({ goal, onOpenChange }: EditGoalDrawerProps) {
           defaultValues={{ title: goal.title, weeklyFrequency: goal.weeklyFrequency }}
           onValuesChange={setValues}
           onSubmit={(formValues) => {
+            if (!isOnline) return;
             setTakenTitle(null);
             const input: UpdateGoalDto = {};
             if (formValues.title !== goal.title) input.title = formValues.title;
