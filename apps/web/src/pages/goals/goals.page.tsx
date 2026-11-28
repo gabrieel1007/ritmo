@@ -1,0 +1,80 @@
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router";
+import { Alert } from "../../components/ui/alert";
+import { Button } from "../../components/ui/button";
+import { IconButton } from "../../components/ui/icon-button";
+import { TextLink } from "../../components/ui/text-link";
+import { goalsQueryOptions } from "../../lib/api/goals";
+import { GoalRow } from "./components/goal-row";
+import { GoalsSkeleton } from "./components/goals-skeleton";
+
+const summaryText = (count: number, total: number) =>
+  `${count} ${count === 1 ? "meta" : "metas"}, ${total} ${
+    total === 1 ? "vez" : "vezes"
+  } por semana no total.`;
+
+export function GoalsPage() {
+  const navigate = useNavigate();
+  const goalsQuery = useQuery(goalsQueryOptions);
+
+  const goals = goalsQuery.data?.goals ?? [];
+  const summary = goalsQuery.data?.summary;
+
+  return (
+    <div className="flex flex-col gap-8 md:flex-row md:gap-10">
+      <div className="flex flex-col gap-6 md:w-100 md:shrink-0">
+        <div className="hidden md:block">
+          <TextLink to="/" variant="back">
+            <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.5} />
+            Voltar pra semana
+          </TextLink>
+        </div>
+
+        <div className="flex items-center gap-3 md:block">
+          <span className="md:hidden">
+            <IconButton icon={ArrowLeft} label="Voltar pra semana" onClick={() => navigate("/")} />
+          </span>
+          <h1 className="text-display text-text">Suas metas</h1>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <p className="text-body text-text-muted">
+            {goalsQuery.isPending
+              ? "Carregando suas metas…"
+              : summary
+                ? summaryText(summary.goalsCount, summary.totalWeeklyFrequency)
+                : ""}
+          </p>
+          <p className="hidden text-small text-text-muted md:block">
+            O lápis muda o nome ou quantas vezes por semana. A lixeira apaga a meta e o que você
+            marcou nela nesta semana.
+          </p>
+        </div>
+      </div>
+
+      <div className="hidden w-px shrink-0 bg-divider md:block" />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {goalsQuery.isPending ? (
+          <GoalsSkeleton />
+        ) : goalsQuery.isError ? (
+          <div className="flex flex-col items-start gap-4">
+            <Alert variant="error">Não deu pra carregar suas metas.</Alert>
+            <Button variant="secondary" onClick={() => goalsQuery.refetch()}>
+              Tentar de novo
+            </Button>
+          </div>
+        ) : goals.length === 0 ? (
+          <p className="text-body text-text-muted">Você ainda não tem metas.</p>
+        ) : (
+          <ul className="divide-y divide-divider">
+            {goals.map((goal) => (
+              <GoalRow key={goal.id} goal={goal} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}

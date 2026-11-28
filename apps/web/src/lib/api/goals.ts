@@ -1,7 +1,21 @@
-import type { CompleteGoalResponse, CreateGoalDto, GoalResultResponse } from "@ritmo/schemas";
+import type {
+  CompleteGoalResponse,
+  CreateGoalDto,
+  GoalResultResponse,
+  GoalsListResponse,
+} from "@ritmo/schemas";
+import { queryOptions } from "@tanstack/react-query";
 import { apiRequest } from "./client";
+import { queryKeys } from "./query-keys";
 
 export const OPTIMISTIC_PREFIX = "optimistic-";
+
+export const getGoals = () => apiRequest<GoalsListResponse>("/goals");
+
+export const goalsQueryOptions = queryOptions({
+  queryKey: queryKeys.goals,
+  queryFn: getGoals,
+});
 
 export const createGoal = (input: CreateGoalDto) =>
   apiRequest<GoalResultResponse>("/goals", { method: "POST", body: input });

@@ -2,7 +2,7 @@ import { Menu } from "@base-ui/react/menu";
 import type { UserResponse } from "@ritmo/schemas";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut, Plus } from "lucide-react";
-import { Navigate, Outlet, useNavigate } from "react-router";
+import { Navigate, Outlet, useLocation, useNavigate } from "react-router";
 import { CreateGoalProvider, useCreateGoal } from "../components/create-goal-drawer";
 import { Logo } from "../components/logo";
 import { Alert } from "../components/ui/alert";
@@ -84,6 +84,7 @@ function MobileRegisterButton({ disabled }: { disabled: boolean }) {
 
 export function AppLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const meQuery = useQuery(meQueryOptions);
   const weekQuery = useQuery(weekQueryOptions);
@@ -111,15 +112,21 @@ export function AppLayout() {
 
   const user = meQuery.data?.user;
   const week = weekQuery.data;
+  const isGoals = location.pathname === "/metas";
   const isFirstGoal = week?.goals.length === 0;
-  const showRegister = !isFirstGoal;
-  const registerDisabled = !weekQuery.isSuccess;
+  const showRegister = !isFirstGoal || isGoals;
+  const registerDisabled = !isGoals && !weekQuery.isSuccess;
   const handleSignOut = () => signOutMutation.mutate();
 
   return (
     <CreateGoalProvider>
       <div className="min-h-dvh">
-        <header className="mx-auto flex w-full max-w-260 items-center justify-between px-5 pt-10 md:px-0">
+        <header
+          className={[
+            "mx-auto w-full max-w-260 items-center justify-between px-5 pt-10 md:flex md:px-0",
+            isGoals ? "hidden" : "flex",
+          ].join(" ")}
+        >
           <div className="flex min-w-0 items-center gap-3">
             <Logo iconOnly={!isFirstGoal} />
             {isFirstGoal ? null : week ? (

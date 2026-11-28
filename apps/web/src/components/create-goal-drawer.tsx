@@ -40,8 +40,12 @@ function CreateGoalDrawer({ open, onOpenChange }: CreateGoalDrawerProps) {
         const goals = current.goals.filter((goal) => goal.id !== goalId);
         return { ...current, goals, summary: summarizeGoals(goals) };
       });
+      queryClient.invalidateQueries({ queryKey: queryKeys.goals });
     },
-    onError: () => queryClient.invalidateQueries({ queryKey: queryKeys.week }),
+    onError: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.week });
+      queryClient.invalidateQueries({ queryKey: queryKeys.goals });
+    },
   });
 
   const createMutation = useMutation({
@@ -52,6 +56,7 @@ function CreateGoalDrawer({ open, onOpenChange }: CreateGoalDrawerProps) {
           ? { ...current, goals: [...current.goals, result.goal], summary: result.summary }
           : current,
       );
+      queryClient.invalidateQueries({ queryKey: queryKeys.goals });
       onOpenChange(false);
       toast.show({
         variant: "success",

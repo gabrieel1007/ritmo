@@ -7,6 +7,7 @@ import { AppLayout } from "./layouts/app-layout";
 import { ConfirmEmailPage } from "./pages/confirm-email/confirm-email.page";
 import { ExpiredLinkPage } from "./pages/expired-link/expired-link.page";
 import { ForgotPasswordPage } from "./pages/forgot-password/forgot-password.page";
+import { GoalsPage } from "./pages/goals/goals.page";
 import { ResetPasswordPage } from "./pages/reset-password/reset-password.page";
 import { SignInPage } from "./pages/sign-in/sign-in.page";
 import { SignUpPage } from "./pages/sign-up/sign-up.page";
@@ -30,7 +31,10 @@ const router = createBrowserRouter([
   },
   {
     element: <AppLayout />,
-    children: [{ path: "/", element: <WeekPage /> }],
+    children: [
+      { path: "/", element: <WeekPage /> },
+      { path: "/metas", element: <GoalsPage /> },
+    ],
   },
   { path: "*", element: <Navigate to="/" replace /> },
 ]);
