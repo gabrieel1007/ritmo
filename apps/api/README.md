@@ -85,7 +85,7 @@ Para parar: `docker compose down` (os dados ficam em `./docker/pgdata`).
 Como funciona:
 
 - Só roda quando você executa o comando. Não roda ao subir a API, nos testes nem na imagem Docker.
-- Pode rodar quantas vezes quiser: apaga o Steve e cria de novo, sem mexer nos outros usuários.
+- Se o Steve já existir (busca pelo e-mail), não cria nem altera nada e só mostra "Usuário já criado" no terminal. Para recriar os dados, apague o usuário antes de rodar de novo.
 - As datas acompanham o dia de hoje. De domingo a quarta, as marcações que cairiam na semana anterior ficam de fora (o script avisa); de quinta a sábado entram todas.
 - Usa o banco do `DATABASE_URL` do `.env`.
 

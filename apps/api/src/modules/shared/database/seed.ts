@@ -83,13 +83,20 @@ const beforeNow = (now: Date, time: string) => {
 };
 
 const seed = async () => {
+  const existingUser = await db.query.users.findFirst({
+    where: eq(users.email, seedUser.email),
+  });
+
+  if (existingUser) {
+    console.log(`Usuário já criado: ${seedUser.email}`);
+    return;
+  }
+
   const week = getCalendarWeek(seedUser.timezone);
   const now = new Date();
   const passwordHash = await Bun.password.hash(seedUser.password, { algorithm: "argon2id" });
 
   const result = await db.transaction(async (tx) => {
-    await tx.delete(users).where(eq(users.email, seedUser.email));
-
     const [user] = await tx
       .insert(users)
       .values({ name: seedUser.name, email: seedUser.email, timezone: seedUser.timezone })
