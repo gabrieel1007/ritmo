@@ -62,7 +62,7 @@ O passo a passo completo (incluindo como rodar tudo no Docker, todas as variáve
 ### Web
 
 ```bash
-bun run dev:web
+bun run ritmo:web
 ```
 
 O front roda em `http://localhost:5173`. Veja [apps/web/README.md](apps/web/README.md).
@@ -74,8 +74,8 @@ Rode na raiz do repositório.
 | Comando           | O que faz                                                                   |
 | ----------------- | --------------------------------------------------------------------------- |
 | `bun install`     | Instala as dependências de todos os apps                                    |
-| `bun run dev:api` | Sobe a API em modo watch (precisa do Postgres rodando e do `apps/api/.env`) |
-| `bun run dev:web` | Sobe o front                                                                |
+| `bun run ritmo:api` | Sobe a API em modo watch (precisa do Postgres rodando e do `apps/api/.env`) |
+| `bun run ritmo:web` | Sobe o front                                                                |
 
 ## Convenções
 

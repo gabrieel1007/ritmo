@@ -16,8 +16,8 @@ It is a monorepo managed with [Bun workspaces](https://bun.sh/docs/install/works
 
 ```bash
 bun install        # install all workspaces
-bun run dev:web    # start the web app
-bun run dev:api    # start the API
+bun run ritmo:web  # start the web app
+bun run ritmo:api  # start the API
 ```
 
 See `apps/web/README.md` and `apps/api/README.md` for app-specific details.

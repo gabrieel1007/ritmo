@@ -2,8 +2,8 @@
   "name": "ritmo",
   "private": true,
   "scripts": {
-    "dev:web": "bun --filter web dev",
-    "dev:api": "bun --filter api dev",
+    "ritmo:web": "bun --filter web dev",
+    "ritmo:api": "bun --filter api dev",
     "format": "biome format --write .",
     "check": "biome check . && bun run typecheck",
     "typecheck": "bun --filter '*' typecheck"
