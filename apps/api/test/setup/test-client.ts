@@ -27,6 +27,10 @@ export class TestClient {
     return this.request<TBody>("POST", path, body);
   }
 
+  postRaw<TBody = any>(path: string, rawBody: string) {
+    return this.request<TBody>("POST", path, undefined, rawBody);
+  }
+
   patch<TBody = any>(path: string, body?: unknown) {
     return this.request<TBody>("PATCH", path, body);
   }
@@ -39,9 +43,11 @@ export class TestClient {
     method: HttpMethod,
     path: string,
     body?: unknown,
+    rawBody?: string,
   ): Promise<TestResponse<TBody>> {
+    const payload = rawBody ?? (body === undefined ? undefined : JSON.stringify(body));
     const headers = new Headers({ "x-timezone": this.timezone });
-    if (body !== undefined) headers.set("content-type", "application/json");
+    if (payload !== undefined) headers.set("content-type", "application/json");
     if (this.sessionToken) {
       headers.set("cookie", `${SESSION_COOKIE}=${this.sessionToken}`);
     }
@@ -50,7 +56,7 @@ export class TestClient {
       new Request(`http://localhost${path}`, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: payload,
       }),
     );
 

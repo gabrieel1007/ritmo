@@ -1,9 +1,8 @@
-import type { ErrorCode } from "../errors/app-error";
-
-export interface ErrorResponse {
-  code: ErrorCode;
-  message: string;
-  [detail: string]: unknown;
+export interface CalendarWeek {
+  today: string;
+  weekStart: string;
+  weekEnd: string;
+  nextWeekStart: string;
 }
 
 export interface UserResponse {
@@ -44,4 +43,31 @@ export interface HistoryItemResponse extends CompletionResponse {
 export interface GoalResultResponse {
   goal: GoalProgressResponse;
   summary: WeekSummaryResponse;
+}
+
+export interface CompleteGoalResponse extends GoalResultResponse {
+  completion: CompletionResponse;
+}
+
+export interface UserPayload {
+  user: UserResponse;
+}
+
+export interface GoalsListResponse {
+  summary: { goalsCount: number; totalWeeklyFrequency: number };
+  goals: GoalProgressResponse[];
+}
+
+export interface WeekResponse extends CalendarWeek {
+  summary: WeekSummaryResponse;
+  goals: GoalProgressResponse[];
+  history: HistoryItemResponse[];
+}
+
+export interface ForgotPasswordResponse {
+  resendAvailableAt: string;
+}
+
+export interface ValidateResetTokenResponse {
+  email: string;
 }

@@ -1,4 +1,4 @@
-import type { CalendarWeek } from "../interfaces/calendar.interface";
+import type { CalendarWeek } from "@ritmo/schemas";
 
 export const DEFAULT_TIMEZONE = "America/Sao_Paulo";
 
@@ -28,10 +28,7 @@ export const addDays = (isoDate: string, days: number) => {
   return date.toISOString().slice(0, 10);
 };
 
-export const getCalendarWeek = (
-  timezone: string,
-  now = new Date(),
-): CalendarWeek => {
+export const getCalendarWeek = (timezone: string, now = new Date()): CalendarWeek => {
   const today = getLocalDate(timezone, now);
   const dayOfWeek = new Date(`${today}T00:00:00Z`).getUTCDay();
   const weekStart = addDays(today, -dayOfWeek);

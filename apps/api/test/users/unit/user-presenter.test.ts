@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { getInitials, presentUser } from "../../../src/modules/shared/helpers/user-presenter";
+import { getInitials, presentUser } from "../../../src/modules/users/helpers/user-presenter";
 
 describe("user presenter", () => {
   it.each([

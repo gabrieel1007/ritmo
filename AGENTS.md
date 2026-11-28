@@ -6,17 +6,18 @@ Ritmo is an app for calculating and tracking weekly goals.
 
 It is a monorepo managed with [Bun workspaces](https://bun.sh/docs/install/workspaces):
 
-| Workspace  | Description | Stack                           |
-| ---------- | ----------- | ------------------------------- |
-| `apps/web` | Frontend    | React, Vite, Tailwind CSS (Bun) |
-| `apps/api` | Backend     | Elysia, Drizzle ORM, PostgreSQL |
+| Workspace          | Description                        | Stack                           |
+| ------------------ | ---------------------------------- | ------------------------------- |
+| `apps/web`         | Frontend                           | React, Vite, Tailwind CSS (Bun) |
+| `apps/api`         | Backend                            | Elysia, Drizzle ORM, PostgreSQL |
+| `packages/schemas` | Shared contract (`@ritmo/schemas`) | Zod                             |
 
 ### Commands
 
 ```bash
 bun install        # install all workspaces
-bun run dev:web    # start the web app
-bun run dev:api    # start the API
+bun run ritmo:web  # start the web app
+bun run ritmo:api  # start the API
 ```
 
 See `apps/web/README.md` and `apps/api/README.md` for app-specific details.
@@ -36,6 +37,18 @@ See `apps/web/README.md` and `apps/api/README.md` for app-specific details.
 - Write everything in code in English: variables, functions, methods, classes, types, interfaces, enums, files, folders, database tables and columns, routes, error codes and test descriptions.
 - The only exception is text shown to the user in the interface, which is written in pt-BR.
 - Before finishing any change, review the diff and remove any comment or non-English identifier.
+
+## Format and check
+
+The code is formatted and linted with [Biome](https://biomejs.dev) (`biome.json` at the root). Markdown files are not formatted.
+
+```bash
+bun run format     # format every workspace
+bun run check      # Biome lint + format check, then typecheck of every workspace
+```
+
+- When you finish any change, run `bun run format` and then `bun run check` from the root.
+- If `check` reports an error or a warning, do not treat the work as done: tell the user which file and rule failed, the message, and how to fix it.
 
 ## Documentation
 

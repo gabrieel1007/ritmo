@@ -1,7 +1,6 @@
+import type { CalendarWeek, GoalResultResponse } from "@ritmo/schemas";
 import { AppError } from "../../shared/errors/app-error";
-import { summarizeWeek } from "../../shared/helpers/week-progress";
-import type { CalendarWeek } from "../../shared/interfaces/calendar.interface";
-import type { GoalResultResponse } from "../../shared/interfaces/responses.interface";
+import { summarizeWeek } from "../helpers/week-progress";
 import type { GoalsRepositoryInterface } from "../interfaces/goals.interface";
 
 export const GOAL_TITLE_CONSTRAINT = "goals_user_title_uq";
@@ -21,11 +20,7 @@ export class GoalsSharedService {
   }
 
   async ensureTitleAvailable(userId: string, title: string, ignoreGoalId?: string) {
-    const existing = await this.goalsRepository.findByTitle(
-      userId,
-      title,
-      ignoreGoalId,
-    );
+    const existing = await this.goalsRepository.findByTitle(userId, title, ignoreGoalId);
     if (existing) throw goalTitleTaken(title);
   }
 

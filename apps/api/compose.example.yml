@@ -18,7 +18,8 @@ services:
 
   api:
     build:
-      context: .
+      context: ../..
+      dockerfile: apps/api/Dockerfile
     image: ritmo-api:local
     restart: unless-stopped
     env_file: .env

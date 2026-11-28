@@ -4,10 +4,7 @@ import { DeleteGoalCommand } from "../commands/delete-goal.command";
 import type { DeleteGoalHandler } from "../handlers/delete-goal.handler";
 import { goalParamsSchema } from "../schemas/goals.schemas";
 
-export const deleteGoalController = (
-  handler: DeleteGoalHandler,
-  authGuard: AuthGuard,
-) =>
+export const deleteGoalController = (handler: DeleteGoalHandler, authGuard: AuthGuard) =>
   new Elysia({ name: "goals.delete" }).use(authGuard).delete(
     "/:goalId",
     async ({ user, params, status }) => {

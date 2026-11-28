@@ -3,18 +3,14 @@ import type { AuthGuard } from "../../auth/guards/auth.guard";
 import type { ListGoalsHandler } from "../handlers/list-goals.handler";
 import { ListGoalsQuery } from "../queries/list-goals.query";
 
-export const listGoalsController = (
-  handler: ListGoalsHandler,
-  authGuard: AuthGuard,
-) =>
-  new Elysia({ name: "goals.list" }).use(authGuard).get(
-    "",
-    ({ user, calendar }) => handler.execute(new ListGoalsQuery(user.id, calendar)),
-    {
+export const listGoalsController = (handler: ListGoalsHandler, authGuard: AuthGuard) =>
+  new Elysia({ name: "goals.list" })
+    .use(authGuard)
+    .get("", ({ user, calendar }) => handler.execute(new ListGoalsQuery(user.id, calendar)), {
       detail: {
         summary: "Listar metas",
         description: [
-          "Lista as metas com o progresso de cada uma na semana atual. Usado na tela \"Suas metas\".",
+          'Lista as metas com o progresso de cada uma na semana atual. Usado na tela "Suas metas".',
           "",
           "**Requer login** (cookie `ritmo_session`).",
           "",
@@ -30,5 +26,4 @@ export const listGoalsController = (
         ].join("\n"),
         tags: ["Metas"],
       },
-    },
-  );
+    });

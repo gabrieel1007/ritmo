@@ -41,31 +41,25 @@ apps/api/
 │       │   ├── shared.module.ts            Global plugins (error handler)
 │       │   ├── database/
 │       │   │   ├── index.ts                Drizzle instance (db), postgres client and Database type
-│       │   │   ├── schema.ts               Tables, enums, indexes, checks and relations
-│       │   │   └── queries/
-│       │   │       └── goals-progress.query.ts   Weekly progress per goal, reused by goals and week
-│       │   ├── docs/openapi-docs.ts        OpenAPI (Scalar) in pt-BR, protected by Basic Auth
+│       │   │   └── schema.ts               Tables, enums, indexes, checks and relations
+│       │   ├── openapi/docs.ts             OpenAPI (Scalar) in pt-BR, protected by Basic Auth
 │       │   ├── errors/
 │       │   │   ├── app-error.ts            AppError and the ErrorCode union
 │       │   │   ├── error-handler.ts        Global onError: AppError, validation, 404 and 500
 │       │   │   └── database-error.ts       isUniqueViolation(error, constraint)
-│       │   ├── helpers/
-│       │   │   ├── calendar.ts             Timezone parsing, local date, week (Sunday to Saturday)
-│       │   │   ├── week-progress.ts        summarizeWeek: completed, total, percentage, isClosed
-│       │   │   ├── rate-limiter.ts         In-memory fixed window limiter
-│       │   │   ├── mailer.ts               sendEmail (logs to the console for now)
-│       │   │   └── user-presenter.ts       presentUser and getInitials
-│       │   └── interfaces/
-│       │       ├── calendar.interface.ts   CalendarWeek
-│       │       └── responses.interface.ts  Response shapes (user, goal progress, summary, history, errors)
+│       │   └── helpers/
+│       │       └── calendar.ts             Timezone parsing, local date, week (Sunday to Saturday)
 │       ├── auth/                   Sign up, sign in, sign out, password reset, sessions, auth guard (guards/)
+│       │   └── helpers/            rate-limiter.ts (in-memory fixed window), mailer.ts (sendEmail, logs for now)
 │       ├── users/                  GET /me
+│       │   └── helpers/            user-presenter.ts (presentUser, getInitials), also used by auth
 │       ├── goals/                  Goals CRUD, mark and undo completions
+│       │   └── helpers/            week-progress.ts (summarizeWeek), also used by week
 │       └── week/                   GET /week
 ├── test/                       Tests by module and type (see Tests)
 ├── drizzle/                    Generated SQL migrations and their snapshots
 ├── Dockerfile                  API image
-├── .dockerignore               Keeps node_modules, tests, .env and database files out of the image
+├── Dockerfile.dockerignore     Ignore rules for the build (context is the repo root)
 ├── compose.yml                 Postgres + API
 ├── compose.example.yml         Template of compose.yml
 ├── drizzle.config.ts           drizzle-kit config (schema path, migrations folder, DATABASE_URL)
@@ -76,12 +70,12 @@ apps/api/
 
 ### Modules and their use cases
 
-| Module | Prefix | Commands | Queries | Extra |
-| --- | --- | --- | --- | --- |
-| `auth` | `/api/auth` | `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `reset-password` | `validate-reset-token` | `guards/auth.guard.ts`, exports `authGuard` |
-| `users` | `/api/me` | — | `get-me` | — |
-| `goals` | `/api/goals` | `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` | `list-goals` | — |
-| `week` | `/api/week` | — | `get-week` | — |
+| Module  | Prefix       | Commands                                                                        | Queries                | Extra                                       |
+| ------- | ------------ | ------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------- |
+| `auth`  | `/api/auth`  | `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `reset-password`           | `validate-reset-token` | `guards/auth.guard.ts`, exports `authGuard` |
+| `users` | `/api/me`    | —                                                                               | `get-me`               | —                                           |
+| `goals` | `/api/goals` | `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` | `list-goals`           | —                                           |
+| `week`  | `/api/week`  | —                                                                               | `get-week`             | —                                           |
 
 ## Architecture
 
@@ -117,6 +111,8 @@ modules/<context>/
 │   └── <context>-shared.service.ts
 ├── interfaces/
 │   └── <context>.interface.ts
+├── helpers/
+│   └── <name>.ts
 ├── repositories/
 │   └── <context>.repository.ts
 └── schemas/
@@ -125,21 +121,23 @@ modules/<context>/
 
 ### Layers
 
-| Layer | Responsibility | Can call | Must not |
-| --- | --- | --- | --- |
-| **Module** (`<context>.module.ts`) | Elysia plugin with `name` and `prefix`. Creates the repository, service and handler instances and registers the controllers. | Everything in the module | Contain logic |
-| **Controller** | Receives the request, validates the input with the Zod schemas, builds the command/query, calls the handler and returns the response. Holds the endpoint docs (`detail`: summary, tags, responses). | Handler | Contain business rules or touch the repository |
-| **Command** | Data for a **write** use case (create, update, delete). Only data: a class with `readonly` fields, built by the controller. | — | Contain logic or call anything |
-| **Query** | Data for a **read** use case. Same rules as a command. | — | Contain logic or call anything |
-| **Handler** | One per command/query. Orchestrates the use case and applies its business rules. Method `execute(command)`. | Service, Repository | Know about HTTP (status, cookies, headers) or call another handler |
-| **Service** | **One per module**: `<context>-shared.service.ts`. Business rules used by more than one handler of the module. | Repository | Be called by the controller |
-| **Interface** | **One per module**: `<context>.interface.ts`. The repository contract. | — | — |
-| **Repository** | The only layer that touches the database (Drizzle). Implements the module interface correctly. | Database | Contain business rules |
-| **Schemas** | Zod schemas for the request input. Their inferred types are the DTOs. | — | — |
+| Layer                              | Responsibility                                                                                                                                                                                      | Can call                 | Must not                                                           |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------ |
+| **Module** (`<context>.module.ts`) | Elysia plugin with `name` and `prefix`. Creates the repository, service and handler instances and registers the controllers.                                                                        | Everything in the module | Contain logic                                                      |
+| **Controller**                     | Receives the request, validates the input with the Zod schemas, builds the command/query, calls the handler and returns the response. Holds the endpoint docs (`detail`: summary, tags, responses). | Handler                  | Contain business rules or touch the repository                     |
+| **Command**                        | Data for a **write** use case (create, update, delete). Only data: a class with `readonly` fields, built by the controller.                                                                         | —                        | Contain logic or call anything                                     |
+| **Query**                          | Data for a **read** use case. Same rules as a command.                                                                                                                                              | —                        | Contain logic or call anything                                     |
+| **Handler**                        | One per command/query. Orchestrates the use case and applies its business rules. Method `execute(command)`.                                                                                         | Service, Repository      | Know about HTTP (status, cookies, headers) or call another handler |
+| **Service**                        | **One per module**: `<context>-shared.service.ts`. Business rules used by more than one handler of the module.                                                                                      | Repository               | Be called by the controller                                        |
+| **Interface**                      | **One per module**: `<context>.interface.ts`. The repository contract.                                                                                                                              | —                        | —                                                                  |
+| **Repository**                     | The only layer that touches the database (Drizzle). Implements the module interface correctly.                                                                                                      | Database                 | Contain business rules                                             |
+| **Schemas**                        | Zod schemas for the request input. Their inferred types are the DTOs. Only API-only schemas (route params) live here; body schemas are imported from `@ritmo/schemas`.                              | —                        | —                                                                  |
 
 ### Validation
 
 - **Input shape** (required fields, types, sizes, formats): Zod schemas in `schemas/<context>.schemas.ts`, applied in the controller (`body`, `params`, `query`).
+- Body schemas, error codes and response types live in `packages/schemas` (`@ritmo/schemas`) and are shared with the web app. Their error messages are pt-BR text shown to the user. Change them there, never copy them into the API.
+- Import those straight from `@ritmo/schemas`. Never add a local file that only re-exports from it.
 - **Business rules** (duplicated title, one completion per day, ownership): handler or service, throwing `AppError`.
 - When a DTO is needed, export the schema type: `export type CreateGoalDto = z.infer<typeof createGoalSchema>`.
 
@@ -159,8 +157,8 @@ export class CreateGoalCommand {
 
 ```ts
 export interface GoalsRepositoryInterface {
-  findByTitle(userId: string, title: string): Promise<Goal | undefined>
-  create(userId: string, data: CreateGoalDto): Promise<Goal>
+  findByTitle(userId: string, title: string): Promise<Goal | undefined>;
+  create(userId: string, data: CreateGoalDto): Promise<Goal>;
 }
 ```
 
@@ -171,12 +169,15 @@ export class GoalsRepository implements GoalsRepositoryInterface {
   async findByTitle(userId: string, title: string) {
     return this.database.query.goals.findFirst({
       where: and(eq(goals.userId, userId), sql`lower(${goals.title}) = lower(${title})`),
-    })
+    });
   }
 
   async create(userId: string, data: CreateGoalDto) {
-    const [goal] = await this.database.insert(goals).values({ userId, ...data }).returning()
-    return goal
+    const [goal] = await this.database
+      .insert(goals)
+      .values({ userId, ...data })
+      .returning();
+    return goal;
   }
 }
 ```
@@ -189,36 +190,37 @@ export class CreateGoalHandler {
   ) {}
 
   async execute(command: CreateGoalCommand) {
-    await this.goalsSharedService.ensureTitleAvailable(command.userId, command.title)
+    await this.goalsSharedService.ensureTitleAvailable(command.userId, command.title);
     return this.goalsRepository.create(command.userId, {
       title: command.title,
       weeklyFrequency: command.weeklyFrequency,
-    })
+    });
   }
 }
 ```
 
 ```ts
 export const createGoalController = (handler: CreateGoalHandler) =>
-  new Elysia({ name: 'goals.create' }).post(
-    '/',
+  new Elysia({ name: "goals.create" }).post(
+    "/",
     async ({ user, body, status }) => {
-      const command = new CreateGoalCommand(user.id, body.title, body.weeklyFrequency)
-      return status(201, await handler.execute(command))
+      const command = new CreateGoalCommand(user.id, body.title, body.weeklyFrequency);
+      return status(201, await handler.execute(command));
     },
     {
       body: createGoalSchema,
-      detail: { summary: 'Create a goal', tags: ['Goals'] },
+      detail: { summary: "Create a goal", tags: ["Goals"] },
     },
-  )
+  );
 ```
 
 ```ts
-const goalsRepository = new GoalsRepository(database)
-const goalsSharedService = new GoalsSharedService(goalsRepository)
+const goalsRepository = new GoalsRepository(database);
+const goalsSharedService = new GoalsSharedService(goalsRepository);
 
-export const goalsModule = new Elysia({ name: 'goals', prefix: '/goals' })
-  .use(createGoalController(new CreateGoalHandler(goalsRepository, goalsSharedService)))
+export const goalsModule = new Elysia({ name: "goals", prefix: "/goals" }).use(
+  createGoalController(new CreateGoalHandler(goalsRepository, goalsSharedService)),
+);
 ```
 
 ### Shared
@@ -230,13 +232,15 @@ modules/shared/
 ├── shared.module.ts        Global plugins (error handler), registered in src/index.ts
 ├── database/
 │   ├── index.ts            Drizzle instance (db) and Database type
-│   ├── schema.ts           Tables, indexes and relations
-│   └── queries/            Queries reused by more than one repository
-├── docs/                   OpenAPI docs plugin, protected by Basic Auth (USER_OPENAPI / PASSWORD_OPENAPI)
+│   └── schema.ts           Tables, indexes and relations
+├── openapi/                OpenAPI docs plugin, protected by Basic Auth (USER_OPENAPI / PASSWORD_OPENAPI)
 ├── errors/                 AppError, ErrorCode, error handler, database error helpers
-├── helpers/                Calendar and timezone, week progress, rate limiter, mailer, user presenter
-└── interfaces/             Endpoint response interfaces
+└── helpers/                Calendar and timezone
 ```
+
+`shared` must not hold queries about a business context. A query belongs to the repository of its context; another module that needs it receives that repository (typed by a `Pick` of its interface) through the constructor.
+
+Helpers follow the same rule: a helper lives in the module it belongs to (`<context>/helpers/`). It goes to `shared/helpers` only when it is generic (no business context) and used by more than one module. Response types and `CalendarWeek` come from `@ritmo/schemas`.
 
 Authentication code (sessions, password hashing, auth guard) lives in the `auth` module:
 
@@ -250,7 +254,7 @@ Authentication code (sessions, password hashing, auth guard) lives in the `auth`
 - Every route has `detail` with `summary`, `description` and `tags` for the OpenAPI docs at `/openapi`.
 - The OpenAPI texts (`summary`, `description`, tag names and the API description) are written in **pt-BR**, because they are read by people in the docs page. Code identifiers stay in English.
 - Every `description` follows the same layout, written as an array of lines joined with `"\n"`: one sentence about what the route does → `**Requer login**` (protected routes) → `**Regras**` → `**Resposta**` (fields, when useful) → `**Respostas**` (each status with its error code).
-- Tags in use: `Autenticação`, `Usuários`, `Metas`, `Semana`, `Saúde`. A new tag must also be listed in `shared/docs/openapi-docs.ts`.
+- Tags in use: `Autenticação`, `Usuários`, `Metas`, `Semana`, `Saúde`. A new tag must also be listed in `shared/openapi/docs.ts`.
 - `/openapi` and `/openapi/json` require Basic Auth with `USER_OPENAPI` and `PASSWORD_OPENAPI`. API routes are not affected.
 
 ## API contract
@@ -261,24 +265,26 @@ All routes are under `/api`, except `/health` and the docs (`/openapi`, `/openap
 - **Timezone**: the client sends `X-Timezone` (IANA name). The guard validates it, updates `users.timezone` when it changes and builds the `calendar` week.
 - **Responses**: always a JSON object (never a top-level array), camelCase keys, UUID v7 ids, days as `YYYY-MM-DD` in the user timezone and moments as ISO 8601 UTC. `204` has no body.
 - **Errors**: `{ "code": ErrorCode, "message": string, ...details }`. The client decides the text from `code`; `message` is for developers, in English.
+- **Validation**: `422 VALIDATION_ERROR` with `fields: [{ path, message }]` (`path` is `root` for object-level rules). The submitted values are never echoed back.
+- **Malformed body**: `400 INVALID_JSON`.
 
-| Method | Route | Login | Success | Errors |
-| --- | --- | --- | --- | --- |
-| `GET` | `/health` | — | `200` | — |
-| `POST` | `/api/auth/sign-up` | — | `201 { user }` | `409 EMAIL_TAKEN`, `422` |
-| `POST` | `/api/auth/sign-in` | — | `200 { user }` | `401 INVALID_CREDENTIALS`, `409 GOOGLE_ONLY_ACCOUNT`, `429 TOO_MANY_ATTEMPTS`, `422` |
-| `POST` | `/api/auth/sign-out` | ✅ | `204` | `401` |
-| `POST` | `/api/auth/password/forgot` | — | `202 { resendAvailableAt }` | `429 RESEND_COOLDOWN`, `422` |
-| `GET` | `/api/auth/password/reset/:token` | — | `200 { email }` | `410 RESET_TOKEN_EXPIRED` |
-| `POST` | `/api/auth/password/reset` | — | `204` | `410 RESET_TOKEN_EXPIRED`, `422` |
-| `GET` | `/api/me` | ✅ | `200 { user }` | `401` |
-| `GET` | `/api/week` | ✅ | `200 { today, weekStart, weekEnd, nextWeekStart, summary, goals, history }` | `401` |
-| `GET` | `/api/goals` | ✅ | `200 { summary: { goalsCount, totalWeeklyFrequency }, goals }` | `401` |
-| `POST` | `/api/goals` | ✅ | `201 { goal, summary }` | `409 GOAL_TITLE_TAKEN`, `422`, `401` |
-| `PATCH` | `/api/goals/:goalId` | ✅ | `200 { goal, summary }` | `404 GOAL_NOT_FOUND`, `409 GOAL_TITLE_TAKEN`, `422`, `401` |
-| `DELETE` | `/api/goals/:goalId` | ✅ | `204` | `404 GOAL_NOT_FOUND`, `401` |
-| `POST` | `/api/goals/:goalId/completions` | ✅ | `201 { completion, goal, summary }` | `404 GOAL_NOT_FOUND`, `409 ALREADY_DONE_TODAY`, `409 GOAL_ALREADY_COMPLETED`, `401` |
-| `DELETE` | `/api/goals/:goalId/completions/:completionId` | ✅ | `200 { goal, summary }` | `404 COMPLETION_NOT_FOUND`, `422 COMPLETION_NOT_IN_CURRENT_WEEK`, `401` |
+| Method   | Route                                          | Login | Success                                                                     | Errors                                                                               |
+| -------- | ---------------------------------------------- | ----- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `GET`    | `/health`                                      | —     | `200`                                                                       | —                                                                                    |
+| `POST`   | `/api/auth/sign-up`                            | —     | `201 { user }`                                                              | `409 EMAIL_TAKEN`, `422`                                                             |
+| `POST`   | `/api/auth/sign-in`                            | —     | `200 { user }`                                                              | `401 INVALID_CREDENTIALS`, `409 GOOGLE_ONLY_ACCOUNT`, `429 TOO_MANY_ATTEMPTS`, `422` |
+| `POST`   | `/api/auth/sign-out`                           | ✅    | `204`                                                                       | `401`                                                                                |
+| `POST`   | `/api/auth/password/forgot`                    | —     | `202 { resendAvailableAt }`                                                 | `429 RESEND_COOLDOWN`, `422`                                                         |
+| `GET`    | `/api/auth/password/reset/:token`              | —     | `200 { email }`                                                             | `410 RESET_TOKEN_EXPIRED`                                                            |
+| `POST`   | `/api/auth/password/reset`                     | —     | `204`                                                                       | `410 RESET_TOKEN_EXPIRED`, `422`                                                     |
+| `GET`    | `/api/me`                                      | ✅    | `200 { user }`                                                              | `401`                                                                                |
+| `GET`    | `/api/week`                                    | ✅    | `200 { today, weekStart, weekEnd, nextWeekStart, summary, goals, history }` | `401`                                                                                |
+| `GET`    | `/api/goals`                                   | ✅    | `200 { summary: { goalsCount, totalWeeklyFrequency }, goals }`              | `401`                                                                                |
+| `POST`   | `/api/goals`                                   | ✅    | `201 { goal, summary }`                                                     | `409 GOAL_TITLE_TAKEN`, `422`, `401`                                                 |
+| `PATCH`  | `/api/goals/:goalId`                           | ✅    | `200 { goal, summary }`                                                     | `404 GOAL_NOT_FOUND`, `409 GOAL_TITLE_TAKEN`, `422`, `401`                           |
+| `DELETE` | `/api/goals/:goalId`                           | ✅    | `204`                                                                       | `404 GOAL_NOT_FOUND`, `401`                                                          |
+| `POST`   | `/api/goals/:goalId/completions`               | ✅    | `201 { completion, goal, summary }`                                         | `404 GOAL_NOT_FOUND`, `409 ALREADY_DONE_TODAY`, `409 GOAL_ALREADY_COMPLETED`, `401`  |
+| `DELETE` | `/api/goals/:goalId/completions/:completionId` | ✅    | `200 { goal, summary }`                                                     | `404 COMPLETION_NOT_FOUND`, `422 COMPLETION_NOT_IN_CURRENT_WEEK`, `401`              |
 
 Limits: sign in allows 5 attempts per 15 minutes (per IP and email); a new reset link for the same email only after 60 seconds. Both limiters keep state in memory.
 
@@ -315,81 +321,81 @@ erDiagram
 
 **`users`**
 
-| Column | Type | Rules |
-| --- | --- | --- |
-| `id` | `uuid` PK | UUID v7 generated by the API |
-| `name` | `text` | Not null. Used for the avatar initials |
-| `email` | `text` | Not null, **unique** (`users_email_unique`). Always stored in lowercase |
-| `timezone` | `text` | Not null, default `America/Sao_Paulo`. Updated from the `X-Timezone` header |
-| `created_at`, `updated_at` | `timestamptz` | `updated_at` is refreshed on every update |
+| Column                     | Type          | Rules                                                                       |
+| -------------------------- | ------------- | --------------------------------------------------------------------------- |
+| `id`                       | `uuid` PK     | UUID v7 generated by the API                                                |
+| `name`                     | `text`        | Not null. Used for the avatar initials                                      |
+| `email`                    | `text`        | Not null, **unique** (`users_email_unique`). Always stored in lowercase     |
+| `timezone`                 | `text`        | Not null, default `America/Sao_Paulo`. Updated from the `X-Timezone` header |
+| `created_at`, `updated_at` | `timestamptz` | `updated_at` is refreshed on every update                                   |
 
 **`accounts`**: how a user signs in.
 
-| Column | Type | Rules |
-| --- | --- | --- |
-| `id` | `uuid` PK | |
-| `user_id` | `uuid` FK → `users` | `on delete cascade` |
-| `provider` | enum `auth_provider` | `password` or `google` |
-| `provider_account_id` | `text` | The email for `password`, the Google `sub` for `google` |
-| `password_hash` | `text` null | argon2id. Check `accounts_password_hash_ck`: present **only** for `password` |
-| `created_at`, `updated_at` | `timestamptz` | |
+| Column                     | Type                 | Rules                                                                        |
+| -------------------------- | -------------------- | ---------------------------------------------------------------------------- |
+| `id`                       | `uuid` PK            |                                                                              |
+| `user_id`                  | `uuid` FK → `users`  | `on delete cascade`                                                          |
+| `provider`                 | enum `auth_provider` | `password` or `google`                                                       |
+| `provider_account_id`      | `text`               | The email for `password`, the Google `sub` for `google`                      |
+| `password_hash`            | `text` null          | argon2id. Check `accounts_password_hash_ck`: present **only** for `password` |
+| `created_at`, `updated_at` | `timestamptz`        |                                                                              |
 
 Unique: `(provider, provider_account_id)` and `(user_id, provider)` (one account per provider per user).
 
 **`sessions`**
 
-| Column | Type | Rules |
-| --- | --- | --- |
-| `id` | `uuid` PK | |
-| `user_id` | `uuid` FK → `users` | `on delete cascade`, indexed |
-| `token_hash` | `text` | **Unique**. SHA-256 of the cookie token; the token itself is never stored |
-| `expires_at` | `timestamptz` | 30 days after creation |
-| `created_at` | `timestamptz` | |
+| Column       | Type                | Rules                                                                     |
+| ------------ | ------------------- | ------------------------------------------------------------------------- |
+| `id`         | `uuid` PK           |                                                                           |
+| `user_id`    | `uuid` FK → `users` | `on delete cascade`, indexed                                              |
+| `token_hash` | `text`              | **Unique**. SHA-256 of the cookie token; the token itself is never stored |
+| `expires_at` | `timestamptz`       | 30 days after creation                                                    |
+| `created_at` | `timestamptz`       |                                                                           |
 
 **`password_reset_tokens`**
 
-| Column | Type | Rules |
-| --- | --- | --- |
-| `id` | `uuid` PK | |
-| `user_id` | `uuid` FK → `users` | `on delete cascade` |
-| `token_hash` | `text` | **Unique**. SHA-256 of the token sent by email |
-| `expires_at` | `timestamptz` | 1 hour after creation |
-| `used_at` | `timestamptz` null | Set when used or when a newer link is requested |
-| `created_at` | `timestamptz` | Index `(user_id, created_at)` |
+| Column       | Type                | Rules                                           |
+| ------------ | ------------------- | ----------------------------------------------- |
+| `id`         | `uuid` PK           |                                                 |
+| `user_id`    | `uuid` FK → `users` | `on delete cascade`                             |
+| `token_hash` | `text`              | **Unique**. SHA-256 of the token sent by email  |
+| `expires_at` | `timestamptz`       | 1 hour after creation                           |
+| `used_at`    | `timestamptz` null  | Set when used or when a newer link is requested |
+| `created_at` | `timestamptz`       | Index `(user_id, created_at)`                   |
 
 **`goals`**
 
-| Column | Type | Rules |
-| --- | --- | --- |
-| `id` | `uuid` PK | |
-| `user_id` | `uuid` FK → `users` | `on delete cascade` |
-| `title` | `text` | Not blank (`goals_title_not_blank_ck`). **Unique per user, case-insensitive**: index `goals_user_title_uq` on `(user_id, lower(title))` |
-| `weekly_frequency` | `smallint` | Check `goals_weekly_frequency_ck`: between 1 and 7 |
-| `created_at`, `updated_at` | `timestamptz` | Goals are listed by `created_at` |
+| Column                     | Type                | Rules                                                                                                                                   |
+| -------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                       | `uuid` PK           |                                                                                                                                         |
+| `user_id`                  | `uuid` FK → `users` | `on delete cascade`                                                                                                                     |
+| `title`                    | `text`              | Not blank (`goals_title_not_blank_ck`). **Unique per user, case-insensitive**: index `goals_user_title_uq` on `(user_id, lower(title))` |
+| `weekly_frequency`         | `smallint`          | Check `goals_weekly_frequency_ck`: between 1 and 7                                                                                      |
+| `created_at`, `updated_at` | `timestamptz`       | Goals are listed by `created_at`                                                                                                        |
 
 **`goal_completions`**: each time a goal was marked as done.
 
-| Column | Type | Rules |
-| --- | --- | --- |
-| `id` | `uuid` PK | |
-| `goal_id` | `uuid` FK → `goals` | `on delete cascade`: deleting a goal deletes its completions |
-| `user_id` | `uuid` FK → `users` | `on delete cascade`. Denormalized to query the week by user |
-| `completed_on` | `date` | Local day of the user (in `users.timezone`) |
-| `completed_at` | `timestamptz` | Exact moment, shown as "às 19:05" |
+| Column         | Type                | Rules                                                        |
+| -------------- | ------------------- | ------------------------------------------------------------ |
+| `id`           | `uuid` PK           |                                                              |
+| `goal_id`      | `uuid` FK → `goals` | `on delete cascade`: deleting a goal deletes its completions |
+| `user_id`      | `uuid` FK → `users` | `on delete cascade`. Denormalized to query the week by user  |
+| `completed_on` | `date`              | Local day of the user (in `users.timezone`)                  |
+| `completed_at` | `timestamptz`       | Exact moment, shown as "às 19:05"                            |
 
 Unique `goal_completions_goal_day_uq` on `(goal_id, completed_on)`: **at most one completion per goal per day**, even with double clicks or two devices. Index `(user_id, completed_on)` for the week queries.
 
 ### Derived data (not stored)
 
-| Value | How it is computed |
-| --- | --- |
-| Week | Sunday to Saturday around "today" in the user timezone (`helpers/calendar.ts`) |
-| `completedCount` | Completions of the goal with `completed_on` inside the week |
-| `doneToday` | A completion exists with `completed_on = today` |
-| `isCompleted` | `completedCount >= weekly_frequency` |
-| Week summary | `completed = Σ min(completedCount, weekly_frequency)`, `total = Σ weekly_frequency`, `percentage = round(completed / total × 100)`, `isClosed = total > 0 && completed >= total` |
+| Value            | How it is computed                                                                                                                                                               |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Week             | Sunday to Saturday around "today" in the user timezone (`helpers/calendar.ts`)                                                                                                   |
+| `completedCount` | Completions of the goal with `completed_on` inside the week                                                                                                                      |
+| `doneToday`      | A completion exists with `completed_on = today`                                                                                                                                  |
+| `isCompleted`    | `completedCount >= weekly_frequency`                                                                                                                                             |
+| Week summary     | `completed = Σ min(completedCount, weekly_frequency)`, `total = Σ weekly_frequency`, `percentage = round(completed / total × 100)`, `isClosed = total > 0 && completed >= total` |
 
-The per-goal progress query lives in `shared/database/queries/goals-progress.query.ts` and is reused by the `goals` and `week` repositories.
+The per-goal progress query belongs to the `goals` context: `GoalsRepository.findProgress`. The `week` module reads it through `GoalsProgressReader` (`Pick<GoalsRepositoryInterface, "findProgress">`), injected into `WeekSharedService`, so the query exists in one place only.
 
 ### Rules
 
@@ -401,14 +407,15 @@ The per-goal progress query lives in `shared/database/queries/goals-progress.que
 
 ## Docker
 
-| File | Role |
-| --- | --- |
-| `Dockerfile` | Two stages on `oven/bun:1.3-alpine`: install dependencies, then copy `src/`, `drizzle/` and configs. Runs as the non-root `bun` user, exposes `3333`, healthcheck on `/health` |
-| `.dockerignore` | Excludes `node_modules`, `docker/` (database files), `test/`, `.env` and docs from the build context |
-| `compose.yml` | `postgres` (healthcheck, data in `./docker/pgdata`) and `api` (built from this folder) |
-| `compose.example.yml` | Template of `compose.yml`; keep both in sync |
+| File                      | Role                                                                                                                                                                                                                                                           |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Dockerfile`              | Two stages on `oven/bun:1.3-alpine`: install dependencies from the root `bun.lock` (`--frozen-lockfile --filter api`), then copy `packages/schemas`, `src/`, `drizzle/` and configs. Runs as the non-root `bun` user, exposes `3333`, healthcheck on `/health` |
+| `Dockerfile.dockerignore` | Used because the context is the repo root: excludes `node_modules`, `.env`, `.git`, docs, `apps/web` (except its `package.json`, needed by the frozen lockfile), `apps/api/docker` and `apps/api/test`                                                         |
+| `compose.yml`             | `postgres` (healthcheck, data in `./docker/pgdata`) and `api` (built from this folder)                                                                                                                                                                         |
+| `compose.example.yml`     | Template of `compose.yml`; keep both in sync                                                                                                                                                                                                                   |
 
-- The build context is `apps/api` (local build); the image is tagged `ritmo-api:local`.
+- The build context is the **repo root** (`context: ../..`, `dockerfile: apps/api/Dockerfile`), so the image uses the monorepo `bun.lock` and the `@ritmo/schemas` workspace. The image is tagged `ritmo-api:local`.
+- A new workspace the API depends on must be copied in the `Dockerfile` (its `package.json` in the `deps` stage and its sources in the `runner` stage).
 - `api` reads `.env` (`env_file`), but `DATABASE_URL` and `PORT` are set in `environment` so the container reaches the `postgres` service.
 - `api` runs `bun run db:migrate && exec bun src/index.ts`: pending migrations first, then the server. `exec` makes the API the main process, so it receives `SIGTERM` and closes the database connections.
 - `api` starts only when `postgres` is healthy. Both restart `unless-stopped`.
@@ -442,23 +449,23 @@ test/
 
 ### Current map
 
-| Module | Unit | Integration | E2E |
-| --- | --- | --- | --- |
-| `auth` | `auth-shared.service`, `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `validate-reset-token`, `reset-password` handlers | `auth.repository` | `sign-up`, `sign-in`, `sign-out`, `password-reset` |
-| `shared` | `calendar`, `week-progress`, `user-presenter` | — | — |
-| `users` | `users-shared.service`, `get-me.handler` | `users.repository` | `me` |
-| `goals` | `goals-shared.service`, `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` handlers | `goals.repository` | `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` |
-| `week` | `week-shared.service`, `get-week.handler` | `week.repository` | `get-week` |
+| Module   | Unit                                                                                                                                            | Integration        | E2E                                                                                           |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------- |
+| `auth`   | `auth-shared.service`, `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `validate-reset-token`, `reset-password` handlers                   | `auth.repository`  | `sign-up`, `sign-in`, `sign-out`, `password-reset`                                            |
+| `shared` | `calendar`                                                                                                                                      | —                  | —                                                                                             |
+| `users`  | `users-shared.service`, `get-me.handler`, `user-presenter`                                                                                      | `users.repository` | `me`                                                                                          |
+| `goals`  | `goals-shared.service`, `week-progress`, `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` handlers | `goals.repository` | `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` |
+| `week`   | `week-shared.service`, `get-week.handler`                                                                                                       | `week.repository`  | `get-week`                                                                                    |
 
 Mocks: `in-memory-auth`, `in-memory-users`, `in-memory-goals`, `in-memory-week` repositories.
 
 ### Test types
 
-| Type | File | Database | What it checks |
-| --- | --- | --- | --- |
-| Unit | `test/<context>/unit/<name>.handler.test.ts`, `<context>-shared.service.test.ts` | No | Business rules and error codes |
-| Integration | `test/<context>/integration/<context>.repository.test.ts` | Yes | Queries, constraints, cascades, transactions |
-| E2E | `test/<context>/e2e/<route-or-flow>.test.ts` | Yes | Status codes, response bodies, cookies, ownership |
+| Type        | File                                                                             | Database | What it checks                                    |
+| ----------- | -------------------------------------------------------------------------------- | -------- | ------------------------------------------------- |
+| Unit        | `test/<context>/unit/<name>.handler.test.ts`, `<context>-shared.service.test.ts` | No       | Business rules and error codes                    |
+| Integration | `test/<context>/integration/<context>.repository.test.ts`                        | Yes      | Queries, constraints, cascades, transactions      |
+| E2E         | `test/<context>/e2e/<route-or-flow>.test.ts`                                     | Yes      | Status codes, response bodies, cookies, ownership |
 
 ### Templates
 

@@ -1,4 +1,4 @@
-import type { CalendarWeek } from "../../shared/interfaces/calendar.interface";
+import type { CalendarWeek } from "@ritmo/schemas";
 
 export class UndoCompletionCommand {
   constructor(

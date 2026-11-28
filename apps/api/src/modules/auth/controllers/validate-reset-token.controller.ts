@@ -3,9 +3,7 @@ import type { ValidateResetTokenHandler } from "../handlers/validate-reset-token
 import { ValidateResetTokenQuery } from "../queries/validate-reset-token.query";
 import { resetTokenParamsSchema } from "../schemas/auth.schemas";
 
-export const validateResetTokenController = (
-  handler: ValidateResetTokenHandler,
-) =>
+export const validateResetTokenController = (handler: ValidateResetTokenHandler) =>
   new Elysia({ name: "auth.validate-reset-token" }).get(
     "/password/reset/:token",
     ({ params }) => handler.execute(new ValidateResetTokenQuery(params.token)),

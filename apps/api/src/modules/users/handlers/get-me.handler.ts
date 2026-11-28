@@ -1,4 +1,4 @@
-import { presentUser } from "../../shared/helpers/user-presenter";
+import { presentUser } from "../helpers/user-presenter";
 import type { GetMeQuery } from "../queries/get-me.query";
 import type { UsersSharedService } from "../services/users-shared.service";
 

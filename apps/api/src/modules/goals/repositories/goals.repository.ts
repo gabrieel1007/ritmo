@@ -1,10 +1,8 @@
-import { and, between, count, eq, ne, sql } from "drizzle-orm";
+import type { CalendarWeek, CreateGoalDto, UpdateGoalDto } from "@ritmo/schemas";
+import { and, asc, between, count, eq, ne, sql } from "drizzle-orm";
 import type { Database } from "../../shared/database";
-import { selectGoalsProgress } from "../../shared/database/queries/goals-progress.query";
 import { goalCompletions, goals } from "../../shared/database/schema";
-import type { CalendarWeek } from "../../shared/interfaces/calendar.interface";
 import type { GoalsRepositoryInterface } from "../interfaces/goals.interface";
-import type { CreateGoalDto, UpdateGoalDto } from "../schemas/goals.schemas";
 
 export class GoalsRepository implements GoalsRepositoryInterface {
   constructor(private readonly database: Database) {}
@@ -50,8 +48,31 @@ export class GoalsRepository implements GoalsRepositoryInterface {
     return deleted.length > 0;
   }
 
-  findProgress(userId: string, week: CalendarWeek) {
-    return selectGoalsProgress(this.database, userId, week);
+  async findProgress(userId: string, week: CalendarWeek) {
+    const rows = await this.database
+      .select({
+        id: goals.id,
+        title: goals.title,
+        weeklyFrequency: goals.weeklyFrequency,
+        completedCount: sql<number>`count(${goalCompletions.id})::int`,
+        doneToday: sql<boolean>`coalesce(bool_or(${goalCompletions.completedOn} = ${week.today}), false)`,
+      })
+      .from(goals)
+      .leftJoin(
+        goalCompletions,
+        and(
+          eq(goalCompletions.goalId, goals.id),
+          between(goalCompletions.completedOn, week.weekStart, week.weekEnd),
+        ),
+      )
+      .where(eq(goals.userId, userId))
+      .groupBy(goals.id)
+      .orderBy(asc(goals.createdAt), asc(goals.id));
+
+    return rows.map((row) => ({
+      ...row,
+      isCompleted: row.completedCount >= row.weeklyFrequency,
+    }));
   }
 
   async countCompletionsInWeek(goalId: string, week: CalendarWeek) {
@@ -96,8 +117,6 @@ export class GoalsRepository implements GoalsRepositoryInterface {
   }
 
   async deleteCompletion(completionId: string) {
-    await this.database
-      .delete(goalCompletions)
-      .where(eq(goalCompletions.id, completionId));
+    await this.database.delete(goalCompletions).where(eq(goalCompletions.id, completionId));
   }
 }

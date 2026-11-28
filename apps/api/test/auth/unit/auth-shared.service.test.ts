@@ -12,9 +12,7 @@ describe("AuthSharedService", () => {
   });
 
   it("should normalize emails to trimmed lowercase", () => {
-    expect(authSharedService.normalizeEmail("  Mariana@Ritmo.DEV ")).toBe(
-      "mariana@ritmo.dev",
-    );
+    expect(authSharedService.normalizeEmail("  Mariana@Ritmo.DEV ")).toBe("mariana@ritmo.dev");
   });
 
   it("should hash passwords with argon2id and verify them", async () => {

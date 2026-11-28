@@ -86,10 +86,38 @@ describe("GoalsRepository", () => {
     const progress = await goalsRepository.findProgress(user.id, testWeek);
 
     expect(progress).toEqual([
-      expect.objectContaining({ id: meditate.id, completedCount: 2, doneToday: true, isCompleted: false }),
-      expect.objectContaining({ id: swim.id, completedCount: 1, doneToday: false, isCompleted: false }),
+      expect.objectContaining({
+        id: meditate.id,
+        completedCount: 2,
+        doneToday: true,
+        isCompleted: false,
+      }),
+      expect.objectContaining({
+        id: swim.id,
+        completedCount: 1,
+        doneToday: false,
+        isCompleted: false,
+      }),
     ]);
     expect(await goalsRepository.countCompletionsInWeek(meditate.id, testWeek)).toBe(2);
+  });
+
+  it("should mark a goal as completed when it reaches the weekly frequency", async () => {
+    const goal = await createGoal(user.id, { title: "Meditar", weeklyFrequency: 1 });
+    await createCompletion(goal, testWeek.today);
+
+    const progress = await goalsRepository.findProgress(user.id, testWeek);
+
+    expect(progress).toEqual([
+      {
+        id: goal.id,
+        title: "Meditar",
+        weeklyFrequency: 1,
+        completedCount: 1,
+        doneToday: true,
+        isCompleted: true,
+      },
+    ]);
   });
 
   it("should create one completion per goal per day", async () => {
@@ -107,7 +135,9 @@ describe("GoalsRepository", () => {
     const completion = await createCompletion(goal, testWeek.today);
     const otherUser = await createUser();
 
-    expect(await goalsRepository.findCompletion(otherUser.id, goal.id, completion.id)).toBeUndefined();
+    expect(
+      await goalsRepository.findCompletion(otherUser.id, goal.id, completion.id),
+    ).toBeUndefined();
     expect(await goalsRepository.findCompletion(user.id, goal.id, completion.id)).toMatchObject({
       id: completion.id,
     });

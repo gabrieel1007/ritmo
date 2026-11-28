@@ -39,8 +39,12 @@ describe("Password reset", () => {
 
     expect(validation.body).toEqual({ email });
     expect(reset.status).toBe(204);
-    expect((await client.post("/api/auth/sign-in", { email, password: "old-password" })).status).toBe(401);
-    expect((await client.post("/api/auth/sign-in", { email, password: "new-password" })).status).toBe(200);
+    expect(
+      (await client.post("/api/auth/sign-in", { email, password: "old-password" })).status,
+    ).toBe(401);
+    expect(
+      (await client.post("/api/auth/sign-in", { email, password: "new-password" })).status,
+    ).toBe(200);
   });
 
   it("should not accept the same link twice", async () => {

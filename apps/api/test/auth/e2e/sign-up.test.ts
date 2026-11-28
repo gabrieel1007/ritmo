@@ -51,4 +51,27 @@ describe("POST /api/auth/sign-up", () => {
     expect(response.status).toBe(422);
     expect(response.body.code).toBe("VALIDATION_ERROR");
   });
+
+  it("should list every invalid field without echoing the input", async () => {
+    const response = await new TestClient().post("/api/auth/sign-up", {
+      name: "",
+      email: "not-an-email",
+      password: "123",
+    });
+
+    expect(response.status).toBe(422);
+    expect(response.body.fields.map((field: { path: string }) => field.path)).toEqual([
+      "name",
+      "email",
+      "password",
+    ]);
+    expect(JSON.stringify(response.body)).not.toContain("123");
+  });
+
+  it("should reject a malformed JSON body", async () => {
+    const response = await new TestClient().postRaw("/api/auth/sign-up", '{"name":');
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("INVALID_JSON");
+  });
 });

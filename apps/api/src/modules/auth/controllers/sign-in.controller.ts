@@ -1,15 +1,12 @@
+import { signInSchema } from "@ritmo/schemas";
 import { Elysia } from "elysia";
 import { AppError } from "../../shared/errors/app-error";
 import { parseTimezone } from "../../shared/helpers/calendar";
-import { RateLimiter } from "../../shared/helpers/rate-limiter";
-import { presentUser } from "../../shared/helpers/user-presenter";
+import { presentUser } from "../../users/helpers/user-presenter";
 import { SignInCommand } from "../commands/sign-in.command";
 import type { SignInHandler } from "../handlers/sign-in.handler";
-import { signInSchema } from "../schemas/auth.schemas";
-import {
-  SESSION_COOKIE,
-  sessionCookieOptions,
-} from "../services/auth-shared.service";
+import { RateLimiter } from "../helpers/rate-limiter";
+import { SESSION_COOKIE, sessionCookieOptions } from "../services/auth-shared.service";
 
 const signInLimiter = new RateLimiter(5, 15 * 60 * 1000);
 

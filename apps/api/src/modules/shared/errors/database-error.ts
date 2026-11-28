@@ -7,9 +7,6 @@ export const isUniqueViolation = (error: unknown, constraint: string) => {
 
   return candidates.some((candidate) => {
     const postgresError = candidate as PostgresError | null;
-    return (
-      postgresError?.code === UNIQUE_VIOLATION &&
-      postgresError.constraint_name === constraint
-    );
+    return postgresError?.code === UNIQUE_VIOLATION && postgresError.constraint_name === constraint;
   });
 };

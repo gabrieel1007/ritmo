@@ -1,0 +1,63 @@
+import { type ErrorCode, isErrorResponse, type ValidationErrorField } from "@ritmo/schemas";
+
+export const NETWORK_ERROR = "NETWORK_ERROR";
+
+export type ClientErrorCode = ErrorCode | typeof NETWORK_ERROR;
+
+const apiBaseUrl = import.meta.env.VITE_API_URL ?? "/api";
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: ClientErrorCode;
+  readonly fields: ValidationErrorField[];
+
+  constructor(status: number, code: ClientErrorCode, fields: ValidationErrorField[] = []) {
+    super(code);
+    this.status = status;
+    this.code = code;
+    this.fields = fields;
+  }
+}
+
+type RequestOptions = {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  body?: unknown;
+};
+
+const browserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+const readBody = async (response: Response) => {
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+};
+
+const sendRequest = (path: string, { method = "GET", body }: RequestOptions) => {
+  const headers = new Headers({ "X-Timezone": browserTimezone() });
+  if (body !== undefined) headers.set("Content-Type", "application/json");
+
+  return fetch(`${apiBaseUrl}${path}`, {
+    method,
+    headers,
+    credentials: "include",
+    body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => {
+    throw new ApiError(0, NETWORK_ERROR);
+  });
+};
+
+export const apiRequest = async <TResponse>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<TResponse> => {
+  const response = await sendRequest(path, options);
+  const body = await readBody(response);
+
+  if (response.ok) return body as TResponse;
+
+  if (isErrorResponse(body)) {
+    const fields = Array.isArray(body.fields) ? (body.fields as ValidationErrorField[]) : [];
+    throw new ApiError(response.status, body.code, fields);
+  }
+
+  throw new ApiError(response.status, "INTERNAL_ERROR");
+};

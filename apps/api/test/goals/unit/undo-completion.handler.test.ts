@@ -3,8 +3,8 @@ import { UndoCompletionCommand } from "../../../src/modules/goals/commands/undo-
 import { UndoCompletionHandler } from "../../../src/modules/goals/handlers/undo-completion.handler";
 import { GoalsSharedService } from "../../../src/modules/goals/services/goals-shared.service";
 import type { Goal } from "../../../src/modules/shared/database/schema";
-import { previousWeekDay, testWeek } from "../../setup/calendar-fixture";
 import { InMemoryGoalsRepository } from "../../mocks/in-memory-goals.repository";
+import { previousWeekDay, testWeek } from "../../setup/calendar-fixture";
 
 describe("UndoCompletionHandler", () => {
   let goalsRepository: InMemoryGoalsRepository;

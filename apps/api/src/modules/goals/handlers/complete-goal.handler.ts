@@ -13,10 +13,7 @@ export class CompleteGoalHandler {
     const { userId, goalId, week } = command;
     const goal = await this.goalsSharedService.findOwnedGoalOrFail(userId, goalId);
 
-    const completedThisWeek = await this.goalsRepository.countCompletionsInWeek(
-      goalId,
-      week,
-    );
+    const completedThisWeek = await this.goalsRepository.countCompletionsInWeek(goalId, week);
 
     if (completedThisWeek >= goal.weeklyFrequency) {
       throw new AppError(
@@ -27,26 +24,15 @@ export class CompleteGoalHandler {
       );
     }
 
-    const completion = await this.goalsRepository.createCompletion(
-      userId,
-      goalId,
-      week.today,
-    );
+    const completion = await this.goalsRepository.createCompletion(userId, goalId, week.today);
 
     if (!completion) {
-      throw new AppError(
-        "ALREADY_DONE_TODAY",
-        409,
-        `"${goal.title}" was already completed today`,
-        { goalTitle: goal.title },
-      );
+      throw new AppError("ALREADY_DONE_TODAY", 409, `"${goal.title}" was already completed today`, {
+        goalTitle: goal.title,
+      });
     }
 
-    const result = await this.goalsSharedService.buildGoalResult(
-      userId,
-      goalId,
-      week,
-    );
+    const result = await this.goalsSharedService.buildGoalResult(userId, goalId, week);
 
     return { completion, ...result };
   }

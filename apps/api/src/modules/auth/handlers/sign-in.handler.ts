@@ -22,16 +22,10 @@ export class SignInHandler {
     }
 
     const { accounts, ...user } = found;
-    const passwordAccount = accounts.find(
-      (account) => account.provider === "password",
-    );
+    const passwordAccount = accounts.find((account) => account.provider === "password");
 
     if (!passwordAccount?.passwordHash) {
-      throw new AppError(
-        "GOOGLE_ONLY_ACCOUNT",
-        409,
-        "This account was created with Google",
-      );
+      throw new AppError("GOOGLE_ONLY_ACCOUNT", 409, "This account was created with Google");
     }
 
     const isValid = await this.authSharedService.verifyPassword(
@@ -41,10 +35,7 @@ export class SignInHandler {
 
     if (!isValid) throw invalidCredentials();
 
-    const signedInUser = await this.authSharedService.syncTimezone(
-      user,
-      command.timezone,
-    );
+    const signedInUser = await this.authSharedService.syncTimezone(user, command.timezone);
     const session = await this.authSharedService.createSession(user.id);
 
     return { user: signedInUser, session };

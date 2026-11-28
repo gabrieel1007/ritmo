@@ -20,7 +20,12 @@ describe("POST /api/goals", () => {
       isCompleted: false,
     });
     expect(response.body.goal.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7/);
-    expect(response.body.summary).toEqual({ completed: 0, total: 5, percentage: 0, isClosed: false });
+    expect(response.body.summary).toEqual({
+      completed: 0,
+      total: 5,
+      percentage: 0,
+      isClosed: false,
+    });
   });
 
   it("should reject a title the user already has, ignoring case", async () => {
@@ -58,7 +63,10 @@ describe("POST /api/goals", () => {
   });
 
   it("should require a session", async () => {
-    const response = await new TestClient().post("/api/goals", { title: "Meditar", weeklyFrequency: 5 });
+    const response = await new TestClient().post("/api/goals", {
+      title: "Meditar",
+      weeklyFrequency: 5,
+    });
 
     expect(response.status).toBe(401);
   });

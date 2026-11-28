@@ -1,0 +1,12 @@
+**/node_modules
+**/.env
+**/.env.*
+**/*.log
+.git
+.docs
+docs
+stage.md
+apps/web/*
+!apps/web/package.json
+apps/api/docker
+apps/api/test

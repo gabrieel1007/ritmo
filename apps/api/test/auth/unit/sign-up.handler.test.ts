@@ -45,9 +45,7 @@ describe("SignUpHandler", () => {
   });
 
   it("should reject an email that already has an account", async () => {
-    await handler.execute(
-      new SignUpCommand("Mariana", "mariana@ritmo.dev", "12345678", undefined),
-    );
+    await handler.execute(new SignUpCommand("Mariana", "mariana@ritmo.dev", "12345678", undefined));
 
     const promise = handler.execute(
       new SignUpCommand("Other", "MARIANA@ritmo.dev", "12345678", undefined),

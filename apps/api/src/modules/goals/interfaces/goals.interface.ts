@@ -1,18 +1,15 @@
-import type { Goal, GoalCompletion } from "../../shared/database/schema";
-import type { CalendarWeek } from "../../shared/interfaces/calendar.interface";
 import type {
+  CalendarWeek,
   CompletionResponse,
+  CreateGoalDto,
   GoalProgressResponse,
-} from "../../shared/interfaces/responses.interface";
-import type { CreateGoalDto, UpdateGoalDto } from "../schemas/goals.schemas";
+  UpdateGoalDto,
+} from "@ritmo/schemas";
+import type { Goal, GoalCompletion } from "../../shared/database/schema";
 
 export interface GoalsRepositoryInterface {
   findOwned(userId: string, goalId: string): Promise<Goal | undefined>;
-  findByTitle(
-    userId: string,
-    title: string,
-    ignoreGoalId?: string,
-  ): Promise<Goal | undefined>;
+  findByTitle(userId: string, title: string, ignoreGoalId?: string): Promise<Goal | undefined>;
   create(userId: string, data: CreateGoalDto): Promise<Goal>;
   update(userId: string, goalId: string, data: UpdateGoalDto): Promise<void>;
   delete(userId: string, goalId: string): Promise<boolean>;

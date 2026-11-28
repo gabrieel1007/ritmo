@@ -30,10 +30,6 @@ export class CreateGoalHandler {
         throw error;
       });
 
-    return this.goalsSharedService.buildGoalResult(
-      command.userId,
-      goal.id,
-      command.week,
-    );
+    return this.goalsSharedService.buildGoalResult(command.userId, goal.id, command.week);
   }
 }

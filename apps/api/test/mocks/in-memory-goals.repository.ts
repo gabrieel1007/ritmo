@@ -1,8 +1,7 @@
-import type { CreateGoalDto, UpdateGoalDto } from "../../src/modules/goals/schemas/goals.schemas";
+import type { CalendarWeek, CreateGoalDto, UpdateGoalDto } from "@ritmo/schemas";
 import type { GoalsRepositoryInterface } from "../../src/modules/goals/interfaces/goals.interface";
 import type { Goal, GoalCompletion } from "../../src/modules/shared/database/schema";
 import { isWithinWeek } from "../../src/modules/shared/helpers/calendar";
-import type { CalendarWeek } from "../../src/modules/shared/interfaces/calendar.interface";
 
 export class InMemoryGoalsRepository implements GoalsRepositoryInterface {
   goals: Goal[] = [];
@@ -92,15 +91,13 @@ export class InMemoryGoalsRepository implements GoalsRepositoryInterface {
 
   async countCompletionsInWeek(goalId: string, week: CalendarWeek) {
     return this.completions.filter(
-      (completion) =>
-        completion.goalId === goalId && isWithinWeek(completion.completedOn, week),
+      (completion) => completion.goalId === goalId && isWithinWeek(completion.completedOn, week),
     ).length;
   }
 
   async createCompletion(userId: string, goalId: string, completedOn: string) {
     const exists = this.completions.some(
-      (completion) =>
-        completion.goalId === goalId && completion.completedOn === completedOn,
+      (completion) => completion.goalId === goalId && completion.completedOn === completedOn,
     );
     if (exists) return undefined;
 

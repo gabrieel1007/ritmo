@@ -1,5 +1,5 @@
-import type { User } from "../database/schema";
-import type { UserResponse } from "../interfaces/responses.interface";
+import type { UserResponse } from "@ritmo/schemas";
+import type { User } from "../../shared/database/schema";
 
 export const getInitials = (name: string) => {
   const words = name.trim().split(/\s+/).filter(Boolean);

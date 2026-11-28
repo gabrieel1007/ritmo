@@ -1,15 +1,15 @@
 import type {
-  Account,
-  PasswordResetToken,
-  Session,
-  User,
-} from "../../src/modules/shared/database/schema";
-import type {
   AuthRepositoryInterface,
   CreatePasswordUserData,
   CreateTokenData,
   ResetPasswordData,
 } from "../../src/modules/auth/interfaces/auth.interface";
+import type {
+  Account,
+  PasswordResetToken,
+  Session,
+  User,
+} from "../../src/modules/shared/database/schema";
 
 export class InMemoryAuthRepository implements AuthRepositoryInterface {
   users: User[] = [];
@@ -116,8 +116,7 @@ export class InMemoryAuthRepository implements AuthRepositoryInterface {
 
   async findValidResetToken(tokenHash: string) {
     const resetToken = this.resetTokens.find(
-      (item) =>
-        item.tokenHash === tokenHash && !item.usedAt && item.expiresAt > new Date(),
+      (item) => item.tokenHash === tokenHash && !item.usedAt && item.expiresAt > new Date(),
     );
     const user = this.users.find((item) => item.id === resetToken?.userId);
     return resetToken && user ? { resetToken, user } : undefined;

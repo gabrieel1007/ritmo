@@ -1,22 +1,14 @@
+import { createGoalSchema } from "@ritmo/schemas";
 import { Elysia } from "elysia";
 import type { AuthGuard } from "../../auth/guards/auth.guard";
 import { CreateGoalCommand } from "../commands/create-goal.command";
 import type { CreateGoalHandler } from "../handlers/create-goal.handler";
-import { createGoalSchema } from "../schemas/goals.schemas";
 
-export const createGoalController = (
-  handler: CreateGoalHandler,
-  authGuard: AuthGuard,
-) =>
+export const createGoalController = (handler: CreateGoalHandler, authGuard: AuthGuard) =>
   new Elysia({ name: "goals.create" }).use(authGuard).post(
     "",
     async ({ user, calendar, body, status }) => {
-      const command = new CreateGoalCommand(
-        user.id,
-        calendar,
-        body.title,
-        body.weeklyFrequency,
-      );
+      const command = new CreateGoalCommand(user.id, calendar, body.title, body.weeklyFrequency);
       return status(201, await handler.execute(command));
     },
     {

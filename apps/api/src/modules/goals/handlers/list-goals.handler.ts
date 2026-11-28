@@ -10,10 +10,7 @@ export class ListGoalsHandler {
     return {
       summary: {
         goalsCount: goals.length,
-        totalWeeklyFrequency: goals.reduce(
-          (sum, goal) => sum + goal.weeklyFrequency,
-          0,
-        ),
+        totalWeeklyFrequency: goals.reduce((sum, goal) => sum + goal.weeklyFrequency, 0),
       },
       goals,
     };
