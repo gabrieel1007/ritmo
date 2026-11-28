@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { env } from "../../src/env";
+import { signUpLimiter } from "../../src/modules/auth/controllers/sign-up.controller";
 import { db } from "../../src/modules/shared/database";
 
 const MIGRATIONS_FOLDER = `${import.meta.dir}/../../drizzle`;
@@ -62,6 +63,9 @@ export const useTestDatabase = () => {
     await setupTestDatabase();
     await resetTestDatabase();
   });
-  afterEach(resetTestDatabase);
+  afterEach(async () => {
+    await resetTestDatabase();
+    signUpLimiter.clear();
+  });
   afterAll(resetTestDatabase);
 };

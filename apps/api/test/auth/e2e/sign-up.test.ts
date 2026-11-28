@@ -74,4 +74,23 @@ describe("POST /api/auth/sign-up", () => {
     expect(response.status).toBe(400);
     expect(response.body.code).toBe("INVALID_JSON");
   });
+
+  it("should block the 11th account from the same IP within an hour", async () => {
+    for (let index = 0; index < 10; index += 1) {
+      const response = await new TestClient().post("/api/auth/sign-up", {
+        ...validBody,
+        email: `user-${index}@ritmo.dev`,
+      });
+      expect(response.status).toBe(201);
+    }
+
+    const blocked = await new TestClient().post("/api/auth/sign-up", {
+      ...validBody,
+      email: "user-10@ritmo.dev",
+    });
+
+    expect(blocked.status).toBe(429);
+    expect(blocked.body).toMatchObject({ code: "TOO_MANY_ATTEMPTS" });
+    expect(blocked.body.retryAt).toBeString();
+  });
 });
