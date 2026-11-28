@@ -282,17 +282,16 @@ export function WeekPage() {
   return (
     <>
       {offlineBanner}
-      <div className="flex flex-col gap-8 md:flex-row md:gap-10">
+      <div className="flex flex-col gap-8 md:flex-row md:gap-16">
         <div className="flex flex-col gap-6 md:w-100 md:shrink-0">
           <div className="flex flex-col gap-3">
             <ProgressBar
               value={week.summary.percentage}
               label={`Você completou ${week.summary.completed} de ${week.summary.total} vezes nesta semana.`}
             />
-            <div className="flex items-center justify-between gap-4 text-small">
+            <div className="flex items-center justify-between gap-4 text-caption md:text-small">
               <p className="text-text-muted">
-                Você completou <span className="text-text">{week.summary.completed}</span> de{" "}
-                <span className="text-text">{week.summary.total}</span> vezes nesta semana.
+                Você completou {week.summary.completed} de {week.summary.total} vezes nesta semana.
               </p>
               <span className="shrink-0 text-text-muted">{week.summary.percentage}%</span>
             </div>

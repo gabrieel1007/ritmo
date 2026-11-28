@@ -8,6 +8,7 @@ import { ApiError } from "../../../api/client";
 import { queryKeys } from "../../../api/query-keys";
 import { Logo } from "../../../components/logo";
 import { getErrorMessage } from "../../../lib/errors";
+import { useClearErrorOnChange } from "../../../lib/use-clear-error-on-change";
 import { Alert } from "../../../ui/alert";
 import { Button } from "../../../ui/button";
 import { PasswordField } from "../../../ui/password-field";
@@ -33,9 +34,11 @@ export function SignInPage() {
 
   const form = useForm<SignInFormInput, unknown, SignInFormOutput>({
     resolver: zodResolver(signInSchema),
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
     defaultValues: { email: "", password: "" },
   });
+  useClearErrorOnChange(form);
 
   const signInMutation = useMutation({
     mutationFn: signIn,
@@ -63,7 +66,7 @@ export function SignInPage() {
   return (
     <>
       <Logo />
-      <div className="mt-10 flex flex-col gap-6">
+      <div className="mt-6 flex flex-col gap-6">
         {passwordReset ? (
           <Alert variant="success">Senha alterada. Entre com a nova senha.</Alert>
         ) : null}
@@ -72,7 +75,7 @@ export function SignInPage() {
           <Alert variant="info">{getErrorMessage("SESSION_EXPIRED")}</Alert>
         ) : null}
 
-        <header className="flex flex-col gap-2">
+        <header className="mb-2 flex flex-col gap-2">
           <h1 className="text-display text-text">Entrar</h1>
           <p className="text-body text-text-muted">
             Que bom te ver de novo. Continue de onde parou na sua semana.
@@ -91,40 +94,40 @@ export function SignInPage() {
           ) : null}
 
           <EmailDivider />
+
+          <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+            <TextField
+              label="E-mail"
+              type="email"
+              autoComplete="email"
+              placeholder="voce@email.com"
+              disabled={isPending}
+              error={errors.email?.message}
+              {...form.register("email")}
+            />
+
+            <div className="flex flex-col gap-3">
+              <PasswordField
+                label="Senha"
+                autoComplete="current-password"
+                placeholder="Sua senha"
+                disabled={isPending}
+                error={errors.password?.message}
+                invalid={formAlert?.code === "INVALID_CREDENTIALS"}
+                {...form.register("password")}
+              />
+              <TextLink to="/recuperar-senha" variant="muted" layoutClassName="self-end">
+                Esqueci minha senha
+              </TextLink>
+            </div>
+
+            <Button type="submit" fullWidth isLoading={isPending} loadingText="Entrando…">
+              Entrar
+            </Button>
+          </form>
         </div>
 
-        <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-          <TextField
-            label="E-mail"
-            type="email"
-            autoComplete="email"
-            placeholder="voce@email.com"
-            disabled={isPending}
-            error={errors.email?.message}
-            {...form.register("email")}
-          />
-
-          <div className="flex flex-col gap-3">
-            <PasswordField
-              label="Senha"
-              autoComplete="current-password"
-              placeholder="Sua senha"
-              disabled={isPending}
-              error={errors.password?.message}
-              invalid={formAlert?.code === "INVALID_CREDENTIALS"}
-              {...form.register("password")}
-            />
-            <TextLink to="/recuperar-senha" variant="muted" layoutClassName="self-end">
-              Esqueci minha senha
-            </TextLink>
-          </div>
-
-          <Button type="submit" fullWidth isLoading={isPending} loadingText="Entrando…">
-            Entrar
-          </Button>
-        </form>
-
-        <p className="text-center text-small text-text-muted">
+        <p className="mt-2 text-center text-small text-text-muted">
           Ainda não tem conta? <TextLink to="/criar-conta">Criar conta</TextLink>
         </p>
       </div>

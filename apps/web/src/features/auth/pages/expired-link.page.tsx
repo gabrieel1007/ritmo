@@ -8,7 +8,7 @@ export function ExpiredLinkPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <StatusIcon icon={CircleAlert} variant="danger" />
 
       <header className="flex flex-col gap-2">

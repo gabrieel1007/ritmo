@@ -28,7 +28,7 @@ export function GoalChip({ goal, disabled = false, offline = false, onMark }: Go
         aria-label={`Marcar ${goal.title}, ${goal.completedCount} de ${goal.weeklyFrequency}`}
         onClick={() => onMark(goal)}
         className={[
-          "inline-flex h-9 max-w-full items-center gap-2 rounded-full px-3 text-small",
+          "inline-flex h-9 max-w-full items-center gap-2 rounded-full px-4 text-small",
           isOfflineDisabled ? "text-text-disabled" : "text-text",
           "outline-none transition-colors duration-quick ease-standard focus-visible:ring-2 focus-visible:ring-focus",
           stateClasses,
@@ -48,10 +48,10 @@ export function GoalChip({ goal, disabled = false, offline = false, onMark }: Go
         <span
           className={
             goal.isCompleted
-              ? "text-primary"
+              ? "ml-0.5 text-caption text-primary"
               : isOfflineDisabled
-                ? "text-text-disabled"
-                : "text-text-muted"
+                ? "ml-0.5 text-caption text-text-disabled"
+                : "ml-0.5 text-caption text-text-muted"
           }
         >
           {goal.completedCount}/{goal.weeklyFrequency}

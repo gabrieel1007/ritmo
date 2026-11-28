@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
+import { useClearErrorOnChange } from "../lib/use-clear-error-on-change";
 import { useOnline } from "../lib/use-online";
 import { Button } from "../ui/button";
 import { Stepper } from "../ui/stepper";
@@ -43,9 +44,11 @@ export function GoalForm({
 }: GoalFormProps) {
   const form = useForm<GoalFormInput, unknown, GoalFormOutput>({
     resolver: zodResolver(createGoalSchema),
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
     defaultValues: { title: "", weeklyFrequency: 3, ...defaultValues },
   });
+  useClearErrorOnChange(form);
   const isOnline = useOnline();
 
   const onValuesChangeRef = useRef(onValuesChange);
@@ -73,7 +76,7 @@ export function GoalForm({
       onSubmit={form.handleSubmit(onSubmit)}
       className="flex min-h-0 flex-1 flex-col"
     >
-      <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-5 pt-6 md:px-6">
+      <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-5 pt-6 md:px-8">
         <TextField
           label="Qual a atividade?"
           placeholder="Meditar, nadar, ler…"
@@ -100,7 +103,7 @@ export function GoalForm({
         />
       </div>
 
-      <div className="flex flex-col gap-4 p-5 md:p-6">
+      <div className="flex flex-col gap-4 p-5 md:p-8">
         {alert}
         <div className="flex gap-3">
           {onCancel ? (
