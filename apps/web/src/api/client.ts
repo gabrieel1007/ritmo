@@ -4,7 +4,7 @@ export const NETWORK_ERROR = "NETWORK_ERROR";
 
 export type ClientErrorCode = ErrorCode | typeof NETWORK_ERROR;
 
-const apiBaseUrl = import.meta.env.VITE_API_URL ?? "/api";
+export const apiBaseUrl = import.meta.env.VITE_API_URL ?? "/api";
 
 export class ApiError extends Error {
   readonly status: number;

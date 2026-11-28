@@ -7,7 +7,7 @@ import type {
   UserPayload,
   ValidateResetTokenResponse,
 } from "@ritmo/schemas";
-import { apiRequest } from "../../../api/client";
+import { apiBaseUrl, apiRequest } from "../../../api/client";
 
 export const signIn = (input: SignInDto) =>
   apiRequest<UserPayload>("/auth/sign-in", { method: "POST", body: input });
@@ -23,3 +23,8 @@ export const validateResetToken = (token: string) =>
 
 export const resetPassword = (input: ResetPasswordDto) =>
   apiRequest<void>("/auth/password/reset", { method: "POST", body: input });
+
+export const googleSignInUrl = () => {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return `${apiBaseUrl}/auth/google?timezone=${encodeURIComponent(timezone)}`;
+};
