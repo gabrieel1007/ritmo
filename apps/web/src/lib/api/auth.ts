@@ -15,3 +15,5 @@ export const signUp = (input: SignUpDto) =>
 
 export const forgotPassword = (input: ForgotPasswordDto) =>
   apiRequest<ForgotPasswordResponse>("/auth/password/forgot", { method: "POST", body: input });
+
+export const signOut = () => apiRequest<void>("/auth/sign-out", { method: "POST" });
