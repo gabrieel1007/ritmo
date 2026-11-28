@@ -3,19 +3,19 @@ import type { UserResponse } from "@ritmo/schemas";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut, Plus } from "lucide-react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router";
+import { ApiError } from "../api/client";
+import { signOut } from "../api/session";
+import { meQueryOptions } from "../api/users";
+import { weekQueryOptions } from "../api/week";
 import { CreateGoalProvider, useCreateGoal } from "../components/create-goal-drawer";
 import { Logo } from "../components/logo";
-import { Alert } from "../components/ui/alert";
-import { Avatar } from "../components/ui/avatar";
-import { Button } from "../components/ui/button";
-import { Skeleton } from "../components/ui/skeleton";
-import { signOut } from "../lib/api/auth";
-import { ApiError } from "../lib/api/client";
-import { meQueryOptions } from "../lib/api/users";
-import { weekQueryOptions } from "../lib/api/week";
 import { formatWeekRange } from "../lib/dates";
 import { getErrorMessage } from "../lib/errors";
 import { useOnline } from "../lib/use-online";
+import { Alert } from "../ui/alert";
+import { Avatar } from "../ui/avatar";
+import { Button } from "../ui/button";
+import { Skeleton } from "../ui/skeleton";
 
 type AccountMenuProps = {
   user: UserResponse;

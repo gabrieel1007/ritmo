@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Navigate, Outlet } from "react-router";
-import { queryKeys } from "../lib/api/query-keys";
+import { queryKeys } from "../api/query-keys";
 
 export function AccessLayout() {
   const queryClient = useQueryClient();
