@@ -5,3 +5,6 @@ process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? DEFAULT_TEST_DATABAS
 process.env.USER_OPENAPI ??= "test";
 process.env.PASSWORD_OPENAPI ??= "test";
 process.env.SMTP_HOST = "";
+process.env.GOOGLE_CLIENT_ID = "";
+process.env.GOOGLE_CLIENT_SECRET = "";
+process.env.GOOGLE_REDIRECT_URI = "";

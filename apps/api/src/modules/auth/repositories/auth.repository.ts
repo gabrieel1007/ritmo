@@ -2,6 +2,7 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import type { Database } from "../../shared/database";
 import { accounts, passwordResetTokens, sessions, users } from "../../shared/database/schema";
 import type {
+  CreateGoogleUserData,
   CreatePasswordUserData,
   CreateTokenData,
   IAuthRepository,
@@ -16,6 +17,35 @@ export class AuthRepository implements IAuthRepository {
       where: eq(users.email, email),
       with: { accounts: true },
     });
+  }
+
+  async findUserByGoogleId(googleId: string) {
+    const account = await this.database.query.accounts.findFirst({
+      where: and(eq(accounts.provider, "google"), eq(accounts.providerAccountId, googleId)),
+      with: { user: true },
+    });
+    return account?.user;
+  }
+
+  createUserWithGoogle({ googleId, ...user }: CreateGoogleUserData) {
+    return this.database.transaction(async (tx) => {
+      const [created] = await tx.insert(users).values(user).returning();
+
+      await tx.insert(accounts).values({
+        userId: created.id,
+        provider: "google",
+        providerAccountId: googleId,
+      });
+
+      return created;
+    });
+  }
+
+  async linkGoogleAccount(userId: string, googleId: string) {
+    await this.database
+      .insert(accounts)
+      .values({ userId, provider: "google", providerAccountId: googleId })
+      .onConflictDoNothing();
   }
 
   createPasswordUser({ passwordHash, ...user }: CreatePasswordUserData) {
