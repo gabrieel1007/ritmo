@@ -1,14 +1,17 @@
 import { beforeEach, describe, expect, it } from "bun:test";
 import { AuthSharedService } from "../../../src/modules/auth/services/auth-shared.service";
 import { InMemoryAuthRepository } from "../../mocks/in-memory-auth.repository";
+import { InMemoryMailerAdapter } from "../../mocks/in-memory-mailer.adapter";
 
 describe("AuthSharedService", () => {
   let authRepository: InMemoryAuthRepository;
   let authSharedService: AuthSharedService;
+  let mailerAdapter: InMemoryMailerAdapter;
 
   beforeEach(() => {
     authRepository = new InMemoryAuthRepository();
-    authSharedService = new AuthSharedService(authRepository);
+    mailerAdapter = new InMemoryMailerAdapter();
+    authSharedService = new AuthSharedService(authRepository, mailerAdapter);
   });
 
   it("should normalize emails to trimmed lowercase", () => {
@@ -75,5 +78,19 @@ describe("AuthSharedService", () => {
 
     expect(same.timezone).toBe("America/Sao_Paulo");
     expect(changed.timezone).toBe("Europe/Lisbon");
+  });
+
+  it("should send the recovery email with the reset link to the user", async () => {
+    await authSharedService.sendRecoveryEmail(
+      { email: "ana@ritmo.dev", name: "Ana Souza" },
+      "abc-123",
+    );
+
+    const [email] = mailerAdapter.sentEmails;
+    expect(mailerAdapter.sentEmails).toHaveLength(1);
+    expect(email.to).toBe("ana@ritmo.dev");
+    expect(email.subject).toBe("Ritmo: crie uma nova senha");
+    expect(email.html).toContain("/nova-senha?token=abc-123");
+    expect(mailerAdapter.lastResetToken()).toBe("abc-123");
   });
 });

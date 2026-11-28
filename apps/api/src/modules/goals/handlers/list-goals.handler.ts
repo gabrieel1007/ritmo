@@ -1,8 +1,8 @@
-import type { GoalsRepositoryInterface } from "../interfaces/goals.interface";
+import type { IGoalsRepository } from "../interfaces/goals.interface";
 import type { ListGoalsQuery } from "../queries/list-goals.query";
 
 export class ListGoalsHandler {
-  constructor(private readonly goalsRepository: GoalsRepositoryInterface) {}
+  constructor(private readonly goalsRepository: IGoalsRepository) {}
 
   async execute(query: ListGoalsQuery) {
     const goals = await this.goalsRepository.findProgress(query.userId, query.week);

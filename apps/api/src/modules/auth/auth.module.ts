@@ -1,5 +1,6 @@
 import { Elysia } from "elysia";
 import { db } from "../shared/database";
+import { MailerAdapter } from "../shared/nodemailer/adapters/mailer.adapter";
 import { forgotPasswordController } from "./controllers/forgot-password.controller";
 import { resetPasswordController } from "./controllers/reset-password.controller";
 import { signInController } from "./controllers/sign-in.controller";
@@ -17,7 +18,7 @@ import { AuthRepository } from "./repositories/auth.repository";
 import { AuthSharedService } from "./services/auth-shared.service";
 
 const authRepository = new AuthRepository(db);
-const authSharedService = new AuthSharedService(authRepository);
+const authSharedService = new AuthSharedService(authRepository, new MailerAdapter());
 
 export const authGuard = createAuthGuard(authSharedService);
 

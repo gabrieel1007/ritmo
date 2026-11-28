@@ -1,11 +1,11 @@
 import { AppError } from "../../shared/errors/app-error";
-import type { AuthRepositoryInterface } from "../interfaces/auth.interface";
+import type { IAuthRepository } from "../interfaces/auth.interface";
 import type { ValidateResetTokenQuery } from "../queries/validate-reset-token.query";
 import type { AuthSharedService } from "../services/auth-shared.service";
 
 export class ValidateResetTokenHandler {
   constructor(
-    private readonly authRepository: AuthRepositoryInterface,
+    private readonly authRepository: IAuthRepository,
     private readonly authSharedService: AuthSharedService,
   ) {}
 

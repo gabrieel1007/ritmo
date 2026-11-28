@@ -3,6 +3,7 @@ import { ResetPasswordCommand } from "../../../src/modules/auth/commands/reset-p
 import { ResetPasswordHandler } from "../../../src/modules/auth/handlers/reset-password.handler";
 import { AuthSharedService } from "../../../src/modules/auth/services/auth-shared.service";
 import { InMemoryAuthRepository } from "../../mocks/in-memory-auth.repository";
+import { InMemoryMailerAdapter } from "../../mocks/in-memory-mailer.adapter";
 
 describe("ResetPasswordHandler", () => {
   let authRepository: InMemoryAuthRepository;
@@ -12,7 +13,7 @@ describe("ResetPasswordHandler", () => {
 
   beforeEach(async () => {
     authRepository = new InMemoryAuthRepository();
-    authSharedService = new AuthSharedService(authRepository);
+    authSharedService = new AuthSharedService(authRepository, new InMemoryMailerAdapter());
     handler = new ResetPasswordHandler(authRepository, authSharedService);
 
     const user = await authRepository.createPasswordUser({

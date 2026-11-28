@@ -1,6 +1,6 @@
 import { AppError } from "../../shared/errors/app-error";
 import type { SignInCommand } from "../commands/sign-in.command";
-import type { AuthRepositoryInterface } from "../interfaces/auth.interface";
+import type { IAuthRepository } from "../interfaces/auth.interface";
 import type { AuthSharedService } from "../services/auth-shared.service";
 
 const invalidCredentials = () =>
@@ -8,7 +8,7 @@ const invalidCredentials = () =>
 
 export class SignInHandler {
   constructor(
-    private readonly authRepository: AuthRepositoryInterface,
+    private readonly authRepository: IAuthRepository,
     private readonly authSharedService: AuthSharedService,
   ) {}
 

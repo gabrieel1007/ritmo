@@ -1,6 +1,8 @@
-import { isProduction } from "../../../env";
+import { env, isProduction } from "../../../env";
 import type { User } from "../../shared/database/schema";
-import type { AuthRepositoryInterface } from "../interfaces/auth.interface";
+import type { IMailerAdapter } from "../../shared/nodemailer/interfaces/mailer.interface";
+import type { IAuthRepository } from "../interfaces/auth.interface";
+import { buildPasswordResetEmail } from "../templates/recovery-password.template";
 
 export const SESSION_COOKIE = "ritmo_session";
 
@@ -19,7 +21,19 @@ export class AuthSharedService {
     algorithm: "argon2id",
   });
 
-  constructor(private readonly authRepository: AuthRepositoryInterface) {}
+  constructor(
+    private readonly authRepository: IAuthRepository,
+    private readonly mailerAdapter: IMailerAdapter,
+  ) {}
+
+  async sendRecoveryEmail(user: Pick<User, "email" | "name">, token: string) {
+    const url = new URL("/nova-senha", env.WEB_URL);
+    url.searchParams.set("token", token);
+
+    await this.mailerAdapter.send(
+      buildPasswordResetEmail({ to: user.email, name: user.name, url: url.toString() }),
+    );
+  }
 
   normalizeEmail(email: string) {
     return email.trim().toLowerCase();

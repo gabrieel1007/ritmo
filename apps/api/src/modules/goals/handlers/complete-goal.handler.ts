@@ -1,11 +1,11 @@
 import { AppError } from "../../shared/errors/app-error";
 import type { CompleteGoalCommand } from "../commands/complete-goal.command";
-import type { GoalsRepositoryInterface } from "../interfaces/goals.interface";
+import type { IGoalsRepository } from "../interfaces/goals.interface";
 import type { GoalsSharedService } from "../services/goals-shared.service";
 
 export class CompleteGoalHandler {
   constructor(
-    private readonly goalsRepository: GoalsRepositoryInterface,
+    private readonly goalsRepository: IGoalsRepository,
     private readonly goalsSharedService: GoalsSharedService,
   ) {}
 

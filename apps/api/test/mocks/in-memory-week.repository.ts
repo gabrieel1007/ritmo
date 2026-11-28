@@ -1,7 +1,7 @@
 import type { CalendarWeek, HistoryItemResponse } from "@ritmo/schemas";
-import type { WeekRepositoryInterface } from "../../src/modules/week/interfaces/week.interface";
+import type { IWeekRepository } from "../../src/modules/week/interfaces/week.interface";
 
-export class InMemoryWeekRepository implements WeekRepositoryInterface {
+export class InMemoryWeekRepository implements IWeekRepository {
   history: HistoryItemResponse[] = [];
   requestedWeeks: CalendarWeek[] = [];
 

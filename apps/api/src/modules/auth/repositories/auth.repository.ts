@@ -2,13 +2,13 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import type { Database } from "../../shared/database";
 import { accounts, passwordResetTokens, sessions, users } from "../../shared/database/schema";
 import type {
-  AuthRepositoryInterface,
   CreatePasswordUserData,
   CreateTokenData,
+  IAuthRepository,
   ResetPasswordData,
 } from "../interfaces/auth.interface";
 
-export class AuthRepository implements AuthRepositoryInterface {
+export class AuthRepository implements IAuthRepository {
   constructor(private readonly database: Database) {}
 
   findUserByEmail(email: string) {

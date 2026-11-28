@@ -1,9 +1,7 @@
-import { env } from "../../../env";
 import { AppError } from "../../shared/errors/app-error";
 import type { ForgotPasswordCommand } from "../commands/forgot-password.command";
-import { sendEmail } from "../helpers/mailer";
 import { RateLimiter } from "../helpers/rate-limiter";
-import type { AuthRepositoryInterface } from "../interfaces/auth.interface";
+import type { IAuthRepository } from "../interfaces/auth.interface";
 import type { AuthSharedService } from "../services/auth-shared.service";
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
@@ -13,7 +11,7 @@ export class ForgotPasswordHandler {
   private readonly resendCooldown = new RateLimiter(1, RESEND_COOLDOWN_MS);
 
   constructor(
-    private readonly authRepository: AuthRepositoryInterface,
+    private readonly authRepository: IAuthRepository,
     private readonly authSharedService: AuthSharedService,
   ) {}
 
@@ -39,14 +37,7 @@ export class ForgotPasswordHandler {
         expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS),
       });
 
-      const url = new URL("/nova-senha", env.WEB_URL);
-      url.searchParams.set("token", token);
-
-      await sendEmail({
-        to: user.email,
-        subject: "Ritmo: crie uma nova senha",
-        text: `Olá, ${user.name}! Use este link para criar uma nova senha (vale por 1 hora): ${url}`,
-      });
+      await this.authSharedService.sendRecoveryEmail(user, token);
     }
 
     return { resendAvailableAt };

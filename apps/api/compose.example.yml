@@ -16,6 +16,19 @@ services:
       timeout: 3s
       retries: 10
 
+  mailpit:
+    image: axllent/mailpit:v1.30.7
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_SMTP_AUTH: "admin:admin"
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1 # necessário sem TLS
+      MP_UI_AUTH: "admin:admin"
+    volumes:
+      - ./data/mailpit:/data
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
   api:
     build:
       context: ../..

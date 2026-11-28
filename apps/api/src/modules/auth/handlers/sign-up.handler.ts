@@ -2,7 +2,7 @@ import { AppError } from "../../shared/errors/app-error";
 import { isUniqueViolation } from "../../shared/errors/database-error";
 import { DEFAULT_TIMEZONE } from "../../shared/helpers/calendar";
 import type { SignUpCommand } from "../commands/sign-up.command";
-import type { AuthRepositoryInterface } from "../interfaces/auth.interface";
+import type { IAuthRepository } from "../interfaces/auth.interface";
 import type { AuthSharedService } from "../services/auth-shared.service";
 
 const emailTaken = () =>
@@ -10,7 +10,7 @@ const emailTaken = () =>
 
 export class SignUpHandler {
   constructor(
-    private readonly authRepository: AuthRepositoryInterface,
+    private readonly authRepository: IAuthRepository,
     private readonly authSharedService: AuthSharedService,
   ) {}
 

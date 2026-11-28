@@ -1,12 +1,12 @@
 import { AppError } from "../../shared/errors/app-error";
 import { isWithinWeek } from "../../shared/helpers/calendar";
 import type { UndoCompletionCommand } from "../commands/undo-completion.command";
-import type { GoalsRepositoryInterface } from "../interfaces/goals.interface";
+import type { IGoalsRepository } from "../interfaces/goals.interface";
 import type { GoalsSharedService } from "../services/goals-shared.service";
 
 export class UndoCompletionHandler {
   constructor(
-    private readonly goalsRepository: GoalsRepositoryInterface,
+    private readonly goalsRepository: IGoalsRepository,
     private readonly goalsSharedService: GoalsSharedService,
   ) {}
 

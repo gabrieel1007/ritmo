@@ -7,7 +7,7 @@ import type {
 } from "@ritmo/schemas";
 import type { Goal, GoalCompletion } from "../../shared/database/schema";
 
-export interface GoalsRepositoryInterface {
+export interface IGoalsRepository {
   findOwned(userId: string, goalId: string): Promise<Goal | undefined>;
   findByTitle(userId: string, title: string, ignoreGoalId?: string): Promise<Goal | undefined>;
   create(userId: string, data: CreateGoalDto): Promise<Goal>;

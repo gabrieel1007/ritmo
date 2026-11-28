@@ -3,6 +3,7 @@ import { ValidateResetTokenHandler } from "../../../src/modules/auth/handlers/va
 import { ValidateResetTokenQuery } from "../../../src/modules/auth/queries/validate-reset-token.query";
 import { AuthSharedService } from "../../../src/modules/auth/services/auth-shared.service";
 import { InMemoryAuthRepository } from "../../mocks/in-memory-auth.repository";
+import { InMemoryMailerAdapter } from "../../mocks/in-memory-mailer.adapter";
 
 describe("ValidateResetTokenHandler", () => {
   let authRepository: InMemoryAuthRepository;
@@ -12,7 +13,7 @@ describe("ValidateResetTokenHandler", () => {
 
   beforeEach(async () => {
     authRepository = new InMemoryAuthRepository();
-    authSharedService = new AuthSharedService(authRepository);
+    authSharedService = new AuthSharedService(authRepository, new InMemoryMailerAdapter());
     handler = new ValidateResetTokenHandler(authRepository, authSharedService);
 
     const user = await authRepository.createPasswordUser({

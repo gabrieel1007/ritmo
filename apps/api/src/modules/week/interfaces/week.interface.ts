@@ -1,8 +1,8 @@
 import type { CalendarWeek, HistoryItemResponse } from "@ritmo/schemas";
-import type { GoalsRepositoryInterface } from "../../goals/interfaces/goals.interface";
+import type { IGoalsRepository } from "../../goals/interfaces/goals.interface";
 
-export interface WeekRepositoryInterface {
+export interface IWeekRepository {
   findHistory(userId: string, week: CalendarWeek): Promise<HistoryItemResponse[]>;
 }
 
-export type GoalsProgressReader = Pick<GoalsRepositoryInterface, "findProgress">;
+export type GoalsProgressReader = Pick<IGoalsRepository, "findProgress">;

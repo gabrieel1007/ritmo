@@ -1,6 +1,6 @@
 import { isUniqueViolation } from "../../shared/errors/database-error";
 import type { UpdateGoalCommand } from "../commands/update-goal.command";
-import type { GoalsRepositoryInterface } from "../interfaces/goals.interface";
+import type { IGoalsRepository } from "../interfaces/goals.interface";
 import {
   GOAL_TITLE_CONSTRAINT,
   type GoalsSharedService,
@@ -9,7 +9,7 @@ import {
 
 export class UpdateGoalHandler {
   constructor(
-    private readonly goalsRepository: GoalsRepositoryInterface,
+    private readonly goalsRepository: IGoalsRepository,
     private readonly goalsSharedService: GoalsSharedService,
   ) {}
 

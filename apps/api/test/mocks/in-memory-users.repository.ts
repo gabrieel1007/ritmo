@@ -1,7 +1,7 @@
 import type { User } from "../../src/modules/shared/database/schema";
-import type { UsersRepositoryInterface } from "../../src/modules/users/interfaces/users.interface";
+import type { IUsersRepository } from "../../src/modules/users/interfaces/users.interface";
 
-export class InMemoryUsersRepository implements UsersRepositoryInterface {
+export class InMemoryUsersRepository implements IUsersRepository {
   users: User[] = [];
 
   seedUser(overrides: Partial<User> = {}) {

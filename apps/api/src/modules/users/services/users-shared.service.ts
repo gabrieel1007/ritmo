@@ -1,8 +1,8 @@
 import { AppError } from "../../shared/errors/app-error";
-import type { UsersRepositoryInterface } from "../interfaces/users.interface";
+import type { IUsersRepository } from "../interfaces/users.interface";
 
 export class UsersSharedService {
-  constructor(private readonly usersRepository: UsersRepositoryInterface) {}
+  constructor(private readonly usersRepository: IUsersRepository) {}
 
   async findUserOrFail(userId: string) {
     const user = await this.usersRepository.findById(userId);

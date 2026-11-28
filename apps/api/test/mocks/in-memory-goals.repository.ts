@@ -1,9 +1,9 @@
 import type { CalendarWeek, CreateGoalDto, UpdateGoalDto } from "@ritmo/schemas";
-import type { GoalsRepositoryInterface } from "../../src/modules/goals/interfaces/goals.interface";
+import type { IGoalsRepository } from "../../src/modules/goals/interfaces/goals.interface";
 import type { Goal, GoalCompletion } from "../../src/modules/shared/database/schema";
 import { isWithinWeek } from "../../src/modules/shared/helpers/calendar";
 
-export class InMemoryGoalsRepository implements GoalsRepositoryInterface {
+export class InMemoryGoalsRepository implements IGoalsRepository {
   goals: Goal[] = [];
   completions: GoalCompletion[] = [];
 

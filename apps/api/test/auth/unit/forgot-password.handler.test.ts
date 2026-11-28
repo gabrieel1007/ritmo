@@ -1,21 +1,21 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { beforeEach, describe, expect, it } from "bun:test";
 import { ForgotPasswordCommand } from "../../../src/modules/auth/commands/forgot-password.command";
 import { ForgotPasswordHandler } from "../../../src/modules/auth/handlers/forgot-password.handler";
 import { AuthSharedService } from "../../../src/modules/auth/services/auth-shared.service";
 import { InMemoryAuthRepository } from "../../mocks/in-memory-auth.repository";
-import { spyOnMailer } from "../../setup/mailer-spy";
+import { InMemoryMailerAdapter } from "../../mocks/in-memory-mailer.adapter";
 
 describe("ForgotPasswordHandler", () => {
   let authRepository: InMemoryAuthRepository;
   let authSharedService: AuthSharedService;
   let handler: ForgotPasswordHandler;
-  let mailer: ReturnType<typeof spyOnMailer>;
+  let mailerAdapter: InMemoryMailerAdapter;
 
   beforeEach(async () => {
     authRepository = new InMemoryAuthRepository();
-    authSharedService = new AuthSharedService(authRepository);
+    mailerAdapter = new InMemoryMailerAdapter();
+    authSharedService = new AuthSharedService(authRepository, mailerAdapter);
     handler = new ForgotPasswordHandler(authRepository, authSharedService);
-    mailer = spyOnMailer();
 
     await authRepository.createPasswordUser({
       name: "Mariana",
@@ -25,12 +25,10 @@ describe("ForgotPasswordHandler", () => {
     });
   });
 
-  afterEach(() => mailer.restore());
-
   it("should store a hashed reset token and email the link", async () => {
     const result = await handler.execute(new ForgotPasswordCommand("Mariana@Ritmo.dev"));
 
-    const token = mailer.lastResetToken();
+    const token = mailerAdapter.lastResetToken();
     expect(token).toBeString();
     expect(authRepository.resetTokens).toHaveLength(1);
     expect(authRepository.resetTokens[0].tokenHash).toBe(authSharedService.hashToken(token!));
@@ -41,7 +39,7 @@ describe("ForgotPasswordHandler", () => {
     const result = await handler.execute(new ForgotPasswordCommand("nobody@ritmo.dev"));
 
     expect(result.resendAvailableAt).toBeString();
-    expect(mailer.sentEmails()).toHaveLength(0);
+    expect(mailerAdapter.sentEmails).toHaveLength(0);
     expect(authRepository.resetTokens).toHaveLength(0);
   });
 
