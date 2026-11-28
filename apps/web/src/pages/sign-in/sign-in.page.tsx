@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router";
 import type { z } from "zod";
+import { EmailDivider } from "../../components/email-divider";
+import { GoogleIcon } from "../../components/google-icon";
 import { Alert } from "../../components/ui/alert";
 import { Button } from "../../components/ui/button";
 import { PasswordField } from "../../components/ui/password-field";
@@ -12,8 +14,6 @@ import { signIn } from "../../lib/api/auth";
 import { ApiError } from "../../lib/api/client";
 import { queryKeys } from "../../lib/api/query-keys";
 import { getErrorMessage } from "../../lib/errors";
-import { EmailDivider } from "./components/email-divider";
-import { GoogleIcon } from "./components/google-icon";
 
 type SignInFormInput = z.input<typeof signInSchema>;
 type SignInFormOutput = z.output<typeof signInSchema>;
