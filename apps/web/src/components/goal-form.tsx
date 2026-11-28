@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createGoalSchema } from "@ritmo/schemas";
 import type { ReactNode } from "react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
 import { Button } from "./ui/button";
@@ -14,7 +14,9 @@ type GoalFormOutput = z.output<typeof createGoalSchema>;
 type GoalFormProps = {
   defaultValues?: Partial<GoalFormInput>;
   onSubmit: (values: GoalFormOutput) => void;
+  onValuesChange?: (values: GoalFormOutput) => void;
   isPending?: boolean;
+  submitDisabled?: boolean;
   alert?: ReactNode;
   titleError?: string;
   submitLabel?: string;
@@ -30,7 +32,9 @@ const helpText = (frequency: number | null) => {
 export function GoalForm({
   defaultValues,
   onSubmit,
+  onValuesChange,
   isPending = false,
+  submitDisabled = false,
   alert,
   titleError,
   submitLabel = "Salvar",
@@ -41,6 +45,18 @@ export function GoalForm({
     mode: "onTouched",
     defaultValues: { title: "", weeklyFrequency: 3, ...defaultValues },
   });
+
+  const onValuesChangeRef = useRef(onValuesChange);
+  useEffect(() => {
+    onValuesChangeRef.current = onValuesChange;
+  });
+
+  useEffect(() => {
+    const subscription = form.watch((values) => {
+      onValuesChangeRef.current?.(values as GoalFormOutput);
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
 
   useEffect(() => {
     if (titleError) form.setError("title", { message: titleError });
@@ -86,14 +102,20 @@ export function GoalForm({
         {alert}
         <div className="flex gap-3">
           {onCancel ? (
-            <Button type="button" variant="secondary" fullWidth onClick={onCancel}>
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              disabled={isPending}
+              onClick={onCancel}
+            >
               Cancelar
             </Button>
           ) : null}
           <Button
             type="submit"
             fullWidth
-            disabled={!canSubmit}
+            disabled={!canSubmit || submitDisabled}
             isLoading={isPending}
             loadingText="Salvando…"
           >
