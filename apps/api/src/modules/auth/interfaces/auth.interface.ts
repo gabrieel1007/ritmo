@@ -22,7 +22,7 @@ export interface ResetPasswordData {
   passwordHash: string;
 }
 
-export interface AuthRepositoryInterface {
+export interface IAuthRepository {
   findUserByEmail(email: string): Promise<UserWithAccounts | undefined>;
   createPasswordUser(data: CreatePasswordUserData): Promise<User>;
   updateUserTimezone(userId: string, timezone: string): Promise<User>;

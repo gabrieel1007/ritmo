@@ -2,9 +2,9 @@ import type { CalendarWeek } from "@ritmo/schemas";
 import { and, between, desc, eq } from "drizzle-orm";
 import type { Database } from "../../shared/database";
 import { goalCompletions, goals } from "../../shared/database/schema";
-import type { WeekRepositoryInterface } from "../interfaces/week.interface";
+import type { IWeekRepository } from "../interfaces/week.interface";
 
-export class WeekRepository implements WeekRepositoryInterface {
+export class WeekRepository implements IWeekRepository {
   constructor(private readonly database: Database) {}
 
   findHistory(userId: string, week: CalendarWeek) {

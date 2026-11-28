@@ -1,7 +1,7 @@
 import type {
-  AuthRepositoryInterface,
   CreatePasswordUserData,
   CreateTokenData,
+  IAuthRepository,
   ResetPasswordData,
 } from "../../src/modules/auth/interfaces/auth.interface";
 import type {
@@ -11,7 +11,7 @@ import type {
   User,
 } from "../../src/modules/shared/database/schema";
 
-export class InMemoryAuthRepository implements AuthRepositoryInterface {
+export class InMemoryAuthRepository implements IAuthRepository {
   users: User[] = [];
   accounts: Account[] = [];
   sessions: Session[] = [];

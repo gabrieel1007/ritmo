@@ -1,7 +1,7 @@
 import { AppError } from "../../shared/errors/app-error";
 import type { ForgotPasswordCommand } from "../commands/forgot-password.command";
 import { RateLimiter } from "../helpers/rate-limiter";
-import type { AuthRepositoryInterface } from "../interfaces/auth.interface";
+import type { IAuthRepository } from "../interfaces/auth.interface";
 import type { AuthSharedService } from "../services/auth-shared.service";
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
@@ -11,7 +11,7 @@ export class ForgotPasswordHandler {
   private readonly resendCooldown = new RateLimiter(1, RESEND_COOLDOWN_MS);
 
   constructor(
-    private readonly authRepository: AuthRepositoryInterface,
+    private readonly authRepository: IAuthRepository,
     private readonly authSharedService: AuthSharedService,
   ) {}
 

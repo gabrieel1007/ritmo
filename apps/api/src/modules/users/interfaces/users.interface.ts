@@ -1,5 +1,5 @@
 import type { User } from "../../shared/database/schema";
 
-export interface UsersRepositoryInterface {
+export interface IUsersRepository {
   findById(userId: string): Promise<User | undefined>;
 }

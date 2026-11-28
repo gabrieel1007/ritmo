@@ -1,7 +1,7 @@
 import type { CalendarWeek, GoalResultResponse } from "@ritmo/schemas";
 import { AppError } from "../../shared/errors/app-error";
 import { summarizeWeek } from "../helpers/week-progress";
-import type { GoalsRepositoryInterface } from "../interfaces/goals.interface";
+import type { IGoalsRepository } from "../interfaces/goals.interface";
 
 export const GOAL_TITLE_CONSTRAINT = "goals_user_title_uq";
 
@@ -11,7 +11,7 @@ export const goalTitleTaken = (title: string) =>
   });
 
 export class GoalsSharedService {
-  constructor(private readonly goalsRepository: GoalsRepositoryInterface) {}
+  constructor(private readonly goalsRepository: IGoalsRepository) {}
 
   async findOwnedGoalOrFail(userId: string, goalId: string) {
     const goal = await this.goalsRepository.findOwned(userId, goalId);

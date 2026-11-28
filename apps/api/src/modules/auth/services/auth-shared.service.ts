@@ -1,7 +1,7 @@
 import { env, isProduction } from "../../../env";
 import type { User } from "../../shared/database/schema";
 import type { IMailerAdapter } from "../../shared/nodemailer/interfaces/mailer.interface";
-import type { AuthRepositoryInterface } from "../interfaces/auth.interface";
+import type { IAuthRepository } from "../interfaces/auth.interface";
 import { buildPasswordResetEmail } from "../templates/recovery-password.template";
 
 export const SESSION_COOKIE = "ritmo_session";
@@ -22,7 +22,7 @@ export class AuthSharedService {
   });
 
   constructor(
-    private readonly authRepository: AuthRepositoryInterface,
+    private readonly authRepository: IAuthRepository,
     private readonly mailerAdapter: IMailerAdapter,
   ) {}
 

@@ -156,14 +156,14 @@ export class CreateGoalCommand {
 ```
 
 ```ts
-export interface GoalsRepositoryInterface {
+export interface IGoalsRepository {
   findByTitle(userId: string, title: string): Promise<Goal | undefined>;
   create(userId: string, data: CreateGoalDto): Promise<Goal>;
 }
 ```
 
 ```ts
-export class GoalsRepository implements GoalsRepositoryInterface {
+export class GoalsRepository implements IGoalsRepository {
   constructor(private readonly database: Database) {}
 
   async findByTitle(userId: string, title: string) {
@@ -185,7 +185,7 @@ export class GoalsRepository implements GoalsRepositoryInterface {
 ```ts
 export class CreateGoalHandler {
   constructor(
-    private readonly goalsRepository: GoalsRepositoryInterface,
+    private readonly goalsRepository: IGoalsRepository,
     private readonly goalsSharedService: GoalsSharedService,
   ) {}
 
@@ -292,7 +292,7 @@ Limits: sign in allows 5 attempts per 15 minutes (per IP and email); a new reset
 
 - File names: kebab-case with the layer as suffix (`create-goal.handler.ts`, `goals.repository.ts`).
 - Class names: PascalCase with the layer as suffix (`CreateGoalHandler`, `GoalsRepository`, `GoalsSharedService`, `CreateGoalCommand`).
-- Interfaces: `<Context>RepositoryInterface` in `interfaces/<context>.interface.ts`.
+- Interfaces implemented by a class start with `I`: `I<Context>Repository` in `interfaces/<context>.interface.ts`, `IMailerAdapter` in `shared/nodemailer/interfaces`.
 - Elysia plugins always have a unique `name`, so they are not registered twice.
 - Routes are prefixed with `/api` and follow `.docs/casos-de-uso.md` (paths, status codes and error codes).
 - Errors: handlers and services throw `AppError(code, status, message, details?)`; the shared error handler (`error instanceof AppError`) turns it into `{ "code": "...", "message": "...", ...details }`. New codes are added to `ErrorCode`. Never return raw database errors.
@@ -395,7 +395,7 @@ Unique `goal_completions_goal_day_uq` on `(goal_id, completed_on)`: **at most on
 | `isCompleted`    | `completedCount >= weekly_frequency`                                                                                                                                             |
 | Week summary     | `completed = Σ min(completedCount, weekly_frequency)`, `total = Σ weekly_frequency`, `percentage = round(completed / total × 100)`, `isClosed = total > 0 && completed >= total` |
 
-The per-goal progress query belongs to the `goals` context: `GoalsRepository.findProgress`. The `week` module reads it through `GoalsProgressReader` (`Pick<GoalsRepositoryInterface, "findProgress">`), injected into `WeekSharedService`, so the query exists in one place only.
+The per-goal progress query belongs to the `goals` context: `GoalsRepository.findProgress`. The `week` module reads it through `GoalsProgressReader` (`Pick<IGoalsRepository, "findProgress">`), injected into `WeekSharedService`, so the query exists in one place only.
 
 ### Rules
 
@@ -524,7 +524,7 @@ describe("POST /api/goals", () => {
 ### Adding tests for a new module or route
 
 1. Create `test/<context>/{unit,integration,e2e}`.
-2. Add `test/mocks/in-memory-<context>.repository.ts` implementing `<Context>RepositoryInterface`.
+2. Add `test/mocks/in-memory-<context>.repository.ts` implementing `I<Context>Repository`.
 3. Unit: one file per handler and one for `<context>-shared.service`.
 4. Integration: one `<context>.repository.test.ts` covering queries and database constraints.
 5. E2E: one file per route, including the `401` without session and the ownership `404`.
