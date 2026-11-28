@@ -3,19 +3,21 @@ import { forgotPasswordSchema } from "@ritmo/schemas";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import type { z } from "zod";
 import { Alert } from "../../components/ui/alert";
 import { Button } from "../../components/ui/button";
 import { TextField } from "../../components/ui/text-field";
+import { TextLink } from "../../components/ui/text-link";
 import { forgotPassword } from "../../lib/api/auth";
 import { ApiError } from "../../lib/api/client";
+import { type ConfirmEmailState, readResendAvailableAt } from "../../lib/confirm-email-state";
 import { getErrorMessage } from "../../lib/errors";
 
 type ForgotPasswordFormInput = z.input<typeof forgotPasswordSchema>;
 type ForgotPasswordFormOutput = z.output<typeof forgotPasswordSchema>;
 
-const emailOnlyCodes = new Set(["VALIDATION_ERROR", "RESEND_COOLDOWN"]);
+const codesHandledWithoutAlert = new Set(["VALIDATION_ERROR", "RESEND_COOLDOWN"]);
 
 export function ForgotPasswordPage() {
   const navigate = useNavigate();
@@ -26,18 +28,19 @@ export function ForgotPasswordPage() {
     defaultValues: { email: "" },
   });
 
+  const goToConfirmEmail = (state: ConfirmEmailState) => navigate("/confirmar-email", { state });
+
   const forgotPasswordMutation = useMutation({
     mutationFn: forgotPassword,
     onSuccess: (payload, variables) => {
-      navigate("/confirmar-email", {
-        state: { email: variables.email, resendAvailableAt: payload.resendAvailableAt },
-      });
+      goToConfirmEmail({ email: variables.email, resendAvailableAt: payload.resendAvailableAt });
     },
     onError: (error, variables) => {
       if (!(error instanceof ApiError)) return;
       if (error.code === "RESEND_COOLDOWN") {
-        navigate("/confirmar-email", {
-          state: { email: variables.email, resendAvailableAt: error.details.resendAvailableAt },
+        goToConfirmEmail({
+          email: variables.email,
+          resendAvailableAt: readResendAvailableAt(error.details.resendAvailableAt),
         });
         return;
       }
@@ -49,7 +52,7 @@ export function ForgotPasswordPage() {
 
   const apiError =
     forgotPasswordMutation.error instanceof ApiError ? forgotPasswordMutation.error : null;
-  const formAlert = apiError && !emailOnlyCodes.has(apiError.code) ? apiError : null;
+  const formAlert = apiError && !codesHandledWithoutAlert.has(apiError.code) ? apiError : null;
   const isPending = forgotPasswordMutation.isPending;
   const { errors } = form.formState;
 
@@ -57,13 +60,10 @@ export function ForgotPasswordPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/entrar"
-        className="flex w-fit items-center gap-2 rounded-sm text-small text-text-muted outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-focus"
-      >
+      <TextLink to="/entrar" variant="back">
         <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.5} />
         Voltar para entrar
-      </Link>
+      </TextLink>
 
       <header className="flex flex-col gap-2">
         <h1 className="text-display text-text">Esqueceu a senha?</h1>

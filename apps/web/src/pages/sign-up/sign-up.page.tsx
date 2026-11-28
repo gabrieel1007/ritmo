@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { signUpSchema } from "@ritmo/schemas";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import type { z } from "zod";
 import { EmailDivider } from "../../components/email-divider";
 import { GoogleIcon } from "../../components/google-icon";
@@ -11,6 +11,7 @@ import { Alert } from "../../components/ui/alert";
 import { Button } from "../../components/ui/button";
 import { PasswordField } from "../../components/ui/password-field";
 import { TextField } from "../../components/ui/text-field";
+import { TextLink } from "../../components/ui/text-link";
 import { signUp } from "../../lib/api/auth";
 import { ApiError } from "../../lib/api/client";
 import { queryKeys } from "../../lib/api/query-keys";
@@ -25,9 +26,6 @@ const isFormField = (path: string): path is keyof SignUpFormInput =>
   formFields.has(path as keyof SignUpFormInput);
 
 const fieldErrorCodes = new Set(["VALIDATION_ERROR", "EMAIL_TAKEN"]);
-
-const linkClasses =
-  "rounded-sm underline outline-none focus-visible:ring-2 focus-visible:ring-focus";
 
 export function SignUpPage() {
   const navigate = useNavigate();
@@ -66,9 +64,9 @@ export function SignUpPage() {
     (isEmailTaken ? (
       <>
         {getErrorMessage("EMAIL_TAKEN")}{" "}
-        <Link to="/entrar" className={linkClasses}>
+        <TextLink to="/entrar" variant="inherit">
           Quer entrar?
-        </Link>
+        </TextLink>
       </>
     ) : undefined);
 
@@ -129,10 +127,7 @@ export function SignUpPage() {
         </form>
 
         <p className="text-center text-small text-text-muted">
-          Já tem conta?{" "}
-          <Link to="/entrar" className={`text-primary-text ${linkClasses}`}>
-            Entrar
-          </Link>
+          Já tem conta? <TextLink to="/entrar">Entrar</TextLink>
         </p>
       </div>
     </>

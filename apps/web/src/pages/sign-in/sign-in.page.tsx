@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { signInSchema } from "@ritmo/schemas";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import { Link, useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import type { z } from "zod";
 import { EmailDivider } from "../../components/email-divider";
 import { GoogleIcon } from "../../components/google-icon";
@@ -11,6 +11,7 @@ import { Alert } from "../../components/ui/alert";
 import { Button } from "../../components/ui/button";
 import { PasswordField } from "../../components/ui/password-field";
 import { TextField } from "../../components/ui/text-field";
+import { TextLink } from "../../components/ui/text-link";
 import { signIn } from "../../lib/api/auth";
 import { ApiError } from "../../lib/api/client";
 import { queryKeys } from "../../lib/api/query-keys";
@@ -108,12 +109,9 @@ export function SignInPage() {
               invalid={formAlert?.code === "INVALID_CREDENTIALS"}
               {...form.register("password")}
             />
-            <Link
-              to="/recuperar-senha"
-              className="self-end rounded-sm text-small text-text-muted underline outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-focus"
-            >
+            <TextLink to="/recuperar-senha" variant="muted" layoutClassName="self-end">
               Esqueci minha senha
-            </Link>
+            </TextLink>
           </div>
 
           <Button type="submit" fullWidth isLoading={isPending} loadingText="Entrando…">
@@ -122,13 +120,7 @@ export function SignInPage() {
         </form>
 
         <p className="text-center text-small text-text-muted">
-          Ainda não tem conta?{" "}
-          <Link
-            to="/criar-conta"
-            className="rounded-sm text-primary-text underline outline-none focus-visible:ring-2 focus-visible:ring-focus"
-          >
-            Criar conta
-          </Link>
+          Ainda não tem conta? <TextLink to="/criar-conta">Criar conta</TextLink>
         </p>
       </div>
     </>
