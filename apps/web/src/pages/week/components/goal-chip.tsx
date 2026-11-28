@@ -1,0 +1,47 @@
+import type { GoalProgressResponse } from "@ritmo/schemas";
+import { Check, Plus } from "lucide-react";
+import { Tooltip } from "../../../components/ui/tooltip";
+
+type GoalChipProps = {
+  goal: GoalProgressResponse;
+  disabled?: boolean;
+  onMark: (goal: GoalProgressResponse) => void;
+};
+
+export function GoalChip({ goal, disabled = false, onMark }: GoalChipProps) {
+  const isDone = goal.isCompleted || goal.doneToday;
+  const isBlocked = isDone || disabled;
+
+  const stateClasses = goal.isCompleted
+    ? "border-transparent bg-primary-soft"
+    : goal.doneToday
+      ? "border border-border"
+      : "border border-dashed border-border";
+
+  return (
+    <Tooltip label={goal.title}>
+      <button
+        type="button"
+        disabled={isBlocked}
+        aria-label={`Marcar ${goal.title}, ${goal.completedCount} de ${goal.weeklyFrequency}`}
+        onClick={() => onMark(goal)}
+        className={[
+          "inline-flex h-9 max-w-full items-center gap-2 rounded-full px-3 text-small text-text",
+          "outline-none transition-colors duration-quick ease-standard focus-visible:ring-2 focus-visible:ring-focus",
+          stateClasses,
+          isBlocked ? "cursor-not-allowed" : "hover:border-border-hover",
+        ].join(" ")}
+      >
+        {isDone ? (
+          <Check aria-hidden="true" className="size-4 shrink-0 text-primary" strokeWidth={1.5} />
+        ) : (
+          <Plus aria-hidden="true" className="size-4 shrink-0 text-text-muted" strokeWidth={1.5} />
+        )}
+        <span className="max-w-[200px] truncate">{goal.title}</span>
+        <span className={goal.isCompleted ? "text-primary" : "text-text-muted"}>
+          {goal.completedCount}/{goal.weeklyFrequency}
+        </span>
+      </button>
+    </Tooltip>
+  );
+}
