@@ -25,44 +25,56 @@ bun preview     # preview the production build
 
 ## Project structure
 
+The code is organized **by feature**, like the API modules (`auth`, `goals`, `week`). Everything outside `features/` is shared: being at the same level as `features/` already says so.
+
 ```
 src/
-├── main.tsx              Mounts <App />
-├── app.tsx               Providers (query client, toast) and the router
-├── index.css             Tailwind import + @theme tokens (from .docs/layout/components.md §10)
-├── layouts/              access-layout.tsx (centered column), app-layout.tsx (header + two columns)
-├── pages/                One folder per route
-│   └── <page>/
-│       ├── <page>.page.tsx
-│       └── components/   Components used only by this page
-├── components/
-│   └── ui/               Primitives built on Base UI (button, icon-button, text-field,
-│                         password-field, stepper, progress-bar, drawer, confirm-dialog,
-│                         toast, alert, avatar, skeleton)
-└── lib/
-    ├── api/              API client (credentials, X-Timezone), query keys
-    ├── errors.ts         API error code → pt-BR message
-    └── dates.ts          "22 a 28 de novembro", "Hoje (26 de novembro)", "21:40"
+├── main.tsx                  Mounts <App />
+├── app.tsx                   Providers (query client, toast) and the router (composition root)
+├── index.css                 Tailwind import + @theme tokens (from .docs/layout/components.md §10)
+├── features/
+│   └── <feature>/            auth, goals, week
+│       ├── pages/            <page>.page.tsx, one per route
+│       ├── components/       Components used only by this feature
+│       ├── hooks/            Hooks used only by this feature
+│       ├── api/              API calls used only by this feature
+│       └── lib/              Helpers used only by this feature
+├── ui/                       Primitives built on Base UI (button, icon-button, text-field,
+│                             password-field, stepper, progress-bar, drawer, confirm-dialog,
+│                             toast, alert, avatar, skeleton, tooltip, text-link)
+├── components/               Components used by more than one feature or by a layout
+├── layouts/                  access-layout.tsx (centered column), app-layout.tsx (header + two columns)
+├── api/                      API client (credentials, X-Timezone), query keys, and API calls
+│                             used by more than one feature or by a layout
+└── lib/                      errors.ts (error code → pt-BR message), dates.ts, use-online.ts, …
 ```
+
+Only create the subfolders a feature needs.
+
+### Dependency rules
+
+- A feature never imports from another feature. When a second feature (or a layout) needs something, it moves out of `features/` to the shared folder of its kind (`components/`, `api/`, `lib/`, …).
+- The shared folders (`ui/`, `components/`, `layouts/`, `api/`, `lib/`) never import from `features/`.
+- Only `app.tsx` imports from both, to build the router.
 
 ### Routes
 
 Every screen below is its own page and route.
 
-| Page folder       | Route              | Layout | Screens (`docs/design/screens/`)     |
-| ----------------- | ------------------ | ------ | ------------------------------------ |
-| `sign-in`         | `/entrar`          | access | 01, 02 · mobile 09, 10               |
-| `sign-up`         | `/criar-conta`     | access | 03 · mobile 11                       |
-| `forgot-password` | `/recuperar-senha` | access | 04 · mobile 12                       |
-| `confirm-email`   | `/confirmar-email` | access | 05 · mobile 13                       |
-| `reset-password`  | `/nova-senha`      | access | 06 · mobile 14                       |
-| `expired-link`    | `/link-expirado`   | access | 07 · mobile 15                       |
-| `week`            | `/`                | app    | 16–25 (first goal 17) · mobile 26–34 |
-| `goals`           | `/metas`           | app    | 46–67                                |
+| Page (in `features/`)                 | Route              | Layout | Screens (`docs/design/screens/`)     |
+| ------------------------------------- | ------------------ | ------ | ------------------------------------ |
+| `auth/pages/sign-in.page.tsx`         | `/entrar`          | access | 01, 02 · mobile 09, 10               |
+| `auth/pages/sign-up.page.tsx`         | `/criar-conta`     | access | 03 · mobile 11                       |
+| `auth/pages/forgot-password.page.tsx` | `/recuperar-senha` | access | 04 · mobile 12                       |
+| `auth/pages/confirm-email.page.tsx`   | `/confirmar-email` | access | 05 · mobile 13                       |
+| `auth/pages/reset-password.page.tsx`  | `/nova-senha`      | access | 06 · mobile 14                       |
+| `auth/pages/expired-link.page.tsx`    | `/link-expirado`   | access | 07 · mobile 15                       |
+| `week/pages/week.page.tsx`            | `/`                | app    | 16–25 (first goal 17) · mobile 26–34 |
+| `goals/pages/goals.page.tsx`          | `/metas`           | app    | 46–67                                |
 
 - "Cadastrar meta" (35–45) and "Editar meta" (60–67) are drawers, and "Excluir meta" (47–57) is a confirm dialog. They open over their page and have no route.
 - Routes under the app layout require a session: without one, or on `401`, the user goes to `/entrar`.
-- Route paths are in pt-BR; page folders, files and components are in English.
+- Route paths are in pt-BR; feature folders, files and components are in English.
 
 ## Naming
 
@@ -72,7 +84,7 @@ Every screen below is its own page and route.
 
 ## Components
 
-- A component used by one page lives in that page's `components/`. It moves to `src/components/` only when a second page uses it.
+- A component used by one feature lives in that feature's `components/`. It moves to `src/components/` only when a second feature or a layout uses it.
 - Design tokens (colors, typography, spacing, radius, motion) come from `.docs/layout/components.md` and live in the Tailwind `@theme`. Never use a raw Tailwind palette class (`zinc-900`, `lime-400`) or a hex value in a component.
 - Icon-only buttons always have `aria-label` and a tooltip.
 - Focus ring only with the keyboard (`focus-visible`), color `focus`.
@@ -85,4 +97,4 @@ Every screen below is its own page and route.
 - Every request sends the `X-Timezone` header with the browser timezone.
 - Skeletons stand in for data only, in the shape of the final content (chips, history rows, goal rows). No spinner or "Carregando..." for a whole page.
 - No artificial delays (`setTimeout`/sleep) to pad loading states.
-- API errors are handled by their `code`, mapped to the pt-BR messages in `lib/errors.ts`. Validation errors use the `fields` of the `422` to mark the right input.
+- API errors are handled by their `code`, mapped to the pt-BR messages in `src/lib/errors.ts`. Validation errors use the `fields` of the `422` to mark the right input.
