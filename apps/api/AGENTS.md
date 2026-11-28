@@ -230,12 +230,14 @@ export const goalsModule = new Elysia({ name: "goals", prefix: "/goals" }).use(
 
 ```
 modules/shared/
-├── shared.module.ts        Global plugins (error handler), registered in src/index.ts
+├── shared.module.ts        Global plugins (request logger, error handler, body guard), registered in src/app.ts
 ├── database/
 │   ├── index.ts            Drizzle instance (db) and Database type
 │   └── schema.ts           Tables, indexes and relations
 ├── openapi/                OpenAPI docs plugin, protected by Basic Auth (USER_OPENAPI / PASSWORD_OPENAPI)
 ├── errors/                 AppError, ErrorCode, error handler, database error helpers
+├── http/                   body-guard.ts (JSON only, 100 KB limit), request-logger.ts (one JSON line per non-2xx request)
+├── nodemailer/             IMailerAdapter and MailerAdapter (SMTP)
 └── helpers/                Calendar and timezone
 ```
 
@@ -268,14 +270,18 @@ All routes are under `/api`, except `/health` and the docs (`/openapi`, `/openap
 - **Errors**: `{ "code": ErrorCode, "message": string, ...details }`. The client decides the text from `code`; `message` is for developers, in English.
 - **Validation**: `422 VALIDATION_ERROR` with `fields: [{ path, message }]` (`path` is `root` for object-level rules). The submitted values are never echoed back.
 - **Malformed body**: `400 INVALID_JSON`.
+- **JSON only**: a request with a body must send `Content-Type: application/json`, otherwise `415 UNSUPPORTED_MEDIA_TYPE`. Requests without a body (for example marking a goal) need no content type.
+- **Body size**: at most 100 KB (`MAX_BODY_BYTES`), with or without `Content-Length`, otherwise `413 PAYLOAD_TOO_LARGE`. Bun also rejects anything over 200 KB before it reaches the app.
+- **Logs**: each request that does not end in `2xx` is logged as one JSON line (`method`, `path`, `status`, `durationMs`). Successful requests, `/health` and tests are not logged (see `.docs/trade-offs.md`, TO-03).
+- **Rate limits** (in memory, per process): sign in 5 per 15 min per IP + email, sign up 10 per hour per IP, password reset 1 per 60 s per email.
 
 | Method   | Route                                          | Login | Success                                                                     | Errors                                                                               |
 | -------- | ---------------------------------------------- | ----- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `GET`    | `/health`                                      | —     | `200`                                                                       | —                                                                                    |
-| `POST`   | `/api/auth/sign-up`                            | —     | `201 { user }`                                                              | `409 EMAIL_TAKEN`, `422`                                                             |
+| `GET`    | `/health`                                      | —     | `200 { status: "ok" }` (runs `select 1` on the database)                    | `503 { status: "unavailable" }`                                                      |
+| `POST`   | `/api/auth/sign-up`                            | —     | `201 { user }`                                                              | `409 EMAIL_TAKEN`, `429 TOO_MANY_ATTEMPTS`, `422`                                    |
 | `POST`   | `/api/auth/sign-in`                            | —     | `200 { user }`                                                              | `401 INVALID_CREDENTIALS`, `409 GOOGLE_ONLY_ACCOUNT`, `429 TOO_MANY_ATTEMPTS`, `422` |
 | `POST`   | `/api/auth/sign-out`                           | ✅    | `204`                                                                       | `401`                                                                                |
-| `POST`   | `/api/auth/password/forgot`                    | —     | `202 { resendAvailableAt }`                                                 | `429 RESEND_COOLDOWN`, `422`                                                         |
+| `POST`   | `/api/auth/password/forgot`                    | —     | `202 { resendAvailableAt }`                                                 | `429 RESEND_COOLDOWN`, `503 EMAIL_DELIVERY_FAILED`, `422`                            |
 | `GET`    | `/api/auth/password/reset/:token`              | —     | `200 { email }`                                                             | `410 RESET_TOKEN_EXPIRED`                                                            |
 | `POST`   | `/api/auth/password/reset`                     | —     | `204`                                                                       | `410 RESET_TOKEN_EXPIRED`, `422`                                                     |
 | `GET`    | `/api/me`                                      | ✅    | `200 { user }`                                                              | `401`                                                                                |

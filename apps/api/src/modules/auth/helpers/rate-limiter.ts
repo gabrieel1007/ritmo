@@ -33,6 +33,10 @@ export class RateLimiter {
     this.buckets.delete(key);
   }
 
+  clear() {
+    this.buckets.clear();
+  }
+
   private sweep(now: number) {
     for (const [key, bucket] of this.buckets) {
       if (bucket.resetAt <= now) this.buckets.delete(key);

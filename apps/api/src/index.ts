@@ -1,8 +1,9 @@
 import { app } from "./app";
 import { env } from "./env";
 import { client } from "./modules/shared/database";
+import { MAX_BODY_BYTES } from "./modules/shared/http/body-guard";
 
-app.listen(env.PORT);
+app.listen({ port: env.PORT, maxRequestBodySize: MAX_BODY_BYTES * 2 });
 
 console.info(`API running at http://${app.server?.hostname}:${app.server?.port}`);
 
