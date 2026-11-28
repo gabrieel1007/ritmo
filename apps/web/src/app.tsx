@@ -1,17 +1,17 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
-import { ToastProvider } from "./components/ui/toast";
-import { TooltipProvider } from "./components/ui/tooltip";
+import { ConfirmEmailPage } from "./features/auth/pages/confirm-email.page";
+import { ExpiredLinkPage } from "./features/auth/pages/expired-link.page";
+import { ForgotPasswordPage } from "./features/auth/pages/forgot-password.page";
+import { ResetPasswordPage } from "./features/auth/pages/reset-password.page";
+import { SignInPage } from "./features/auth/pages/sign-in.page";
+import { SignUpPage } from "./features/auth/pages/sign-up.page";
+import { GoalsPage } from "./features/goals/pages/goals.page";
+import { WeekPage } from "./features/week/pages/week.page";
 import { AccessLayout } from "./layouts/access-layout";
 import { AppLayout } from "./layouts/app-layout";
-import { ConfirmEmailPage } from "./pages/confirm-email/confirm-email.page";
-import { ExpiredLinkPage } from "./pages/expired-link/expired-link.page";
-import { ForgotPasswordPage } from "./pages/forgot-password/forgot-password.page";
-import { GoalsPage } from "./pages/goals/goals.page";
-import { ResetPasswordPage } from "./pages/reset-password/reset-password.page";
-import { SignInPage } from "./pages/sign-in/sign-in.page";
-import { SignUpPage } from "./pages/sign-up/sign-up.page";
-import { WeekPage } from "./pages/week/week.page";
+import { ToastProvider } from "./ui/toast";
+import { TooltipProvider } from "./ui/tooltip";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },

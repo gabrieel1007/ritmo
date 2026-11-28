@@ -1,4 +1,4 @@
-import type { ClientErrorCode } from "./api/client";
+import type { ClientErrorCode } from "../api/client";
 
 const errorMessages: Partial<Record<ClientErrorCode, string>> = {
   NETWORK_ERROR: "Sem conexão. Confira a internet e tente de novo.",

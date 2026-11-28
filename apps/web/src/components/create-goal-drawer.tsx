@@ -1,15 +1,15 @@
 import type { WeekResponse } from "@ritmo/schemas";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
-import { ApiError } from "../lib/api/client";
-import { createGoal, deleteGoal } from "../lib/api/goals";
-import { queryKeys } from "../lib/api/query-keys";
+import { ApiError } from "../api/client";
+import { createGoal, deleteGoal } from "../api/goals";
+import { queryKeys } from "../api/query-keys";
 import { useOnline } from "../lib/use-online";
 import { summarizeGoals } from "../lib/week-cache";
+import { Alert } from "../ui/alert";
+import { Drawer } from "../ui/drawer";
+import { useToast } from "../ui/toast";
 import { GoalForm } from "./goal-form";
-import { Alert } from "./ui/alert";
-import { Drawer } from "./ui/drawer";
-import { useToast } from "./ui/toast";
 
 type CreateGoalContextValue = {
   open: () => void;

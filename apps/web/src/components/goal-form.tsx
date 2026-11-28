@@ -5,9 +5,9 @@ import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
 import { useOnline } from "../lib/use-online";
-import { Button } from "./ui/button";
-import { Stepper } from "./ui/stepper";
-import { TextField } from "./ui/text-field";
+import { Button } from "../ui/button";
+import { Stepper } from "../ui/stepper";
+import { TextField } from "../ui/text-field";
 
 type GoalFormInput = z.input<typeof createGoalSchema>;
 type GoalFormOutput = z.output<typeof createGoalSchema>;
