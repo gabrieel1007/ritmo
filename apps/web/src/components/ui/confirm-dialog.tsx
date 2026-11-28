@@ -1,5 +1,6 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import type { ReactNode } from "react";
+import { useOnline } from "../../lib/use-online";
 import { Button } from "./button";
 
 type ConfirmDialogProps = {
@@ -23,6 +24,8 @@ export function ConfirmDialog({
   isPending = false,
   onConfirm,
 }: ConfirmDialogProps) {
+  const isOnline = useOnline();
+
   return (
     <AlertDialog.Root
       open={open}
@@ -64,6 +67,7 @@ export function ConfirmDialog({
               <Button
                 variant="danger"
                 fullWidth
+                disabled={!isOnline}
                 isLoading={isPending}
                 loadingText={loadingLabel}
                 onClick={onConfirm}

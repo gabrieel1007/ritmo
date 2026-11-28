@@ -4,6 +4,7 @@ import { createContext, type ReactNode, useContext, useEffect, useMemo, useState
 import { ApiError } from "../lib/api/client";
 import { createGoal, deleteGoal } from "../lib/api/goals";
 import { queryKeys } from "../lib/api/query-keys";
+import { useOnline } from "../lib/use-online";
 import { summarizeGoals } from "../lib/week-cache";
 import { GoalForm } from "./goal-form";
 import { Alert } from "./ui/alert";
@@ -30,6 +31,7 @@ type CreateGoalDrawerProps = {
 function CreateGoalDrawer({ open, onOpenChange }: CreateGoalDrawerProps) {
   const queryClient = useQueryClient();
   const toast = useToast();
+  const isOnline = useOnline();
   const [takenTitle, setTakenTitle] = useState<string | null>(null);
 
   const deleteMutation = useMutation({
@@ -94,6 +96,7 @@ function CreateGoalDrawer({ open, onOpenChange }: CreateGoalDrawerProps) {
     >
       <GoalForm
         onSubmit={(values) => {
+          if (!isOnline) return;
           setTakenTitle(null);
           createMutation.mutate(values);
         }}

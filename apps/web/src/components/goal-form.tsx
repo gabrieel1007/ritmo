@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
+import { useOnline } from "../lib/use-online";
 import { Button } from "./ui/button";
 import { Stepper } from "./ui/stepper";
 import { TextField } from "./ui/text-field";
@@ -45,6 +46,7 @@ export function GoalForm({
     mode: "onTouched",
     defaultValues: { title: "", weeklyFrequency: 3, ...defaultValues },
   });
+  const isOnline = useOnline();
 
   const onValuesChangeRef = useRef(onValuesChange);
   useEffect(() => {
@@ -115,7 +117,7 @@ export function GoalForm({
           <Button
             type="submit"
             fullWidth
-            disabled={!canSubmit || submitDisabled}
+            disabled={!canSubmit || submitDisabled || !isOnline}
             isLoading={isPending}
             loadingText="Salvando…"
           >

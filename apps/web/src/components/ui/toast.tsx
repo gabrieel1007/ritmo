@@ -1,13 +1,14 @@
 import { Toast as BaseToast } from "@base-ui/react/toast";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import type { ReactNode } from "react";
+import { useOnline } from "../../lib/use-online";
 
 type ToastVariant = "success" | "error";
 
 type ShowToastOptions = {
   variant: ToastVariant;
   message: string;
-  action?: { label: string; onClick: () => void };
+  action?: { label: string; onClick: () => void; needsConnection?: boolean };
 };
 
 export const useToast = () => {
@@ -20,12 +21,14 @@ export const useToast = () => {
         description: message,
         timeout: 6000,
         actionProps: action ? { children: action.label, onClick: action.onClick } : undefined,
+        data: { needsConnection: action?.needsConnection ?? true },
       }),
   };
 };
 
 function ToastList() {
   const { toasts, close } = BaseToast.useToastManager();
+  const isOnline = useOnline();
 
   return (
     <>
@@ -49,11 +52,12 @@ function ToastList() {
             {toast.actionProps ? (
               <BaseToast.Action
                 {...toast.actionProps}
+                disabled={!isOnline && toast.data?.needsConnection !== false}
                 onClick={(event) => {
                   toast.actionProps?.onClick?.(event);
                   close(toast.id);
                 }}
-                className="shrink-0 rounded-sm text-small font-medium text-primary-text outline-none hover:underline focus-visible:ring-2 focus-visible:ring-focus"
+                className="shrink-0 rounded-sm text-small font-medium text-primary-text outline-none hover:underline focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:text-text-disabled disabled:no-underline"
               />
             ) : null}
           </BaseToast.Root>

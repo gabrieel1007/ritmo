@@ -6,10 +6,11 @@ type HistoryDayProps = {
   day: string;
   today: string;
   items: HistoryItemResponse[];
+  disabled?: boolean;
   onUndo: (item: HistoryItemResponse) => void;
 };
 
-export function HistoryDay({ day, today, items, onUndo }: HistoryDayProps) {
+export function HistoryDay({ day, today, items, disabled = false, onUndo }: HistoryDayProps) {
   const heading = formatDayHeading(day, today);
 
   return (
@@ -20,7 +21,7 @@ export function HistoryDay({ day, today, items, onUndo }: HistoryDayProps) {
       </div>
       <ul className="flex flex-col gap-2">
         {items.map((item) => (
-          <HistoryItem key={item.id} item={item} onUndo={onUndo} />
+          <HistoryItem key={item.id} item={item} disabled={disabled} onUndo={onUndo} />
         ))}
       </ul>
     </div>

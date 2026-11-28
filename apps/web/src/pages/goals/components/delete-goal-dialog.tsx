@@ -6,6 +6,7 @@ import { useToast } from "../../../components/ui/toast";
 import { ApiError } from "../../../lib/api/client";
 import { deleteGoal } from "../../../lib/api/goals";
 import { queryKeys } from "../../../lib/api/query-keys";
+import { useOnline } from "../../../lib/use-online";
 
 type DeleteGoalDialogProps = {
   goal: GoalProgressResponse | null;
@@ -15,6 +16,7 @@ type DeleteGoalDialogProps = {
 export function DeleteGoalDialog({ goal, onOpenChange }: DeleteGoalDialogProps) {
   const queryClient = useQueryClient();
   const toast = useToast();
+  const isOnline = useOnline();
 
   const deleteMutation = useMutation({
     mutationFn: (target: GoalProgressResponse) => deleteGoal(target.id),
@@ -74,7 +76,8 @@ export function DeleteGoalDialog({ goal, onOpenChange }: DeleteGoalDialogProps) 
       loadingLabel="Excluindo…"
       isPending={deleteMutation.isPending}
       onConfirm={() => {
-        if (goal) deleteMutation.mutate(goal);
+        if (!isOnline || !goal) return;
+        deleteMutation.mutate(goal);
       }}
     />
   );

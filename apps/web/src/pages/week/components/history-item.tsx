@@ -5,10 +5,11 @@ import { formatTime } from "../../../lib/dates";
 
 type HistoryItemProps = {
   item: HistoryItemResponse;
+  disabled?: boolean;
   onUndo: (item: HistoryItemResponse) => void;
 };
 
-export function HistoryItem({ item, onUndo }: HistoryItemProps) {
+export function HistoryItem({ item, disabled = false, onUndo }: HistoryItemProps) {
   const isSaving = item.id.startsWith(OPTIMISTIC_PREFIX);
 
   return (
@@ -28,7 +29,7 @@ export function HistoryItem({ item, onUndo }: HistoryItemProps) {
 
       <button
         type="button"
-        disabled={isSaving}
+        disabled={isSaving || disabled}
         onClick={() => onUndo(item)}
         className="shrink-0 rounded-sm text-small text-text-muted outline-none transition-colors duration-quick ease-standard hover:text-text focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:text-text-disabled disabled:hover:text-text-disabled"
       >
