@@ -7,4 +7,5 @@ export interface Email {
 
 export interface IMailerAdapter {
   send(email: Email): Promise<void>;
+  verify(): Promise<void>;
 }
