@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { ForgotPasswordCommand } from "../../../src/modules/auth/commands/forgot-password.command";
 import { ForgotPasswordHandler } from "../../../src/modules/auth/handlers/forgot-password.handler";
 import { AuthSharedService } from "../../../src/modules/auth/services/auth-shared.service";
@@ -50,5 +50,32 @@ describe("ForgotPasswordHandler", () => {
 
     await expect(promise).rejects.toMatchObject({ code: "RESEND_COOLDOWN", status: 429 });
     expect(authRepository.resetTokens).toHaveLength(1);
+  });
+
+  afterEach(() => {
+    mailerAdapter.isFailing = false;
+  });
+
+  it("should fail with EMAIL_DELIVERY_FAILED and allow a new try when sending fails", async () => {
+    mailerAdapter.isFailing = true;
+    spyOn(console, "error").mockImplementation(() => {});
+
+    const promise = handler.execute(new ForgotPasswordCommand("mariana@ritmo.dev"));
+    await expect(promise).rejects.toMatchObject({ code: "EMAIL_DELIVERY_FAILED", status: 503 });
+
+    mailerAdapter.isFailing = false;
+    await handler.execute(new ForgotPasswordCommand("mariana@ritmo.dev"));
+
+    expect(mailerAdapter.sentEmails).toHaveLength(1);
+  });
+
+  it("should answer an unknown email the same way when the mail server is down", async () => {
+    mailerAdapter.isFailing = true;
+    spyOn(console, "error").mockImplementation(() => {});
+
+    const promise = handler.execute(new ForgotPasswordCommand("nobody@ritmo.dev"));
+
+    await expect(promise).rejects.toMatchObject({ code: "EMAIL_DELIVERY_FAILED", status: 503 });
+    expect(authRepository.resetTokens).toHaveLength(0);
   });
 });

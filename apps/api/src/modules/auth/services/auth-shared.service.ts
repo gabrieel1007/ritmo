@@ -26,6 +26,10 @@ export class AuthSharedService {
     private readonly mailerAdapter: IMailerAdapter,
   ) {}
 
+  checkEmailDelivery() {
+    return this.mailerAdapter.verify();
+  }
+
   async sendRecoveryEmail(user: Pick<User, "email" | "name">, token: string) {
     const url = new URL("/nova-senha", env.WEB_URL);
     url.searchParams.set("token", token);

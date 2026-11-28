@@ -28,18 +28,31 @@ export class ForgotPasswordHandler {
 
     const user = await this.authRepository.findUserByEmail(email);
 
-    if (user) {
-      const token = this.authSharedService.generateToken();
-
-      await this.authRepository.replaceResetToken({
-        userId: user.id,
-        tokenHash: this.authSharedService.hashToken(token),
-        expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS),
-      });
-
-      await this.authSharedService.sendRecoveryEmail(user, token);
+    if (!user) {
+      await this.deliver(email, () => this.authSharedService.checkEmailDelivery());
+      return { resendAvailableAt };
     }
 
+    const token = this.authSharedService.generateToken();
+
+    await this.authRepository.replaceResetToken({
+      userId: user.id,
+      tokenHash: this.authSharedService.hashToken(token),
+      expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS),
+    });
+
+    await this.deliver(email, () => this.authSharedService.sendRecoveryEmail(user, token));
+
     return { resendAvailableAt };
+  }
+
+  private async deliver(email: string, send: () => Promise<void>) {
+    try {
+      await send();
+    } catch (error) {
+      this.resendCooldown.reset(email);
+      console.error("[mailer] failed to deliver the password reset email", error);
+      throw new AppError("EMAIL_DELIVERY_FAILED", 503, "Could not send the email, try again later");
+    }
   }
 }

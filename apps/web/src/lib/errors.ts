@@ -7,6 +7,7 @@ const errorMessages: Partial<Record<ClientErrorCode, string>> = {
     "Essa conta foi criada com o Google. Use “Continuar com Google” para entrar.",
   TOO_MANY_ATTEMPTS: "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.",
   EMAIL_TAKEN: "Já existe uma conta com esse e-mail.",
+  EMAIL_DELIVERY_FAILED: "Não deu pra enviar o e-mail agora. Tente de novo em alguns minutos.",
   SESSION_EXPIRED: "Sua sessão expirou. Entre de novo para continuar.",
 };
 

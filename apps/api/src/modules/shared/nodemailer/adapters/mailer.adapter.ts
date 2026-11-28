@@ -14,6 +14,12 @@ export class MailerAdapter implements IMailerAdapter {
     await this.getTransporter().sendMail({ from: env.SMTP_FROM, ...email });
   }
 
+  async verify() {
+    if (!env.SMTP_HOST) return;
+
+    await this.getTransporter().verify();
+  }
+
   private getTransporter() {
     this.transporter ??= nodemailer.createTransport({
       host: env.SMTP_HOST,
