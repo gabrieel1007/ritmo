@@ -10,12 +10,19 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: ClientErrorCode;
   readonly fields: ValidationErrorField[];
+  readonly details: Record<string, unknown>;
 
-  constructor(status: number, code: ClientErrorCode, fields: ValidationErrorField[] = []) {
+  constructor(
+    status: number,
+    code: ClientErrorCode,
+    fields: ValidationErrorField[] = [],
+    details: Record<string, unknown> = {},
+  ) {
     super(code);
     this.status = status;
     this.code = code;
     this.fields = fields;
+    this.details = details;
   }
 }
 
@@ -45,6 +52,14 @@ const sendRequest = (path: string, { method = "GET", body }: RequestOptions) => 
   });
 };
 
+const collectDetails = (body: Record<string, unknown>) => {
+  const details: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(body)) {
+    if (key !== "code" && key !== "message" && key !== "fields") details[key] = value;
+  }
+  return details;
+};
+
 export const apiRequest = async <TResponse>(
   path: string,
   options: RequestOptions = {},
@@ -56,7 +71,7 @@ export const apiRequest = async <TResponse>(
 
   if (isErrorResponse(body)) {
     const fields = Array.isArray(body.fields) ? (body.fields as ValidationErrorField[]) : [];
-    throw new ApiError(response.status, body.code, fields);
+    throw new ApiError(response.status, body.code, fields, collectDetails(body));
   }
 
   throw new ApiError(response.status, "INTERNAL_ERROR");

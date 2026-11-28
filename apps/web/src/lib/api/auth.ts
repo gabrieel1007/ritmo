@@ -1,4 +1,10 @@
-import type { SignInDto, SignUpDto, UserPayload } from "@ritmo/schemas";
+import type {
+  ForgotPasswordDto,
+  ForgotPasswordResponse,
+  SignInDto,
+  SignUpDto,
+  UserPayload,
+} from "@ritmo/schemas";
 import { apiRequest } from "./client";
 
 export const signIn = (input: SignInDto) =>
@@ -6,3 +12,6 @@ export const signIn = (input: SignInDto) =>
 
 export const signUp = (input: SignUpDto) =>
   apiRequest<UserPayload>("/auth/sign-up", { method: "POST", body: input });
+
+export const forgotPassword = (input: ForgotPasswordDto) =>
+  apiRequest<ForgotPasswordResponse>("/auth/password/forgot", { method: "POST", body: input });

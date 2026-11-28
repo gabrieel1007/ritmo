@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router";
 import type { z } from "zod";
 import { EmailDivider } from "../../components/email-divider";
 import { GoogleIcon } from "../../components/google-icon";
+import { Logo } from "../../components/logo";
 import { Alert } from "../../components/ui/alert";
 import { Button } from "../../components/ui/button";
 import { PasswordField } from "../../components/ui/password-field";
@@ -72,65 +73,68 @@ export function SignUpPage() {
     ) : undefined);
 
   return (
-    <div className="mt-10 flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-display text-text">Criar conta</h1>
-        <p className="text-body text-text-muted">
-          Leva menos de um minuto. Depois é só cadastrar a primeira meta.
+    <>
+      <Logo />
+      <div className="mt-10 flex flex-col gap-6">
+        <header className="flex flex-col gap-2">
+          <h1 className="text-display text-text">Criar conta</h1>
+          <p className="text-body text-text-muted">
+            Leva menos de um minuto. Depois é só cadastrar a primeira meta.
+          </p>
+        </header>
+
+        <div className="flex flex-col gap-4">
+          <Button variant="outline" icon={<GoogleIcon />} fullWidth disabled>
+            Continuar com Google
+          </Button>
+
+          {formAlert ? <Alert variant="error">{getErrorMessage(formAlert.code)}</Alert> : null}
+
+          <EmailDivider />
+        </div>
+
+        <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+          <TextField
+            label="Nome"
+            autoComplete="name"
+            placeholder="Como podemos te chamar?"
+            disabled={isPending}
+            error={errors.name?.message}
+            {...form.register("name")}
+          />
+
+          <TextField
+            label="E-mail"
+            type="email"
+            autoComplete="email"
+            placeholder="voce@email.com"
+            disabled={isPending}
+            error={emailError}
+            {...form.register("email", { onChange: () => isEmailTaken && signUpMutation.reset() })}
+          />
+
+          <PasswordField
+            label="Senha"
+            autoComplete="new-password"
+            placeholder="Crie uma senha"
+            description="Mínimo de 8 caracteres."
+            disabled={isPending}
+            error={errors.password?.message}
+            {...form.register("password")}
+          />
+
+          <Button type="submit" fullWidth isLoading={isPending} loadingText="Criando conta…">
+            Criar conta
+          </Button>
+        </form>
+
+        <p className="text-center text-small text-text-muted">
+          Já tem conta?{" "}
+          <Link to="/entrar" className={`text-primary-text ${linkClasses}`}>
+            Entrar
+          </Link>
         </p>
-      </header>
-
-      <div className="flex flex-col gap-4">
-        <Button variant="outline" icon={<GoogleIcon />} fullWidth disabled>
-          Continuar com Google
-        </Button>
-
-        {formAlert ? <Alert variant="error">{getErrorMessage(formAlert.code)}</Alert> : null}
-
-        <EmailDivider />
       </div>
-
-      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-        <TextField
-          label="Nome"
-          autoComplete="name"
-          placeholder="Como podemos te chamar?"
-          disabled={isPending}
-          error={errors.name?.message}
-          {...form.register("name")}
-        />
-
-        <TextField
-          label="E-mail"
-          type="email"
-          autoComplete="email"
-          placeholder="voce@email.com"
-          disabled={isPending}
-          error={emailError}
-          {...form.register("email", { onChange: () => isEmailTaken && signUpMutation.reset() })}
-        />
-
-        <PasswordField
-          label="Senha"
-          autoComplete="new-password"
-          placeholder="Crie uma senha"
-          description="Mínimo de 8 caracteres."
-          disabled={isPending}
-          error={errors.password?.message}
-          {...form.register("password")}
-        />
-
-        <Button type="submit" fullWidth isLoading={isPending} loadingText="Criando conta…">
-          Criar conta
-        </Button>
-      </form>
-
-      <p className="text-center text-small text-text-muted">
-        Já tem conta?{" "}
-        <Link to="/entrar" className={`text-primary-text ${linkClasses}`}>
-          Entrar
-        </Link>
-      </p>
-    </div>
+    </>
   );
 }
