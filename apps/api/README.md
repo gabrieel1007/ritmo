@@ -28,6 +28,7 @@ Defina o `PASSWORD_OPENAPI` no `.env`. Se o `compose.yml` não existir, rode `cp
 bun install
 docker compose up -d postgres
 bun run db:migrate
+bun run db:seed   # opcional: usuário de exemplo
 bun dev
 ```
 
@@ -70,8 +71,23 @@ Para parar: `docker compose down` (os dados ficam em `./docker/pgdata`).
 | `bun run db:generate`                                 | Nova migration a partir do schema             |
 | `bun run db:migrate`                                  | Aplica as migrations pendentes                |
 | `bun run db:studio`                                   | Navegar pelo banco                            |
+| `bun run db:seed`                                     | Cria o usuário de exemplo (veja abaixo)       |
 | `bun run test`                                        | Todos os testes (precisa do Postgres rodando) |
 | `bun run test:unit` / `test:integration` / `test:e2e` | Um tipo de teste                              |
+
+## Dados de exemplo (seed)
+
+`bun run db:seed` cria o usuário **Steve Rogers** com os dados das telas do Figma, para testar e demonstrar o app:
+
+- **E-mail:** `steve@email.com` · **Senha:** `Senha@123`
+- 8 metas e 19 de 32 vezes concluídas na semana atual (59%), com o histórico dos últimos 5 dias.
+
+Como funciona:
+
+- Só roda quando você executa o comando. Não roda ao subir a API, nos testes nem na imagem Docker.
+- Pode rodar quantas vezes quiser: apaga o Steve e cria de novo, sem mexer nos outros usuários.
+- As datas acompanham o dia de hoje. De domingo a quarta, as marcações que cairiam na semana anterior ficam de fora (o script avisa); de quinta a sábado entram todas.
+- Usa o banco do `DATABASE_URL` do `.env`.
 
 ## Problemas comuns
 

@@ -25,6 +25,7 @@ bun dev                # start the API in watch mode
 bun run db:generate    # generate a migration from the Drizzle schema
 bun run db:migrate     # apply migrations
 bun run db:studio      # open Drizzle Studio
+bun run db:seed        # recreate the sample user (steve@email.com) with the Figma data
 docker compose up -d postgres   # start only the local Postgres
 ```
 

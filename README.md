@@ -52,6 +52,7 @@ cd apps/api
 cp .env.example .env
 docker compose up -d postgres
 bun run db:migrate
+bun run db:seed   # opcional: usuário steve@email.com / Senha@123 com os dados do Figma
 bun dev
 ```
 
