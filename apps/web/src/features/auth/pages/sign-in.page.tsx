@@ -16,7 +16,8 @@ import { TextField } from "../../../ui/text-field";
 import { TextLink } from "../../../ui/text-link";
 import { signIn } from "../api/auth";
 import { EmailDivider } from "../components/email-divider";
-import { GoogleIcon } from "../components/google-icon";
+import { GoogleSignInAlert } from "../components/google-sign-in-alert";
+import { GoogleSignInButton } from "../components/google-sign-in-button";
 
 type SignInFormInput = z.input<typeof signInSchema>;
 type SignInFormOutput = z.output<typeof signInSchema>;
@@ -83,9 +84,8 @@ export function SignInPage() {
         </header>
 
         <div className="flex flex-col gap-4">
-          <Button variant="outline" icon={<GoogleIcon />} fullWidth disabled>
-            Continuar com Google
-          </Button>
+          <GoogleSignInButton />
+          <GoogleSignInAlert />
 
           {formAlert ? (
             <Alert variant={infoCodes.has(formAlert.code) ? "info" : "error"}>

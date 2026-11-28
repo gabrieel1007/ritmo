@@ -73,7 +73,7 @@ apps/api/
 
 | Module  | Prefix       | Commands                                                                        | Queries                | Extra                                       |
 | ------- | ------------ | ------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------- |
-| `auth`  | `/api/auth`  | `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `reset-password`           | `validate-reset-token` | `guards/auth.guard.ts`, exports `authGuard` |
+| `auth`  | `/api/auth`  | `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `reset-password`, `google-callback`| `validate-reset-token` | `guards/auth.guard.ts`, exports `authGuard` |
 | `users` | `/api/me`    | —                                                                               | `get-me`               | —                                           |
 | `goals` | `/api/goals` | `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` | `list-goals`           | —                                           |
 | `week`  | `/api/week`  | —                                                                               | `get-week`             | —                                           |
@@ -273,6 +273,7 @@ All routes are under `/api`, except `/health` and the docs (`/openapi`, `/openap
 - **JSON only**: a request with a body must send `Content-Type: application/json`, otherwise `415 UNSUPPORTED_MEDIA_TYPE`. Requests without a body (for example marking a goal) need no content type.
 - **Body size**: at most 100 KB (`MAX_BODY_BYTES`), with or without `Content-Length`, otherwise `413 PAYLOAD_TOO_LARGE`. Bun also rejects anything over 200 KB before it reaches the app.
 - **Logs**: each request that does not end in `2xx` is logged as one JSON line (`method`, `path`, `status`, `durationMs`). Successful requests, `/health` and tests are not logged (see `.docs/trade-offs.md`, TO-03).
+- **Google sign-in** (hand-made OAuth 2.0 + OpenID Connect, no library): `GET /api/auth/google` stores `state`, `code_verifier` and `nonce` in the `ritmo_google_oauth` cookie (`httpOnly`, path `/api/auth/google`, 10 minutes) and redirects with a S256 code challenge. The callback checks `state`, exchanges the code with the verifier and validates the `id_token` claims (`iss`, `aud`, `exp`, `nonce`, `email_verified`); the token comes straight from Google's token endpoint over TLS, so its signature is not checked again. A linked Google account signs in; a verified email that already has a password account gets Google linked to it; a new email gets a passwordless account. Disabled when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` or `GOOGLE_REDIRECT_URI` is missing.
 - **Rate limits** (in memory, per process): sign in 5 per 15 min per IP + email, sign up 10 per hour per IP, password reset 1 per 60 s per email.
 
 | Method   | Route                                          | Login | Success                                                                     | Errors                                                                               |
@@ -284,6 +285,8 @@ All routes are under `/api`, except `/health` and the docs (`/openapi`, `/openap
 | `POST`   | `/api/auth/password/forgot`                    | —     | `202 { resendAvailableAt }`                                                 | `429 RESEND_COOLDOWN`, `503 EMAIL_DELIVERY_FAILED`, `422`                            |
 | `GET`    | `/api/auth/password/reset/:token`              | —     | `200 { email }`                                                             | `410 RESET_TOKEN_EXPIRED`                                                            |
 | `POST`   | `/api/auth/password/reset`                     | —     | `204`                                                                       | `410 RESET_TOKEN_EXPIRED`, `422`                                                     |
+| `GET`    | `/api/auth/google`                             | —     | `302` to Google (state, PKCE and nonce in a 10-minute cookie)               | `302` to `/entrar?error=google_failed`                                               |
+| `GET`    | `/api/auth/google/callback`                    | —     | `302` to `/` with `ritmo_session`                                           | `302` to `/entrar?error=google_cancelled` or `google_failed`                         |
 | `GET`    | `/api/me`                                      | ✅    | `200 { user }`                                                              | `401`                                                                                |
 | `GET`    | `/api/week`                                    | ✅    | `200 { today, weekStart, weekEnd, nextWeekStart, summary, goals, history }` | `401`                                                                                |
 | `GET`    | `/api/goals`                                   | ✅    | `200 { summary: { goalsCount, totalWeeklyFrequency }, goals }`              | `401`                                                                                |

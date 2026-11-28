@@ -21,6 +21,12 @@ const envSchema = z.object({
   SMTP_USER: optionalString,
   SMTP_PASSWORD: optionalString,
   SMTP_FROM: z.string().min(1).default("Ritmo <no-reply@ritmo.app>"),
+  GOOGLE_CLIENT_ID: optionalString,
+  GOOGLE_CLIENT_SECRET: optionalString,
+  GOOGLE_REDIRECT_URI: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.url().optional(),
+  ),
 });
 
 const requiredInProduction = ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD"] as const;

@@ -1,4 +1,5 @@
 import type {
+  CreateGoogleUserData,
   CreatePasswordUserData,
   CreateTokenData,
   IAuthRepository,
@@ -24,6 +25,38 @@ export class InMemoryAuthRepository implements IAuthRepository {
       ...user,
       accounts: this.accounts.filter((account) => account.userId === user.id),
     };
+  }
+
+  async findUserByGoogleId(googleId: string) {
+    const account = this.accounts.find(
+      (item) => item.provider === "google" && item.providerAccountId === googleId,
+    );
+    return account ? this.users.find((user) => user.id === account.userId) : undefined;
+  }
+
+  async createUserWithGoogle({ googleId, ...data }: CreateGoogleUserData) {
+    const now = new Date();
+    const user: User = { id: Bun.randomUUIDv7(), ...data, createdAt: now, updatedAt: now };
+    this.users.push(user);
+    await this.linkGoogleAccount(user.id, googleId);
+    return user;
+  }
+
+  async linkGoogleAccount(userId: string, googleId: string) {
+    const exists = this.accounts.some(
+      (item) => item.userId === userId && item.provider === "google",
+    );
+    if (exists) return;
+    const now = new Date();
+    this.accounts.push({
+      id: Bun.randomUUIDv7(),
+      userId,
+      provider: "google",
+      providerAccountId: googleId,
+      passwordHash: null,
+      createdAt: now,
+      updatedAt: now,
+    });
   }
 
   async createPasswordUser({ passwordHash, ...data }: CreatePasswordUserData) {
