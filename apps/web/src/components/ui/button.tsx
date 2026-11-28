@@ -4,17 +4,29 @@ import type { ComponentProps, ReactNode } from "react";
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "outline" | "danger";
 
-const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    "bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-pressed data-disabled:bg-fill-1 data-disabled:text-text-disabled",
-  secondary:
-    "bg-fill-1 text-text hover:shadow-[inset_0_0_0_999px_var(--color-tint-hover-soft)] active:shadow-[inset_0_0_0_999px_var(--color-tint-pressed)] data-disabled:text-text-disabled",
-  ghost:
-    "text-text hover:bg-tint-hover-soft active:bg-tint-pressed data-disabled:text-text-disabled",
-  outline:
-    "border border-border bg-fill-1 text-text hover:border-border-hover active:bg-tint-pressed data-disabled:text-text-disabled",
-  danger:
-    "bg-danger text-on-primary active:opacity-90 data-disabled:bg-fill-1 data-disabled:text-text-disabled",
+const variantClasses: Record<ButtonVariant, { normal: string; disabled: string }> = {
+  primary: {
+    normal: "bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-pressed",
+    disabled: "bg-fill-1 text-text-disabled",
+  },
+  secondary: {
+    normal:
+      "bg-fill-1 text-text hover:shadow-[inset_0_0_0_999px_var(--color-tint-hover-soft)] active:shadow-[inset_0_0_0_999px_var(--color-tint-pressed)]",
+    disabled: "bg-fill-1 text-text-disabled",
+  },
+  ghost: {
+    normal: "text-text hover:bg-tint-hover-soft active:bg-tint-pressed",
+    disabled: "text-text-disabled",
+  },
+  outline: {
+    normal:
+      "border border-border bg-fill-1 text-text hover:border-border-hover active:bg-tint-pressed",
+    disabled: "border border-border bg-fill-1 text-text-disabled",
+  },
+  danger: {
+    normal: "bg-danger text-on-primary active:opacity-90",
+    disabled: "bg-fill-1 text-text-disabled",
+  },
 };
 
 type ButtonProps = Omit<ComponentProps<typeof BaseButton>, "className" | "children"> & {
@@ -47,7 +59,7 @@ export function Button({
         "outline-none transition-colors duration-quick ease-standard focus-visible:ring-2 focus-visible:ring-focus",
         "data-disabled:cursor-not-allowed",
         fullWidth ? "w-full" : "",
-        variantClasses[variant],
+        variantClasses[variant][disabled ? "disabled" : "normal"],
       ].join(" ")}
     >
       {isLoading ? (

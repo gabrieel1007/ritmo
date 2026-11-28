@@ -8,6 +8,7 @@ import { Button } from "../../components/ui/button";
 import { IconButton } from "../../components/ui/icon-button";
 import { TextLink } from "../../components/ui/text-link";
 import { goalsQueryOptions } from "../../lib/api/goals";
+import { DeleteGoalDialog } from "./components/delete-goal-dialog";
 import { EditGoalDrawer } from "./components/edit-goal-drawer";
 import { GoalRow } from "./components/goal-row";
 import { GoalsSkeleton } from "./components/goals-skeleton";
@@ -21,6 +22,7 @@ export function GoalsPage() {
   const navigate = useNavigate();
   const goalsQuery = useQuery(goalsQueryOptions);
   const [editingGoal, setEditingGoal] = useState<GoalProgressResponse | null>(null);
+  const [deletingGoal, setDeletingGoal] = useState<GoalProgressResponse | null>(null);
 
   const goals = goalsQuery.data?.goals ?? [];
   const summary = goalsQuery.data?.summary;
@@ -74,7 +76,12 @@ export function GoalsPage() {
         ) : (
           <ul className="divide-y divide-divider">
             {goals.map((goal) => (
-              <GoalRow key={goal.id} goal={goal} onEdit={setEditingGoal} />
+              <GoalRow
+                key={goal.id}
+                goal={goal}
+                onEdit={setEditingGoal}
+                onDelete={setDeletingGoal}
+              />
             ))}
           </ul>
         )}
@@ -84,6 +91,13 @@ export function GoalsPage() {
         goal={editingGoal}
         onOpenChange={(next) => {
           if (!next) setEditingGoal(null);
+        }}
+      />
+
+      <DeleteGoalDialog
+        goal={deletingGoal}
+        onOpenChange={(next) => {
+          if (!next) setDeletingGoal(null);
         }}
       />
     </div>
