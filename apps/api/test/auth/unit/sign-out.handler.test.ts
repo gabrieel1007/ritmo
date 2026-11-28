@@ -3,6 +3,7 @@ import { SignOutCommand } from "../../../src/modules/auth/commands/sign-out.comm
 import { SignOutHandler } from "../../../src/modules/auth/handlers/sign-out.handler";
 import { AuthSharedService } from "../../../src/modules/auth/services/auth-shared.service";
 import { InMemoryAuthRepository } from "../../mocks/in-memory-auth.repository";
+import { InMemoryMailerAdapter } from "../../mocks/in-memory-mailer.adapter";
 
 describe("SignOutHandler", () => {
   let authRepository: InMemoryAuthRepository;
@@ -11,7 +12,7 @@ describe("SignOutHandler", () => {
 
   beforeEach(() => {
     authRepository = new InMemoryAuthRepository();
-    authSharedService = new AuthSharedService(authRepository);
+    authSharedService = new AuthSharedService(authRepository, new InMemoryMailerAdapter());
     handler = new SignOutHandler(authRepository);
   });
 
