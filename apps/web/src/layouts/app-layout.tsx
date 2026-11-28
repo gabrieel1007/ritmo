@@ -3,6 +3,7 @@ import type { UserResponse } from "@ritmo/schemas";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut, Plus } from "lucide-react";
 import { Navigate, Outlet, useNavigate } from "react-router";
+import { CreateGoalProvider, useCreateGoal } from "../components/create-goal-drawer";
 import { Logo } from "../components/logo";
 import { Alert } from "../components/ui/alert";
 import { Avatar } from "../components/ui/avatar";
@@ -48,6 +49,39 @@ function AccountMenu({ user, isSigningOut, onSignOut }: AccountMenuProps) {
   );
 }
 
+function DesktopRegisterButton({ disabled }: { disabled: boolean }) {
+  const { open } = useCreateGoal();
+
+  return (
+    <div className="hidden md:block">
+      <Button
+        icon={<Plus aria-hidden="true" className="size-4" strokeWidth={1.5} />}
+        disabled={disabled}
+        onClick={open}
+      >
+        Cadastrar meta
+      </Button>
+    </div>
+  );
+}
+
+function MobileRegisterButton({ disabled }: { disabled: boolean }) {
+  const { open } = useCreateGoal();
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-bg p-5 md:hidden">
+      <Button
+        fullWidth
+        icon={<Plus aria-hidden="true" className="size-4" strokeWidth={1.5} />}
+        disabled={disabled}
+        onClick={open}
+      >
+        Cadastrar meta
+      </Button>
+    </div>
+  );
+}
+
 export function AppLayout() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -83,57 +117,40 @@ export function AppLayout() {
   const handleSignOut = () => signOutMutation.mutate();
 
   return (
-    <div className="min-h-dvh">
-      <header className="mx-auto flex w-full max-w-260 items-center justify-between px-5 pt-10 md:px-0">
-        <div className="flex min-w-0 items-center gap-3">
-          <Logo iconOnly={!isFirstGoal} />
-          {isFirstGoal ? null : week ? (
-            <span className="truncate text-title text-text">
-              {formatWeekRange(week.weekStart, week.weekEnd)}
-            </span>
-          ) : (
-            <Skeleton className="h-7 w-56" />
-          )}
-        </div>
+    <CreateGoalProvider>
+      <div className="min-h-dvh">
+        <header className="mx-auto flex w-full max-w-260 items-center justify-between px-5 pt-10 md:px-0">
+          <div className="flex min-w-0 items-center gap-3">
+            <Logo iconOnly={!isFirstGoal} />
+            {isFirstGoal ? null : week ? (
+              <span className="truncate text-title text-text">
+                {formatWeekRange(week.weekStart, week.weekEnd)}
+              </span>
+            ) : (
+              <Skeleton className="h-7 w-56" />
+            )}
+          </div>
 
-        <div className="flex shrink-0 items-center gap-3">
-          {showRegister ? (
-            <div className="hidden md:block">
-              <Button
-                icon={<Plus aria-hidden="true" className="size-4" strokeWidth={1.5} />}
-                disabled={registerDisabled}
-              >
-                Cadastrar meta
-              </Button>
-            </div>
-          ) : null}
-          {user ? (
-            <AccountMenu
-              user={user}
-              isSigningOut={signOutMutation.isPending}
-              onSignOut={handleSignOut}
-            />
-          ) : null}
-        </div>
-      </header>
+          <div className="flex shrink-0 items-center gap-3">
+            {showRegister ? <DesktopRegisterButton disabled={registerDisabled} /> : null}
+            {user ? (
+              <AccountMenu
+                user={user}
+                isSigningOut={signOutMutation.isPending}
+                onSignOut={handleSignOut}
+              />
+            ) : null}
+          </div>
+        </header>
 
-      <main className="mx-auto flex w-full max-w-260 flex-col gap-4 px-5 pb-28 pt-8 md:px-0 md:pb-0">
-        {apiError ? <Alert variant="error">{getErrorMessage(apiError.code)}</Alert> : null}
-        <Outlet />
-      </main>
+        <main className="mx-auto flex w-full max-w-260 flex-col gap-4 px-5 pb-28 pt-8 md:px-0 md:pb-0">
+          {apiError ? <Alert variant="error">{getErrorMessage(apiError.code)}</Alert> : null}
+          <Outlet />
+        </main>
 
-      {showRegister ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-bg p-5 md:hidden">
-          <Button
-            fullWidth
-            icon={<Plus aria-hidden="true" className="size-4" strokeWidth={1.5} />}
-            disabled={registerDisabled}
-          >
-            Cadastrar meta
-          </Button>
-        </div>
-      ) : null}
-    </div>
+        {showRegister ? <MobileRegisterButton disabled={registerDisabled} /> : null}
+      </div>
+    </CreateGoalProvider>
   );
 }
 

@@ -1,12 +1,8 @@
-import type {
-  GoalProgressResponse,
-  HistoryItemResponse,
-  WeekResponse,
-  WeekSummaryResponse,
-} from "@ritmo/schemas";
+import type { GoalProgressResponse, HistoryItemResponse, WeekResponse } from "@ritmo/schemas";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, Plus } from "lucide-react";
 import { useState } from "react";
+import { useCreateGoal } from "../../components/create-goal-drawer";
 import { StatusIcon } from "../../components/status-icon";
 import { Alert } from "../../components/ui/alert";
 import { Button } from "../../components/ui/button";
@@ -18,24 +14,11 @@ import { completeGoal, OPTIMISTIC_PREFIX, undoCompletion } from "../../lib/api/g
 import { queryKeys } from "../../lib/api/query-keys";
 import { weekQueryOptions } from "../../lib/api/week";
 import { formatNextWeekStart } from "../../lib/dates";
+import { summarizeGoals } from "../../lib/week-cache";
 import { FirstGoalIllustration } from "./components/first-goal-illustration";
 import { GoalChip } from "./components/goal-chip";
 import { HistoryDay } from "./components/history-day";
 import { WeekSkeleton } from "./components/week-skeleton";
-
-const summarize = (goals: GoalProgressResponse[]): WeekSummaryResponse => {
-  const total = goals.reduce((sum, goal) => sum + goal.weeklyFrequency, 0);
-  const completed = goals.reduce(
-    (sum, goal) => sum + Math.min(goal.completedCount, goal.weeklyFrequency),
-    0,
-  );
-  return {
-    completed,
-    total,
-    percentage: total === 0 ? 0 : Math.round((completed / total) * 100),
-    isClosed: total > 0 && completed >= total,
-  };
-};
 
 const withMarkedGoal = (
   week: WeekResponse,
@@ -59,7 +42,7 @@ const withMarkedGoal = (
     completedOn: week.today,
     completedAt: new Date(),
   };
-  return { ...week, goals, summary: summarize(goals), history: [completion, ...week.history] };
+  return { ...week, goals, summary: summarizeGoals(goals), history: [completion, ...week.history] };
 };
 
 const withRemovedCompletion = (
@@ -81,7 +64,7 @@ const withRemovedCompletion = (
   return {
     ...week,
     goals,
-    summary: summarize(goals),
+    summary: summarizeGoals(goals),
     history: week.history.filter((item) => item.id !== completionId),
   };
 };
@@ -106,6 +89,7 @@ const groupHistory = (history: HistoryItemResponse[]) => {
 export function WeekPage() {
   const queryClient = useQueryClient();
   const toast = useToast();
+  const { open: openCreateGoal } = useCreateGoal();
   const weekQuery = useQuery(weekQueryOptions);
   const [pendingGoalIds, setPendingGoalIds] = useState<string[]>([]);
 
@@ -256,7 +240,10 @@ export function WeekPage() {
             Cadastre uma atividade que te faz bem e quantas vezes por semana você quer fazer.
           </p>
         </div>
-        <Button disabled icon={<Plus aria-hidden="true" className="size-4" strokeWidth={1.5} />}>
+        <Button
+          icon={<Plus aria-hidden="true" className="size-4" strokeWidth={1.5} />}
+          onClick={openCreateGoal}
+        >
           Cadastrar primeira meta
         </Button>
       </div>
