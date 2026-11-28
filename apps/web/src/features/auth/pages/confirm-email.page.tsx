@@ -44,7 +44,7 @@ function ConfirmEmailContent({ email, initialResendAvailableAt }: ConfirmEmailCo
   const isPending = resendMutation.isPending;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <StatusIcon icon={Mail} variant="primary" />
 
       <header className="flex flex-col gap-2">
@@ -55,7 +55,7 @@ function ConfirmEmailContent({ email, initialResendAvailableAt }: ConfirmEmailCo
         </p>
       </header>
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         {resendError ? <Alert variant="error">{getErrorMessage(resendError.code)}</Alert> : null}
 
         <Button

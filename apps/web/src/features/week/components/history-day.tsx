@@ -19,7 +19,7 @@ export function HistoryDay({ day, today, items, disabled = false, onUndo }: Hist
         <h3 className="text-title-sm text-text">{heading.label}</h3>
         <span className="text-caption text-text-muted">({heading.date})</span>
       </div>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-2 md:gap-3">
         {items.map((item) => (
           <HistoryItem key={item.id} item={item} disabled={disabled} onUndo={onUndo} />
         ))}

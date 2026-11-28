@@ -17,7 +17,7 @@ export function StatusIcon({ icon: Icon, variant }: StatusIconProps) {
 
   return (
     <div className={`flex size-14 shrink-0 items-center justify-center rounded-full ${container}`}>
-      <Icon aria-hidden="true" className={`size-5 ${icon}`} strokeWidth={1.5} />
+      <Icon aria-hidden="true" className={`size-6 ${icon}`} strokeWidth={1.5} />
     </div>
   );
 }

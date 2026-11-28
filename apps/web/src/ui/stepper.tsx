@@ -3,7 +3,7 @@ import { Minus, Plus } from "lucide-react";
 import { useId } from "react";
 
 const buttonClasses = [
-  "flex size-11 shrink-0 items-center justify-center rounded-md bg-fill-1 text-text",
+  "flex size-12 shrink-0 items-center justify-center rounded-md bg-fill-1 text-text",
   "outline-none transition-colors duration-quick ease-standard",
   "hover:shadow-[inset_0_0_0_999px_var(--color-tint-hover-soft)] active:shadow-[inset_0_0_0_999px_var(--color-tint-pressed)]",
   "focus-visible:ring-2 focus-visible:ring-focus",
@@ -55,13 +55,13 @@ export function Stepper({
           </NumberField.Decrement>
           <div
             className={[
-              "flex h-11 flex-1 items-center justify-center gap-2 rounded-md border bg-fill-1",
+              "flex h-12 flex-1 items-center justify-center gap-2 rounded-md border bg-fill-1",
               error ? "border-danger" : "border-border",
             ].join(" ")}
           >
             <NumberField.Input
               onBlur={onBlur}
-              className="w-8 bg-transparent text-center text-body text-text outline-none"
+              className="w-8 bg-transparent text-center text-title font-semibold text-text outline-none"
             />
             <span className="text-small text-text-muted">x na semana</span>
           </div>

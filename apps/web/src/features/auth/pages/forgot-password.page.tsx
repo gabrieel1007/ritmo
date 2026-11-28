@@ -7,6 +7,7 @@ import { useNavigate } from "react-router";
 import type { z } from "zod";
 import { ApiError } from "../../../api/client";
 import { getErrorMessage } from "../../../lib/errors";
+import { useClearErrorOnChange } from "../../../lib/use-clear-error-on-change";
 import { Alert } from "../../../ui/alert";
 import { Button } from "../../../ui/button";
 import { TextField } from "../../../ui/text-field";
@@ -24,9 +25,11 @@ export function ForgotPasswordPage() {
 
   const form = useForm<ForgotPasswordFormInput, unknown, ForgotPasswordFormOutput>({
     resolver: zodResolver(forgotPasswordSchema),
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
     defaultValues: { email: "" },
   });
+  useClearErrorOnChange(form);
 
   const goToConfirmEmail = (state: ConfirmEmailState) => navigate("/confirmar-email", { state });
 
@@ -65,7 +68,7 @@ export function ForgotPasswordPage() {
         Voltar para entrar
       </TextLink>
 
-      <header className="flex flex-col gap-2">
+      <header className="mb-2 flex flex-col gap-2">
         <h1 className="text-display text-text">Esqueceu a senha?</h1>
         <p className="text-body text-text-muted">
           Digite o e-mail da sua conta e mandamos um link para criar uma nova.

@@ -8,6 +8,7 @@ import { ApiError } from "../../../api/client";
 import { queryKeys } from "../../../api/query-keys";
 import { Logo } from "../../../components/logo";
 import { getErrorMessage } from "../../../lib/errors";
+import { useClearErrorOnChange } from "../../../lib/use-clear-error-on-change";
 import { Alert } from "../../../ui/alert";
 import { Button } from "../../../ui/button";
 import { PasswordField } from "../../../ui/password-field";
@@ -33,9 +34,11 @@ export function SignUpPage() {
 
   const form = useForm<SignUpFormInput, unknown, SignUpFormOutput>({
     resolver: zodResolver(signUpSchema),
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
     defaultValues: { name: "", email: "", password: "" },
   });
+  useClearErrorOnChange(form);
 
   const signUpMutation = useMutation({
     mutationFn: signUp,
@@ -73,8 +76,8 @@ export function SignUpPage() {
   return (
     <>
       <Logo />
-      <div className="mt-10 flex flex-col gap-6">
-        <header className="flex flex-col gap-2">
+      <div className="mt-6 flex flex-col gap-6">
+        <header className="mb-2 flex flex-col gap-2">
           <h1 className="text-display text-text">Criar conta</h1>
           <p className="text-body text-text-muted">
             Leva menos de um minuto. Depois é só cadastrar a primeira meta.
@@ -89,44 +92,46 @@ export function SignUpPage() {
           {formAlert ? <Alert variant="error">{getErrorMessage(formAlert.code)}</Alert> : null}
 
           <EmailDivider />
+
+          <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+            <TextField
+              label="Nome"
+              autoComplete="name"
+              placeholder="Como podemos te chamar?"
+              disabled={isPending}
+              error={errors.name?.message}
+              {...form.register("name")}
+            />
+
+            <TextField
+              label="E-mail"
+              type="email"
+              autoComplete="email"
+              placeholder="voce@email.com"
+              disabled={isPending}
+              error={emailError}
+              {...form.register("email", {
+                onChange: () => isEmailTaken && signUpMutation.reset(),
+              })}
+            />
+
+            <PasswordField
+              label="Senha"
+              autoComplete="new-password"
+              placeholder="Crie uma senha"
+              description="Mínimo de 8 caracteres."
+              disabled={isPending}
+              error={errors.password?.message}
+              {...form.register("password")}
+            />
+
+            <Button type="submit" fullWidth isLoading={isPending} loadingText="Criando conta…">
+              Criar conta
+            </Button>
+          </form>
         </div>
 
-        <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-          <TextField
-            label="Nome"
-            autoComplete="name"
-            placeholder="Como podemos te chamar?"
-            disabled={isPending}
-            error={errors.name?.message}
-            {...form.register("name")}
-          />
-
-          <TextField
-            label="E-mail"
-            type="email"
-            autoComplete="email"
-            placeholder="voce@email.com"
-            disabled={isPending}
-            error={emailError}
-            {...form.register("email", { onChange: () => isEmailTaken && signUpMutation.reset() })}
-          />
-
-          <PasswordField
-            label="Senha"
-            autoComplete="new-password"
-            placeholder="Crie uma senha"
-            description="Mínimo de 8 caracteres."
-            disabled={isPending}
-            error={errors.password?.message}
-            {...form.register("password")}
-          />
-
-          <Button type="submit" fullWidth isLoading={isPending} loadingText="Criando conta…">
-            Criar conta
-          </Button>
-        </form>
-
-        <p className="text-center text-small text-text-muted">
+        <p className="mt-2 text-center text-small text-text-muted">
           Já tem conta? <TextLink to="/entrar">Entrar</TextLink>
         </p>
       </div>

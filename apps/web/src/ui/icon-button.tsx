@@ -9,16 +9,18 @@ type IconButtonProps = Omit<
 > & {
   icon: LucideIcon;
   label: string;
+  variant?: "filled" | "ghost";
 };
 
-export function IconButton({ icon: Icon, label, ...props }: IconButtonProps) {
+export function IconButton({ icon: Icon, label, variant = "filled", ...props }: IconButtonProps) {
   return (
     <Tooltip label={label}>
       <BaseButton
         {...props}
         aria-label={label}
         className={[
-          "flex size-11 shrink-0 items-center justify-center rounded-md bg-fill-1 text-text",
+          "flex size-11 shrink-0 items-center justify-center rounded-md text-text",
+          variant === "filled" ? "bg-fill-1" : "",
           "outline-none transition-colors duration-quick ease-standard",
           "hover:shadow-[inset_0_0_0_999px_var(--color-tint-hover-soft)] active:shadow-[inset_0_0_0_999px_var(--color-tint-pressed)]",
           "focus-visible:ring-2 focus-visible:ring-focus",

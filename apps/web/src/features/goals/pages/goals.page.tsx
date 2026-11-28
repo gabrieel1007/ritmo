@@ -39,8 +39,8 @@ export function GoalsPage() {
           Você está sem conexão. Dá pra editar e excluir metas de novo quando a conexão voltar.
         </OfflineBanner>
       ) : null}
-      <div className="flex flex-col gap-8 md:flex-row md:gap-10">
-        <div className="flex flex-col gap-6 md:w-100 md:shrink-0">
+      <div className="flex flex-col gap-8 md:flex-row md:gap-16">
+        <div className="flex flex-col gap-4 md:w-100 md:shrink-0">
           <div className="hidden md:block">
             <TextLink to="/" variant="back">
               <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.5} />
@@ -59,7 +59,7 @@ export function GoalsPage() {
             <h1 className="text-display text-text">Suas metas</h1>
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-4">
             <p className="text-body text-text-muted">
               {isLoading
                 ? "Carregando suas metas…"
@@ -89,7 +89,7 @@ export function GoalsPage() {
           ) : goals.length === 0 ? (
             <p className="text-body text-text-muted">Você ainda não tem metas.</p>
           ) : (
-            <ul className="divide-y divide-divider">
+            <ul className="divide-y divide-divider border-b border-divider">
               {goals.map((goal) => (
                 <GoalRow
                   key={goal.id}

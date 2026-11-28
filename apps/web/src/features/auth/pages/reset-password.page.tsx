@@ -8,6 +8,7 @@ import { ApiError } from "../../../api/client";
 import { queryKeys } from "../../../api/query-keys";
 import { Logo } from "../../../components/logo";
 import { getErrorMessage } from "../../../lib/errors";
+import { useClearErrorOnChange } from "../../../lib/use-clear-error-on-change";
 import { Alert } from "../../../ui/alert";
 import { Button } from "../../../ui/button";
 import { PasswordField } from "../../../ui/password-field";
@@ -22,7 +23,7 @@ function ResetPasswordSkeleton() {
   return (
     <>
       <Logo />
-      <div className="mt-10 flex flex-col gap-6">
+      <div className="mt-6 flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <div className={`h-9 w-72 ${skeletonBlock}`} />
           <div className={`h-6 w-56 ${skeletonBlock}`} />
@@ -50,9 +51,11 @@ function ResetPasswordContent({ token }: ResetPasswordContentProps) {
 
   const form = useForm<ResetPasswordFormInput, unknown, ResetPasswordFormOutput>({
     resolver: zodResolver(resetPasswordFormSchema),
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
     defaultValues: { password: "", confirmPassword: "" },
   });
+  useClearErrorOnChange(form);
 
   const resetMutation = useMutation({
     mutationFn: (password: string) => resetPassword({ token, password }),
@@ -89,8 +92,8 @@ function ResetPasswordContent({ token }: ResetPasswordContentProps) {
   return (
     <>
       <Logo />
-      <div className="mt-10 flex flex-col gap-6">
-        <header className="flex flex-col gap-2">
+      <div className="mt-6 flex flex-col gap-6">
+        <header className="mb-2 flex flex-col gap-2">
           <h1 className="text-display text-text">Crie uma nova senha</h1>
           {email ? <p className="text-body text-text-muted">Para a conta {email}.</p> : null}
         </header>

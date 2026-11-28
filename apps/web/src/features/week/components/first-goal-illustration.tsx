@@ -32,7 +32,7 @@ export function FirstGoalIllustration() {
       <circle cx="100" cy="100" r="48" className="stroke-border" strokeWidth="1" />
       <g transform="translate(76 76) scale(1.714)">
         <path
-          d="M20 4.6A11 11 0 1 0 25 14"
+          d="M17.8 3.7A11 11 0 1 0 25 14"
           className="stroke-primary"
           strokeWidth="3"
           strokeLinecap="round"

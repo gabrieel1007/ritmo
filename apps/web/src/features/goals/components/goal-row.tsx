@@ -19,8 +19,8 @@ const progressText = (goal: GoalProgressResponse) =>
 export function GoalRow({ goal, disabled = false, onEdit, onDelete, actions }: GoalRowProps) {
   return (
     <li className="flex items-center justify-between gap-4 py-4">
-      <div className="flex min-w-0 flex-col gap-1">
-        <p className="truncate text-body font-medium text-text">{goal.title}</p>
+      <div className="flex min-w-0 flex-col">
+        <p className="truncate text-body text-text">{goal.title}</p>
         <p className="text-small text-text-muted">{progressText(goal)}</p>
       </div>
       <div className="flex min-w-24 shrink-0 items-center justify-end gap-2">

@@ -20,7 +20,7 @@ const historyWidths = [
 
 export function WeekSkeleton() {
   return (
-    <div className="flex flex-col gap-8 md:flex-row md:gap-10">
+    <div className="flex flex-col gap-8 md:flex-row md:gap-16">
       <div className="flex flex-col gap-6 md:w-100 md:shrink-0">
         <div className="flex flex-col gap-3">
           <Skeleton className="h-1.5 w-full" rounded="full" />

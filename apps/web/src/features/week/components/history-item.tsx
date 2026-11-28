@@ -13,10 +13,10 @@ export function HistoryItem({ item, disabled = false, onUndo }: HistoryItemProps
   const isSaving = item.id.startsWith(OPTIMISTIC_PREFIX);
 
   return (
-    <li className="flex items-center gap-2 text-small">
+    <li className="flex items-center gap-2 text-small md:gap-3 md:text-body">
       <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-primary" strokeWidth={1.5} />
 
-      <p className="hidden min-w-0 items-center gap-1 text-text-muted md:flex">
+      <p className="hidden min-w-0 items-center gap-1.5 text-text-muted md:flex">
         <span>Você completou</span>
         <span className="max-w-[170px] truncate font-medium text-text">{item.goalTitle}</span>
         <span>às {formatTime(item.completedAt)}</span>
@@ -31,7 +31,7 @@ export function HistoryItem({ item, disabled = false, onUndo }: HistoryItemProps
         type="button"
         disabled={isSaving || disabled}
         onClick={() => onUndo(item)}
-        className="shrink-0 rounded-sm text-small text-text-muted outline-none transition-colors duration-quick ease-standard hover:text-text focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:text-text-disabled disabled:hover:text-text-disabled"
+        className="shrink-0 rounded-sm text-caption text-text-muted underline underline-offset-2 outline-none transition-colors duration-quick ease-standard hover:text-text focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:text-text-disabled disabled:hover:text-text-disabled"
       >
         Desfazer
       </button>

@@ -36,7 +36,7 @@ export function Drawer({
           ].join(" ")}
         >
           <span className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-border md:hidden" />
-          <div className="flex items-start justify-between gap-4 px-5 pt-4 md:px-6 md:pt-6">
+          <div className="flex items-start justify-between gap-4 px-5 pt-4 md:px-8 md:pt-8">
             <div className="flex flex-col gap-2">
               <Dialog.Title className="text-title text-text">{title}</Dialog.Title>
               {description ? (
@@ -45,7 +45,12 @@ export function Drawer({
                 </Dialog.Description>
               ) : null}
             </div>
-            <IconButton icon={X} label="Fechar" onClick={() => onOpenChange(false)} />
+            <IconButton
+              icon={X}
+              label="Fechar"
+              variant="ghost"
+              onClick={() => onOpenChange(false)}
+            />
           </div>
           {children}
         </Dialog.Popup>
