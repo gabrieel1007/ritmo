@@ -20,7 +20,7 @@ import { getErrorMessage } from "../../lib/errors";
 type SignInFormInput = z.input<typeof signInSchema>;
 type SignInFormOutput = z.output<typeof signInSchema>;
 
-type SignInLocationState = { sessionExpired?: boolean } | null;
+type SignInLocationState = { sessionExpired?: boolean; passwordReset?: boolean } | null;
 
 const infoCodes = new Set(["GOOGLE_ONLY_ACCOUNT"]);
 
@@ -29,6 +29,7 @@ export function SignInPage() {
   const location = useLocation();
   const queryClient = useQueryClient();
   const sessionExpired = (location.state as SignInLocationState)?.sessionExpired === true;
+  const passwordReset = (location.state as SignInLocationState)?.passwordReset === true;
 
   const form = useForm<SignInFormInput, unknown, SignInFormOutput>({
     resolver: zodResolver(signInSchema),
@@ -63,6 +64,10 @@ export function SignInPage() {
     <>
       <Logo />
       <div className="mt-10 flex flex-col gap-6">
+        {passwordReset ? (
+          <Alert variant="success">Senha alterada. Entre com a nova senha.</Alert>
+        ) : null}
+
         {sessionExpired && !formAlert ? (
           <Alert variant="info">{getErrorMessage("SESSION_EXPIRED")}</Alert>
         ) : null}

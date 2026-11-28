@@ -3,7 +3,10 @@ import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { AccessLayout } from "./layouts/access-layout";
 import { AppLayout } from "./layouts/app-layout";
+import { ConfirmEmailPage } from "./pages/confirm-email/confirm-email.page";
+import { ExpiredLinkPage } from "./pages/expired-link/expired-link.page";
 import { ForgotPasswordPage } from "./pages/forgot-password/forgot-password.page";
+import { ResetPasswordPage } from "./pages/reset-password/reset-password.page";
 import { SignInPage } from "./pages/sign-in/sign-in.page";
 import { SignUpPage } from "./pages/sign-up/sign-up.page";
 import { WeekPage } from "./pages/week/week.page";
@@ -19,6 +22,9 @@ const router = createBrowserRouter([
       { path: "/entrar", element: <SignInPage /> },
       { path: "/criar-conta", element: <SignUpPage /> },
       { path: "/recuperar-senha", element: <ForgotPasswordPage /> },
+      { path: "/confirmar-email", element: <ConfirmEmailPage /> },
+      { path: "/nova-senha", element: <ResetPasswordPage /> },
+      { path: "/link-expirado", element: <ExpiredLinkPage /> },
     ],
   },
   {
