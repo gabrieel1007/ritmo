@@ -58,7 +58,7 @@ describe("ForgotPasswordHandler", () => {
 
   it("should fail with EMAIL_DELIVERY_FAILED and allow a new try when sending fails", async () => {
     mailerAdapter.isFailing = true;
-    spyOn(console, "error").mockImplementation(() => {});
+    const error = spyOn(console, "error").mockImplementation(() => {});
 
     const promise = handler.execute(new ForgotPasswordCommand("mariana@ritmo.dev"));
     await expect(promise).rejects.toMatchObject({ code: "EMAIL_DELIVERY_FAILED", status: 503 });
@@ -67,15 +67,17 @@ describe("ForgotPasswordHandler", () => {
     await handler.execute(new ForgotPasswordCommand("mariana@ritmo.dev"));
 
     expect(mailerAdapter.sentEmails).toHaveLength(1);
+    error.mockRestore();
   });
 
   it("should answer an unknown email the same way when the mail server is down", async () => {
     mailerAdapter.isFailing = true;
-    spyOn(console, "error").mockImplementation(() => {});
+    const error = spyOn(console, "error").mockImplementation(() => {});
 
     const promise = handler.execute(new ForgotPasswordCommand("nobody@ritmo.dev"));
 
     await expect(promise).rejects.toMatchObject({ code: "EMAIL_DELIVERY_FAILED", status: 503 });
     expect(authRepository.resetTokens).toHaveLength(0);
+    error.mockRestore();
   });
 });
