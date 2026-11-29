@@ -4,6 +4,7 @@ import { authModule } from "./modules/auth/auth.module";
 import { goalsModule } from "./modules/goals/goals.module";
 import { db } from "./modules/shared/database";
 import { openapiDocs } from "./modules/shared/openapi/docs";
+import { jsonResponse } from "./modules/shared/openapi/responses";
 import { sharedModule } from "./modules/shared/shared.module";
 import { usersModule } from "./modules/users/users.module";
 import { weekModule } from "./modules/week/week.module";
@@ -36,6 +37,10 @@ export const app = new Elysia()
           '- `503`: `{ "status": "unavailable" }`, quando o banco não responde.',
         ].join("\n"),
         tags: ["Saúde"],
+        responses: {
+          200: jsonResponse("A API e o banco respondem", { status: "ok" }),
+          503: jsonResponse("O banco não responde", { status: "unavailable" }),
+        },
       },
     },
   )

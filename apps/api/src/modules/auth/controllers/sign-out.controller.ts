@@ -1,4 +1,5 @@
 import { Elysia } from "elysia";
+import { emptyResponse, sessionErrors } from "../../shared/openapi/responses";
 import { SignOutCommand } from "../commands/sign-out.command";
 import type { AuthGuard } from "../guards/auth.guard";
 import type { SignOutHandler } from "../handlers/sign-out.handler";
@@ -26,6 +27,10 @@ export const signOutController = (handler: SignOutHandler, authGuard: AuthGuard)
           "- `401 SESSION_EXPIRED`: a sessão expirou.",
         ].join("\n"),
         tags: ["Autenticação"],
+        responses: {
+          204: emptyResponse("Sessão encerrada e cookie apagado"),
+          ...sessionErrors,
+        },
       },
     },
   );

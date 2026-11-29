@@ -1,5 +1,6 @@
 import { Elysia, t } from "elysia";
 import { env } from "../../../env";
+import { redirectResponse } from "../../shared/openapi/responses";
 import { GoogleCallbackCommand } from "../commands/google-callback.command";
 import type { GoogleCallbackHandler } from "../handlers/google-callback.handler";
 import {
@@ -68,6 +69,11 @@ export const googleCallbackController = (handler: GoogleCallbackHandler) =>
           "- `302` para `/entrar?error=google_failed`: `state` inválido, cookie vencido ou erro no Google.",
         ].join("\n"),
         tags: ["Autenticação"],
+        responses: {
+          302: redirectResponse(
+            "Para / com a sessão iniciada, ou para /entrar?error=google_cancelled ou google_failed",
+          ),
+        },
       },
     },
   );

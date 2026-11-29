@@ -1,5 +1,7 @@
 import { Elysia } from "elysia";
 import type { AuthGuard } from "../../auth/guards/auth.guard";
+import { exampleGoal } from "../../shared/openapi/examples";
+import { jsonResponse, sessionErrors } from "../../shared/openapi/responses";
 import type { ListGoalsHandler } from "../handlers/list-goals.handler";
 import { ListGoalsQuery } from "../queries/list-goals.query";
 
@@ -25,5 +27,12 @@ export const listGoalsController = (handler: ListGoalsHandler, authGuard: AuthGu
           "- `401 SESSION_EXPIRED`: a sessão expirou.",
         ].join("\n"),
         tags: ["Metas"],
+        responses: {
+          200: jsonResponse("As metas e o resumo", {
+            summary: { goalsCount: 1, totalWeeklyFrequency: 5 },
+            goals: [exampleGoal],
+          }),
+          ...sessionErrors,
+        },
       },
     });

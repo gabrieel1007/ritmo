@@ -2,6 +2,13 @@ import { signInSchema } from "@ritmo/schemas";
 import { Elysia } from "elysia";
 import { AppError } from "../../shared/errors/app-error";
 import { parseTimezone } from "../../shared/helpers/calendar";
+import { exampleRetryAt, exampleUser } from "../../shared/openapi/examples";
+import {
+  bodyErrors,
+  errorResponse,
+  jsonResponse,
+  validationError,
+} from "../../shared/openapi/responses";
 import { presentUser } from "../../users/helpers/user-presenter";
 import { SignInCommand } from "../commands/sign-in.command";
 import type { SignInHandler } from "../handlers/sign-in.handler";
@@ -44,7 +51,8 @@ export const signInController = (handler: SignInHandler) =>
       return { user: presentUser(user) };
     },
     {
-      body: signInSchema,
+      parse: "json",
+      body: signInSchema.meta({ examples: [{ email: "steve@email.com", password: "Senha@123" }] }),
       detail: {
         summary: "Entrar com e-mail e senha",
         description: [
@@ -60,8 +68,30 @@ export const signInController = (handler: SignInHandler) =>
           "- `409 GOOGLE_ONLY_ACCOUNT`: a conta foi criada com o Google e não tem senha.",
           "- `429 TOO_MANY_ATTEMPTS`: muitas tentativas. Tente de novo depois de `retryAt`.",
           "- `422 VALIDATION_ERROR`: campos inválidos.",
+          "- `400 INVALID_JSON`, `413 PAYLOAD_TOO_LARGE` e `415 UNSUPPORTED_MEDIA_TYPE`: corpo que não é um JSON válido, maior que 100 KB ou sem `Content-Type: application/json`.",
         ].join("\n"),
         tags: ["Autenticação"],
+        responses: {
+          200: jsonResponse("Login feito, com o cookie `ritmo_session`", { user: exampleUser }),
+          401: errorResponse("E-mail ou senha incorretos", {
+            code: "INVALID_CREDENTIALS",
+            message: "Invalid email or password",
+            summary: "E-mail sem conta ou senha errada",
+          }),
+          409: errorResponse("Conta criada com o Google", {
+            code: "GOOGLE_ONLY_ACCOUNT",
+            message: "This account was created with Google",
+            summary: "A conta não tem senha",
+          }),
+          422: validationError("email", "Digite um e-mail válido, como nome@email.com"),
+          429: errorResponse("Muitas tentativas", {
+            code: "TOO_MANY_ATTEMPTS",
+            message: "Too many sign-in attempts",
+            summary: "Limite de 5 a cada 15 minutos",
+            details: { retryAt: exampleRetryAt },
+          }),
+          ...bodyErrors,
+        },
       },
     },
   );

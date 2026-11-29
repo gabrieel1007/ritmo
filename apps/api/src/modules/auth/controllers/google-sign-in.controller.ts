@@ -1,6 +1,7 @@
 import { Elysia, t } from "elysia";
 import { env } from "../../../env";
 import { parseTimezone } from "../../shared/helpers/calendar";
+import { redirectResponse } from "../../shared/openapi/responses";
 import type { StartGoogleSignInHandler } from "../handlers/start-google-sign-in.handler";
 import {
   encodeGoogleFlow,
@@ -42,6 +43,11 @@ export const googleSignInController = (handler: StartGoogleSignInHandler) =>
           "- `302`: para o Google ou, sem configuração, para `/entrar?error=google_failed`.",
         ].join("\n"),
         tags: ["Autenticação"],
+        responses: {
+          302: redirectResponse(
+            "Para o Google ou, sem as variáveis GOOGLE_, para /entrar?error=google_failed",
+          ),
+        },
       },
     },
   );

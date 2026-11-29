@@ -2,6 +2,13 @@ import { signUpSchema } from "@ritmo/schemas";
 import { Elysia } from "elysia";
 import { AppError } from "../../shared/errors/app-error";
 import { parseTimezone } from "../../shared/helpers/calendar";
+import { exampleRetryAt, exampleUser } from "../../shared/openapi/examples";
+import {
+  bodyErrors,
+  errorResponse,
+  jsonResponse,
+  validationError,
+} from "../../shared/openapi/responses";
 import { presentUser } from "../../users/helpers/user-presenter";
 import { SignUpCommand } from "../commands/sign-up.command";
 import type { SignUpHandler } from "../handlers/sign-up.handler";
@@ -43,7 +50,10 @@ export const signUpController = (handler: SignUpHandler) =>
       return status(201, { user: presentUser(user) });
     },
     {
-      body: signUpSchema,
+      parse: "json",
+      body: signUpSchema.meta({
+        examples: [{ name: "Steve Rogers", email: "steve@email.com", password: "Senha@123" }],
+      }),
       detail: {
         summary: "Criar conta com e-mail e senha",
         description: [
@@ -61,8 +71,25 @@ export const signUpController = (handler: SignUpHandler) =>
           "- `409 EMAIL_TAKEN`: já existe uma conta com esse e-mail.",
           "- `422 VALIDATION_ERROR`: campos inválidos.",
           "- `429 TOO_MANY_ATTEMPTS`: muitas contas criadas do mesmo IP. Devolve `retryAt`.",
+          "- `400 INVALID_JSON`, `413 PAYLOAD_TOO_LARGE` e `415 UNSUPPORTED_MEDIA_TYPE`: corpo que não é um JSON válido, maior que 100 KB ou sem `Content-Type: application/json`.",
         ].join("\n"),
         tags: ["Autenticação"],
+        responses: {
+          201: jsonResponse("Conta criada, com o cookie `ritmo_session`", { user: exampleUser }),
+          409: errorResponse("E-mail já cadastrado", {
+            code: "EMAIL_TAKEN",
+            message: "An account with this email already exists",
+            summary: "Já existe uma conta com esse e-mail",
+          }),
+          422: validationError("email", "Digite um e-mail válido, como nome@email.com"),
+          429: errorResponse("Muitas contas criadas do mesmo IP", {
+            code: "TOO_MANY_ATTEMPTS",
+            message: "Too many accounts created",
+            summary: "Limite de 10 por hora",
+            details: { retryAt: exampleRetryAt },
+          }),
+          ...bodyErrors,
+        },
       },
     },
   );

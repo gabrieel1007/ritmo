@@ -1,5 +1,7 @@
 import { Elysia } from "elysia";
 import type { AuthGuard } from "../../auth/guards/auth.guard";
+import { exampleUser } from "../../shared/openapi/examples";
+import { jsonResponse, sessionErrors } from "../../shared/openapi/responses";
 import type { GetMeHandler } from "../handlers/get-me.handler";
 import { GetMeQuery } from "../queries/get-me.query";
 
@@ -20,5 +22,9 @@ export const getMeController = (handler: GetMeHandler, authGuard: AuthGuard) =>
           "- `401 SESSION_EXPIRED`: a sessão expirou.",
         ].join("\n"),
         tags: ["Usuários"],
+        responses: {
+          200: jsonResponse("A pessoa logada", { user: exampleUser }),
+          ...sessionErrors,
+        },
       },
     });

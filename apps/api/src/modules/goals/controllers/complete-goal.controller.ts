@@ -1,5 +1,13 @@
 import { Elysia } from "elysia";
 import type { AuthGuard } from "../../auth/guards/auth.guard";
+import { exampleCompletion, exampleGoal, exampleSummary } from "../../shared/openapi/examples";
+import {
+  errorResponse,
+  goalNotFound,
+  invalidId,
+  jsonResponse,
+  sessionErrors,
+} from "../../shared/openapi/responses";
 import { CompleteGoalCommand } from "../commands/complete-goal.command";
 import type { CompleteGoalHandler } from "../handlers/complete-goal.handler";
 import { goalParamsSchema } from "../schemas/goals.schemas";
@@ -34,8 +42,34 @@ export const completeGoalController = (handler: CompleteGoalHandler, authGuard: 
             "- `409 GOAL_ALREADY_COMPLETED`: a meta já atingiu as vezes da semana.",
             "- `401 UNAUTHORIZED`: não há sessão.",
             "- `401 SESSION_EXPIRED`: a sessão expirou.",
+            "- `422 VALIDATION_ERROR`: `goalId` não é um UUID.",
           ].join("\n"),
           tags: ["Metas"],
+          responses: {
+            201: jsonResponse("Marcação criada", {
+              completion: exampleCompletion,
+              goal: { ...exampleGoal, completedCount: 4 },
+              summary: { ...exampleSummary, completed: 20, percentage: 63 },
+            }),
+            404: goalNotFound,
+            409: errorResponse(
+              "A meta já foi marcada hoje ou já fechou a semana",
+              {
+                code: "ALREADY_DONE_TODAY",
+                message: '"Meditar" was already completed today',
+                summary: "Já marcada hoje",
+                details: { goalTitle: "Meditar" },
+              },
+              {
+                code: "GOAL_ALREADY_COMPLETED",
+                message: '"Meditar" is already completed this week',
+                summary: "Já fechou a semana",
+                details: { goalTitle: "Meditar", weeklyFrequency: 5 },
+              },
+            ),
+            422: invalidId("goalId"),
+            ...sessionErrors,
+          },
         },
       },
     );

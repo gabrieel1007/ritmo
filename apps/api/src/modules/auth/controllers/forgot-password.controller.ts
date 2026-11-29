@@ -1,5 +1,12 @@
 import { forgotPasswordSchema } from "@ritmo/schemas";
 import { Elysia } from "elysia";
+import { exampleRetryAt } from "../../shared/openapi/examples";
+import {
+  bodyErrors,
+  errorResponse,
+  jsonResponse,
+  validationError,
+} from "../../shared/openapi/responses";
 import { ForgotPasswordCommand } from "../commands/forgot-password.command";
 import type { ForgotPasswordHandler } from "../handlers/forgot-password.handler";
 
@@ -9,7 +16,8 @@ export const forgotPasswordController = (handler: ForgotPasswordHandler) =>
     async ({ body, status }) =>
       status(202, await handler.execute(new ForgotPasswordCommand(body.email))),
     {
-      body: forgotPasswordSchema,
+      parse: "json",
+      body: forgotPasswordSchema.meta({ examples: [{ email: "steve@email.com" }] }),
       detail: {
         summary: "Pedir link para criar uma nova senha",
         description: [
@@ -27,8 +35,27 @@ export const forgotPasswordController = (handler: ForgotPasswordHandler) =>
           "- `429 RESEND_COOLDOWN`: ainda não passaram 60 segundos. Devolve `resendAvailableAt`.",
           "- `422 VALIDATION_ERROR`: campos inválidos.",
           "- `503 EMAIL_DELIVERY_FAILED`: não deu pra enviar o e-mail. Pode tentar de novo na hora.",
+          "- `400 INVALID_JSON`, `413 PAYLOAD_TOO_LARGE` e `415 UNSUPPORTED_MEDIA_TYPE`: corpo que não é um JSON válido, maior que 100 KB ou sem `Content-Type: application/json`.",
         ].join("\n"),
         tags: ["Autenticação"],
+        responses: {
+          202: jsonResponse("Pedido aceito, exista ou não a conta", {
+            resendAvailableAt: exampleRetryAt,
+          }),
+          422: validationError("email", "Digite um e-mail válido, como nome@email.com"),
+          429: errorResponse("Pedido feito há menos de 60 segundos", {
+            code: "RESEND_COOLDOWN",
+            message: "Wait before requesting another link",
+            summary: "Espere para pedir de novo",
+            details: { resendAvailableAt: exampleRetryAt },
+          }),
+          503: errorResponse("Não deu pra enviar o e-mail", {
+            code: "EMAIL_DELIVERY_FAILED",
+            message: "Could not send the email, try again later",
+            summary: "Servidor de e-mail fora do ar",
+          }),
+          ...bodyErrors,
+        },
       },
     },
   );

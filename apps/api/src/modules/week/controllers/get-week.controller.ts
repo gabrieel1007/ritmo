@@ -1,5 +1,7 @@
 import { Elysia } from "elysia";
 import type { AuthGuard } from "../../auth/guards/auth.guard";
+import { exampleWeek } from "../../shared/openapi/examples";
+import { jsonResponse, sessionErrors } from "../../shared/openapi/responses";
 import type { GetWeekHandler } from "../handlers/get-week.handler";
 import { GetWeekQuery } from "../queries/get-week.query";
 
@@ -27,5 +29,9 @@ export const getWeekController = (handler: GetWeekHandler, authGuard: AuthGuard)
           "- `401 SESSION_EXPIRED`: a sessão expirou.",
         ].join("\n"),
         tags: ["Semana"],
+        responses: {
+          200: jsonResponse("A semana atual, no fuso da pessoa", exampleWeek),
+          ...sessionErrors,
+        },
       },
     });
