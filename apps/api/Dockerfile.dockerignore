@@ -4,8 +4,7 @@
 **/*.log
 .git
 .docs
-docs
-stage.md
+skip
 apps/web/*
 !apps/web/package.json
 apps/api/docker
