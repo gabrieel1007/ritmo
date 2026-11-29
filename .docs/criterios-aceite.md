@@ -61,7 +61,7 @@ Formato: **Dado** (contexto) · **Quando** (ação) · **Então** (resultado). A
 - **CA-38** — Dado um erro ao marcar, então a contagem volta ao valor anterior e vejo "Não deu pra marcar "Meditar". Tente de novo." com "Tentar de novo".
 - **CA-39** — Dado um erro ao desfazer, então o item continua no histórico, a contagem não muda e vejo "Não deu pra desfazer".
 - **CA-40** — Dada uma meta já concluída em outro aparelho, quando toco no chip, então a tela atualiza, o chip vira concluído e vejo "Você já completou "Meditar" 5x nesta semana." com "Entendi".
-- **CA-41** — Dado um nome longo, então o chip corta em 200px com "…" e o nome completo aparece no hover e no histórico.
+- **CA-41** — Dado um nome longo, então o chip corta em 200px com "…" e o nome completo aparece só no hover do chip. No histórico, o nome também é cortado com "…".
 
 ## 7. Cadastrar meta — [telas/cadastrar-meta.md](web/telas/cadastrar-meta.md)
 
