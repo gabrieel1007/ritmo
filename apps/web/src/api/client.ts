@@ -1,10 +1,11 @@
 import { type ErrorCode, isErrorResponse, type ValidationErrorField } from "@ritmo/schemas";
+import { env } from "../env";
 
 export const NETWORK_ERROR = "NETWORK_ERROR";
 
 export type ClientErrorCode = ErrorCode | typeof NETWORK_ERROR;
 
-export const apiBaseUrl = import.meta.env.VITE_API_URL ?? "/api";
+export const apiBaseUrl = env.VITE_API_URL;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -33,9 +34,19 @@ type RequestOptions = {
 
 const browserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+const INVALID_BODY = Symbol("invalid-body");
+
 const readBody = async (response: Response) => {
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
+  const text = await response.text().catch(() => {
+    throw new ApiError(0, NETWORK_ERROR);
+  });
+  if (!text) return null;
+
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return INVALID_BODY;
+  }
 };
 
 const sendRequest = (path: string, { method = "GET", body }: RequestOptions) => {
@@ -67,6 +78,7 @@ export const apiRequest = async <TResponse>(
   const response = await sendRequest(path, options);
   const body = await readBody(response);
 
+  if (body === INVALID_BODY) throw new ApiError(response.status, "INTERNAL_ERROR");
   if (response.ok) return body as TResponse;
 
   if (isErrorResponse(body)) {
