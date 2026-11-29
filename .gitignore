@@ -11,10 +11,4 @@ dist-server
 apps/api/docker
 apps/api/data
 
-.docs/
-docs/
-prompts/
-pr.md
-stage.md
-envs.google.json
-seed-steve.sql
+skip
