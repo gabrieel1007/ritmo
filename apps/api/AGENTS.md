@@ -254,15 +254,15 @@ Authentication code (sessions, password hashing, auth guard) lives in the `auth`
 
 - A controller is a function that receives its handler (and `authGuard` when the route is protected) and returns an Elysia plugin with one route.
 - Root routes of a module use an empty path (`""`), so the docs show `/api/goals` and not `/api/goals/`.
-- Every route has `detail` with `summary`, `description` and `tags` for the OpenAPI docs at `/openapi`.
+- Every route has `detail` with `summary`, `description` and `tags` for the OpenAPI docs at `/docs`.
 - The OpenAPI texts (`summary`, `description`, tag names and the API description) are written in **pt-BR**, because they are read by people in the docs page. Code identifiers stay in English.
 - Every `description` follows the same layout, written as an array of lines joined with `"\n"`: one sentence about what the route does → `**Requer login**` (protected routes) → `**Regras**` → `**Resposta**` (fields, when useful) → `**Respostas**` (each status with its error code).
 - Tags in use: `Autenticação`, `Usuários`, `Metas`, `Semana`, `Saúde`. A new tag must also be listed in `shared/openapi/docs.ts`.
-- `/openapi` and `/openapi/json` require Basic Auth with `USER_OPENAPI` and `PASSWORD_OPENAPI`. API routes are not affected.
+- `/docs` and `/docs/json` require Basic Auth with `USER_OPENAPI` and `PASSWORD_OPENAPI`. API routes are not affected.
 
 ## API contract
 
-All routes are under `/api`, except `/health` and the docs (`/openapi`, `/openapi/json`).
+All routes are under `/api`, except `/health` and the docs (`/docs`, `/docs/json`).
 
 - **Session**: sign up and sign in set the `ritmo_session` cookie (`httpOnly`, `SameSite=Lax`, `Secure` in production, 30 days). Protected routes use `authGuard` and return `401 UNAUTHORIZED` (no cookie) or `401 SESSION_EXPIRED`.
 - **Timezone**: the client sends `X-Timezone` (IANA name). The guard validates it, updates `users.timezone` when it changes and builds the `calendar` week.

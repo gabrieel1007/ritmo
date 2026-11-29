@@ -56,7 +56,7 @@ bun run db:seed   # opcional: usuário steve@email.com / Senha@123 com os dados 
 bun dev
 ```
 
-A API roda em `http://localhost:3333` e a documentação interativa em `http://localhost:3333/openapi`.
+A API roda em `http://localhost:3333` e a documentação interativa em `http://localhost:3333/docs`.
 
 O passo a passo completo (incluindo como rodar tudo no Docker, todas as variáveis de ambiente e solução de problemas) está em **[apps/api/README.md](apps/api/README.md)**.
 

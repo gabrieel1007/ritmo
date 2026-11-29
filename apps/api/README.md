@@ -44,7 +44,7 @@ docker compose up -d --build
 curl http://localhost:3333/health
 ```
 
-A resposta deve ser `{"status":"ok"}`. Depois abra **http://localhost:3333/openapi** com `USER_OPENAPI` / `PASSWORD_OPENAPI` para ver e testar todas as rotas.
+A resposta deve ser `{"status":"ok"}`. Depois abra **http://localhost:3333/docs** com `USER_OPENAPI` / `PASSWORD_OPENAPI` para ver e testar todas as rotas.
 
 Para parar: `docker compose down` (os dados ficam em `./docker/pgdata`).
 
@@ -101,5 +101,5 @@ Como funciona:
 
 ## Saiba mais
 
-- **Documentação da API**: http://localhost:3333/openapi (ou `/openapi/json` para Postman/Insomnia)
+- **Documentação da API**: http://localhost:3333/docs (ou `/docs/json` para Postman/Insomnia)
 - **Arquitetura, estrutura, modelagem do banco, contrato da API, Docker e testes**: [`AGENTS.md`](AGENTS.md)

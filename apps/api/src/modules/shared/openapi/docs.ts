@@ -4,7 +4,7 @@ import { Elysia } from "elysia";
 import { z } from "zod";
 import { env } from "../../../env";
 
-const DOCS_PATH = "/openapi";
+const DOCS_PATH = "/docs";
 
 const digest = (value: string) => new Bun.CryptoHasher("sha256").update(value).digest();
 
