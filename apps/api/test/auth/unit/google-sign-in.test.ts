@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { GoogleCallbackCommand } from "../../../src/modules/auth/commands/google-callback.command";
+import { StartGoogleSignInCommand } from "../../../src/modules/auth/commands/start-google-sign-in.command";
 import { GoogleCallbackHandler } from "../../../src/modules/auth/handlers/google-callback.handler";
 import {
   GOOGLE_NOT_CONFIGURED_LOG,
@@ -16,7 +17,9 @@ describe("StartGoogleSignInHandler", () => {
     const googleClient = new FakeGoogleOAuthClient();
     const handler = new StartGoogleSignInHandler(googleClient);
 
-    const { authorizationUrl, flow } = handler.execute();
+    const { authorizationUrl, flow } = handler.execute(
+      new StartGoogleSignInCommand("America/Recife"),
+    );
 
     expect(authorizationUrl).toContain(`state=${flow.state}`);
     expect(googleClient.lastAuthorization).toEqual({
@@ -25,6 +28,7 @@ describe("StartGoogleSignInHandler", () => {
       codeChallenge: createCodeChallenge(flow.codeVerifier),
     });
     expect(new Set([flow.state, flow.nonce, flow.codeVerifier]).size).toBe(3);
+    expect(flow.timezone).toBe("America/Recife");
   });
 
   it("should fail with a single warning line when Google is not configured", () => {
@@ -33,9 +37,9 @@ describe("StartGoogleSignInHandler", () => {
     const googleClient = new FakeGoogleOAuthClient();
     googleClient.configured = false;
 
-    expect(() => new StartGoogleSignInHandler(googleClient).execute()).toThrow(
-      expect.objectContaining({ code: "GOOGLE_SIGN_IN_FAILED", status: 503 }),
-    );
+    expect(() =>
+      new StartGoogleSignInHandler(googleClient).execute(new StartGoogleSignInCommand(undefined)),
+    ).toThrow(expect.objectContaining({ code: "GOOGLE_SIGN_IN_FAILED", status: 503 }));
     expect(warn).toHaveBeenCalledWith(GOOGLE_NOT_CONFIGURED_LOG);
     expect(error).not.toHaveBeenCalled();
     warn.mockRestore();
@@ -48,8 +52,15 @@ describe("GoogleCallbackHandler", () => {
   let googleClient: FakeGoogleOAuthClient;
   let handler: GoogleCallbackHandler;
 
-  const command = () =>
-    new GoogleCallbackCommand("code-1", "verifier-1", "nonce-1", "America/Recife");
+  const command = (state = "state-1") =>
+    new GoogleCallbackCommand(
+      "code-1",
+      state,
+      "state-1",
+      "verifier-1",
+      "nonce-1",
+      "America/Recife",
+    );
 
   beforeEach(() => {
     authRepository = new InMemoryAuthRepository();
@@ -111,6 +122,18 @@ describe("GoogleCallbackHandler", () => {
     });
     expect(authRepository.users).toHaveLength(0);
     expect(error).toHaveBeenCalledWith("[google] sign-in failed", expect.anything());
+    error.mockRestore();
+  });
+
+  it("should refuse a callback whose state does not match the flow", async () => {
+    const error = spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(handler.execute(command("forged-state"))).rejects.toMatchObject({
+      code: "GOOGLE_SIGN_IN_FAILED",
+      status: 400,
+    });
+    expect(googleClient.lastExchange).toBeUndefined();
+    expect(authRepository.sessions).toHaveLength(0);
     error.mockRestore();
   });
 });

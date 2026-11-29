@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { env } from "../../src/env";
-import { signUpLimiter } from "../../src/modules/auth/controllers/sign-up.controller";
+import { signUpLimiter } from "../../src/modules/auth/auth.module";
 import { db } from "../../src/modules/shared/database";
 
 const MIGRATIONS_FOLDER = `${import.meta.dir}/../../drizzle`;

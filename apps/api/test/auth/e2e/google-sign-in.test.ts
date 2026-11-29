@@ -1,5 +1,6 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 import { app } from "../../../src/app";
+import { GOOGLE_NOT_CONFIGURED_LOG } from "../../../src/modules/auth/handlers/start-google-sign-in.handler";
 import {
   encodeGoogleFlow,
   GOOGLE_FLOW_COOKIE,
@@ -19,10 +20,14 @@ describe("GET /api/auth/google", () => {
   useTestDatabase();
 
   it("should send the user back with google_failed when Google is not configured", async () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+
     const response = await get("/api/auth/google");
 
     expect(response.status).toBe(302);
     expect(response.headers.get("location")).toEndWith("/entrar?error=google_failed");
+    expect(warn).toHaveBeenCalledWith(GOOGLE_NOT_CONFIGURED_LOG);
+    warn.mockRestore();
   });
 });
 
@@ -36,10 +41,14 @@ describe("GET /api/auth/google/callback", () => {
   });
 
   it("should fail when the state does not match the cookie", async () => {
+    const error = spyOn(console, "error").mockImplementation(() => {});
+
     const response = await get("/api/auth/google/callback?code=abc&state=other", flowCookie);
 
     expect(response.headers.get("location")).toEndWith("/entrar?error=google_failed");
     expect(response.headers.get("set-cookie")).not.toContain("ritmo_session=");
+    expect(error).toHaveBeenCalledWith("[google] sign-in failed", expect.anything());
+    error.mockRestore();
   });
 
   it("should fail when the flow cookie is missing", async () => {

@@ -14,7 +14,7 @@ describe("ValidateResetTokenHandler", () => {
   beforeEach(async () => {
     authRepository = new InMemoryAuthRepository();
     authSharedService = new AuthSharedService(authRepository, new InMemoryMailerAdapter());
-    handler = new ValidateResetTokenHandler(authRepository, authSharedService);
+    handler = new ValidateResetTokenHandler(authSharedService);
 
     const user = await authRepository.createPasswordUser({
       name: "Mariana",

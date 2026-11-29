@@ -1,6 +1,5 @@
 import { signUpSchema } from "@ritmo/schemas";
 import { Elysia } from "elysia";
-import { AppError } from "../../shared/errors/app-error";
 import { parseTimezone } from "../../shared/helpers/calendar";
 import { exampleRetryAt, exampleUser } from "../../shared/openapi/examples";
 import {
@@ -9,36 +8,24 @@ import {
   jsonResponse,
   validationError,
 } from "../../shared/openapi/responses";
-import { presentUser } from "../../users/helpers/user-presenter";
 import { SignUpCommand } from "../commands/sign-up.command";
 import type { SignUpHandler } from "../handlers/sign-up.handler";
 import { resolveClientIp } from "../helpers/client-ip";
-import { RateLimiter } from "../helpers/rate-limiter";
 import { SESSION_COOKIE, sessionCookieOptions } from "../services/auth-shared.service";
-
-export const signUpLimiter = new RateLimiter(10, 60 * 60 * 1000);
 
 export const signUpController = (handler: SignUpHandler) =>
   new Elysia({ name: "auth.sign-up" }).post(
     "/sign-up",
     async ({ body, headers, cookie, status, request, server }) => {
-      const ip = resolveClientIp({
-        forwardedFor: request.headers.get("x-forwarded-for"),
-        connectionIp: server?.requestIP(request)?.address,
-      });
-      const attempt = signUpLimiter.hit(ip);
-
-      if (!attempt.allowed) {
-        throw new AppError("TOO_MANY_ATTEMPTS", 429, "Too many accounts created", {
-          retryAt: attempt.resetAt.toISOString(),
-        });
-      }
-
       const command = new SignUpCommand(
         body.name,
         body.email,
         body.password,
         parseTimezone(headers["x-timezone"]),
+        resolveClientIp({
+          forwardedFor: request.headers.get("x-forwarded-for"),
+          connectionIp: server?.requestIP(request)?.address,
+        }),
       );
       const { user, session } = await handler.execute(command);
 
@@ -47,7 +34,7 @@ export const signUpController = (handler: SignUpHandler) =>
         ...sessionCookieOptions(session.expiresAt),
       });
 
-      return status(201, { user: presentUser(user) });
+      return status(201, { user });
     },
     {
       parse: "json",

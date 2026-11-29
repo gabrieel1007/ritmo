@@ -93,4 +93,28 @@ describe("AuthSharedService", () => {
     expect(email.html).toContain("/nova-senha?token=abc-123");
     expect(mailerAdapter.lastResetToken()).toBe("abc-123");
   });
+
+  it("should return the user of a valid reset token", async () => {
+    const user = await authRepository.createPasswordUser({
+      name: "Mariana",
+      email: "mariana@ritmo.dev",
+      timezone: "America/Sao_Paulo",
+      passwordHash: "hash",
+    });
+    await authRepository.replaceResetToken({
+      userId: user.id,
+      tokenHash: authSharedService.hashToken("valid-token"),
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+
+    const result = await authSharedService.findValidResetTokenOrFail("valid-token");
+
+    expect(result.user.id).toBe(user.id);
+  });
+
+  it("should reject an unknown reset token", async () => {
+    const promise = authSharedService.findValidResetTokenOrFail("unknown-token");
+
+    await expect(promise).rejects.toMatchObject({ code: "RESET_TOKEN_EXPIRED", status: 410 });
+  });
 });

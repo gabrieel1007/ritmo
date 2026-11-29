@@ -40,7 +40,7 @@ No `bun dev`, o Vite encaminha as chamadas `/api` para a API (`API_PROXY_TARGET`
 | `PORT`             | Servidor de produção                | `8080`                  | Porta do servidor                                                       |
 | `STATIC_DIR`       | Servidor de produção                | `./dist`                | Pasta com os arquivos do build                                          |
 
-Todas são validadas com Zod. Um valor inválido de `API_PROXY_TARGET` ou do servidor de produção para o processo com a lista dos campos; um `VITE_API_URL` inválido mostra o erro no console do navegador.
+Todas são validadas com Zod. Um valor inválido de `API_PROXY_TARGET` ou do servidor de produção para o processo com a lista dos campos; um `VITE_API_URL` inválido lança um erro ao carregar o app, que não abre (o erro aparece no console do navegador).
 
 ## Produção
 

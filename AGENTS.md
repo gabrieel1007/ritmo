@@ -2,7 +2,7 @@
 
 ## Project
 
-Ritmo is an app for calculating and tracking weekly goals.
+Ritmo is an app for planning and tracking weekly goals.
 
 It is a monorepo managed with [Bun workspaces](https://bun.sh/docs/install/workspaces):
 

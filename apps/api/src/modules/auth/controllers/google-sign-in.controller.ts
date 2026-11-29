@@ -2,6 +2,7 @@ import { Elysia, t } from "elysia";
 import { env } from "../../../env";
 import { parseTimezone } from "../../shared/helpers/calendar";
 import { redirectResponse } from "../../shared/openapi/responses";
+import { StartGoogleSignInCommand } from "../commands/start-google-sign-in.command";
 import type { StartGoogleSignInHandler } from "../handlers/start-google-sign-in.handler";
 import {
   encodeGoogleFlow,
@@ -14,10 +15,12 @@ export const googleSignInController = (handler: StartGoogleSignInHandler) =>
     "/google",
     ({ query, cookie, redirect }) => {
       try {
-        const { authorizationUrl, flow } = handler.execute();
+        const { authorizationUrl, flow } = handler.execute(
+          new StartGoogleSignInCommand(parseTimezone(query.timezone)),
+        );
 
         cookie[GOOGLE_FLOW_COOKIE].set({
-          value: encodeGoogleFlow({ ...flow, timezone: parseTimezone(query.timezone) }),
+          value: encodeGoogleFlow(flow),
           ...googleFlowCookieOptions(),
         });
 

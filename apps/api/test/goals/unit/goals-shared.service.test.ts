@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it } from "bun:test";
-import { GoalsSharedService } from "../../../src/modules/goals/services/goals-shared.service";
+import {
+  GOAL_TITLE_CONSTRAINT,
+  GoalsSharedService,
+} from "../../../src/modules/goals/services/goals-shared.service";
 import { InMemoryGoalsRepository } from "../../mocks/in-memory-goals.repository";
 import { testWeek } from "../../setup/calendar-fixture";
 
@@ -52,5 +55,19 @@ describe("GoalsSharedService", () => {
 
     expect(result.goal).toMatchObject({ completedCount: 1, doneToday: true, isCompleted: false });
     expect(result.summary).toEqual({ completed: 3, total: 7, percentage: 43, isClosed: false });
+  });
+
+  it("should turn a title unique violation into GOAL_TITLE_TAKEN", () => {
+    const violation = { code: "23505", constraint_name: GOAL_TITLE_CONSTRAINT };
+
+    expect(() => goalsSharedService.rethrowTitleConflict(violation, "Meditar")).toThrow(
+      expect.objectContaining({ code: "GOAL_TITLE_TAKEN", status: 409 }),
+    );
+  });
+
+  it("should rethrow any other error unchanged", () => {
+    const failure = new Error("connection lost");
+
+    expect(() => goalsSharedService.rethrowTitleConflict(failure, "Meditar")).toThrow(failure);
   });
 });

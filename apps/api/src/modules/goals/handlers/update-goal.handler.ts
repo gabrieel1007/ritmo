@@ -1,11 +1,6 @@
-import { isUniqueViolation } from "../../shared/errors/database-error";
 import type { UpdateGoalCommand } from "../commands/update-goal.command";
 import type { IGoalsRepository } from "../interfaces/goals.interface";
-import {
-  GOAL_TITLE_CONSTRAINT,
-  type GoalsSharedService,
-  goalTitleTaken,
-} from "../services/goals-shared.service";
+import type { GoalsSharedService } from "../services/goals-shared.service";
 
 export class UpdateGoalHandler {
   constructor(
@@ -28,12 +23,7 @@ export class UpdateGoalHandler {
         title,
         weeklyFrequency: command.weeklyFrequency,
       })
-      .catch((error) => {
-        if (isUniqueViolation(error, GOAL_TITLE_CONSTRAINT)) {
-          throw goalTitleTaken(title ?? "");
-        }
-        throw error;
-      });
+      .catch((error) => this.goalsSharedService.rethrowTitleConflict(error, title ?? ""));
 
     return this.goalsSharedService.buildGoalResult(userId, goalId, week);
   }

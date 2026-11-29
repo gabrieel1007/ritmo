@@ -96,7 +96,7 @@ apps/api/
 
 | Module  | Prefix       | Commands                                                                        | Queries                | Extra                                       |
 | ------- | ------------ | ------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------- |
-| `auth`  | `/api/auth`  | `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `reset-password`, `google-callback`| `validate-reset-token` | `guards/auth.guard.ts`, exports `authGuard` |
+| `auth`  | `/api/auth`  | `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `reset-password`, `start-google-sign-in`, `google-callback` | `validate-reset-token` | `guards/auth.guard.ts`, exports `authGuard` and `signUpLimiter` |
 | `users` | `/api/me`    | —                                                                               | `get-me`               | —                                           |
 | `goals` | `/api/goals` | `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` | `list-goals`           | —                                           |
 | `week`  | `/api/week`  | —                                                                               | `get-week`             | —                                           |
@@ -148,11 +148,11 @@ modules/<context>/
 | Layer                              | Responsibility                                                                                                                                                                                      | Can call                 | Must not                                                           |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------ |
 | **Module** (`<context>.module.ts`) | Elysia plugin with `name` and `prefix`. Creates the repository, service and handler instances and registers the controllers.                                                                        | Everything in the module | Contain logic                                                      |
-| **Controller**                     | Receives the request, validates the input with the Zod schemas, builds the command/query, calls the handler and returns the response. Holds the endpoint docs (`detail`: summary, tags, responses). | Handler                  | Contain business rules or touch the repository                     |
+| **Controller**                     | Receives the request, validates the input with the Zod schemas, reads what only HTTP knows (headers, cookies, client IP), builds the command/query, calls the handler and turns the result into the response (status, cookies, redirects). Holds the endpoint docs (`detail`: summary, tags, responses). | Handler                  | Contain business rules (rate limits, state checks, presenting entities) or touch the repository |
 | **Command**                        | Data for a **write** use case (create, update, delete). Only data: a class with `readonly` fields, built by the controller.                                                                         | —                        | Contain logic or call anything                                     |
 | **Query**                          | Data for a **read** use case. Same rules as a command.                                                                                                                                              | —                        | Contain logic or call anything                                     |
-| **Handler**                        | One per command/query. Orchestrates the use case and applies its business rules. Method `execute(command)`.                                                                                         | Service, Repository      | Know about HTTP (status, cookies, headers) or call another handler |
-| **Service**                        | **One per module**: `<context>-shared.service.ts`. Business rules used by more than one handler of the module.                                                                                      | Repository               | Be called by the controller                                        |
+| **Handler**                        | One per command/query, and every handler receives one (`execute(command)` or `execute(query)`), even when it carries a single field. Orchestrates the use case, applies its business rules (including rate limits) and returns response-ready data (`presentUser`). | Service, Repository      | Know about HTTP (status, cookies, headers) or call another handler |
+| **Service**                        | **One per module**: `<context>-shared.service.ts`. Business rules used by more than one handler of the module, and the `AppError` factories they share (`goalNotFound`, `goalTitleTaken`, `resetTokenExpired`, `tooManyAttempts`). A rule used by a single handler stays in that handler. | Repository               | Be called by the controller                                        |
 | **Interface**                      | **One per module**: `<context>.interface.ts`. The repository contract.                                                                                                                              | —                        | —                                                                  |
 | **Repository**                     | The only layer that touches the database (Drizzle). Implements the module interface correctly.                                                                                                      | Database                 | Contain business rules                                             |
 | **Schemas**                        | Zod schemas for the request input. Their inferred types are the DTOs. Only API-only schemas (route params) live here; body schemas are imported from `@ritmo/schemas`.                              | —                        | —                                                                  |
@@ -173,6 +173,7 @@ Repositories, services and handlers are **classes**, NestJS style. Dependencies 
 export class CreateGoalCommand {
   constructor(
     readonly userId: string,
+    readonly week: CalendarWeek,
     readonly title: string,
     readonly weeklyFrequency: number,
   ) {}
@@ -181,7 +182,7 @@ export class CreateGoalCommand {
 
 ```ts
 export interface IGoalsRepository {
-  findByTitle(userId: string, title: string): Promise<Goal | undefined>;
+  findByTitle(userId: string, title: string, ignoreGoalId?: string): Promise<Goal | undefined>;
   create(userId: string, data: CreateGoalDto): Promise<Goal>;
 }
 ```
@@ -189,12 +190,6 @@ export interface IGoalsRepository {
 ```ts
 export class GoalsRepository implements IGoalsRepository {
   constructor(private readonly database: Database) {}
-
-  async findByTitle(userId: string, title: string) {
-    return this.database.query.goals.findFirst({
-      where: and(eq(goals.userId, userId), sql`lower(${goals.title}) = lower(${title})`),
-    });
-  }
 
   async create(userId: string, data: CreateGoalDto) {
     const [goal] = await this.database
@@ -207,6 +202,22 @@ export class GoalsRepository implements IGoalsRepository {
 ```
 
 ```ts
+export class GoalsSharedService {
+  constructor(private readonly goalsRepository: IGoalsRepository) {}
+
+  async ensureTitleAvailable(userId: string, title: string, ignoreGoalId?: string) {
+    const existing = await this.goalsRepository.findByTitle(userId, title, ignoreGoalId);
+    if (existing) throw goalTitleTaken(title);
+  }
+
+  rethrowTitleConflict(error: unknown, title: string): never {
+    if (isUniqueViolation(error, GOAL_TITLE_CONSTRAINT)) throw goalTitleTaken(title);
+    throw error;
+  }
+}
+```
+
+```ts
 export class CreateGoalHandler {
   constructor(
     private readonly goalsRepository: IGoalsRepository,
@@ -214,36 +225,52 @@ export class CreateGoalHandler {
   ) {}
 
   async execute(command: CreateGoalCommand) {
-    await this.goalsSharedService.ensureTitleAvailable(command.userId, command.title);
-    return this.goalsRepository.create(command.userId, {
-      title: command.title,
-      weeklyFrequency: command.weeklyFrequency,
-    });
+    const title = command.title.trim();
+
+    await this.goalsSharedService.ensureTitleAvailable(command.userId, title);
+
+    const goal = await this.goalsRepository
+      .create(command.userId, { title, weeklyFrequency: command.weeklyFrequency })
+      .catch((error) => this.goalsSharedService.rethrowTitleConflict(error, title));
+
+    return this.goalsSharedService.buildGoalResult(command.userId, goal.id, command.week);
   }
 }
 ```
 
 ```ts
-export const createGoalController = (handler: CreateGoalHandler) =>
-  new Elysia({ name: "goals.create" }).post(
-    "/",
-    async ({ user, body, status }) => {
-      const command = new CreateGoalCommand(user.id, body.title, body.weeklyFrequency);
+export const createGoalController = (handler: CreateGoalHandler, authGuard: AuthGuard) =>
+  new Elysia({ name: "goals.create" }).use(authGuard).post(
+    "",
+    async ({ user, calendar, body, status }) => {
+      const command = new CreateGoalCommand(user.id, calendar, body.title, body.weeklyFrequency);
       return status(201, await handler.execute(command));
     },
     {
-      body: createGoalSchema,
-      detail: { summary: "Create a goal", tags: ["Goals"] },
+      parse: "json",
+      body: createGoalSchema.meta({ examples: [{ title: "Meditar", weeklyFrequency: 5 }] }),
+      detail: {
+        summary: "Cadastrar meta",
+        description: ["Cadastra uma nova meta.", "", "**Requer login** (cookie `ritmo_session`).", "..."].join("\n"),
+        tags: ["Metas"],
+        responses: {
+          201: jsonResponse("Meta criada", { goal: exampleGoal, summary: exampleSummary }),
+          409: errorResponse("Nome já usado em outra meta", { code: "GOAL_TITLE_TAKEN", ... }),
+          422: validationError("title", "Dê um nome para a meta."),
+          ...sessionErrors,
+          ...bodyErrors,
+        },
+      },
     },
   );
 ```
 
 ```ts
-const goalsRepository = new GoalsRepository(database);
+const goalsRepository = new GoalsRepository(db);
 const goalsSharedService = new GoalsSharedService(goalsRepository);
 
 export const goalsModule = new Elysia({ name: "goals", prefix: "/goals" }).use(
-  createGoalController(new CreateGoalHandler(goalsRepository, goalsSharedService)),
+  createGoalController(new CreateGoalHandler(goalsRepository, goalsSharedService), authGuard),
 );
 ```
 
@@ -256,7 +283,8 @@ modules/shared/
 ├── shared.module.ts        Global plugins (request logger, error handler, body guard), registered in src/app.ts
 ├── database/
 │   ├── index.ts            Drizzle instance (db) and Database type
-│   └── schema.ts           Tables, indexes and relations
+│   ├── schema.ts           Tables, indexes and relations
+│   └── seed.ts             db:seed: sample user steve@email.com with the Figma data
 ├── openapi/                OpenAPI docs plugin, protected by Basic Auth (USER_OPENAPI / PASSWORD_OPENAPI), response builders and sample payloads
 ├── errors/                 AppError, ErrorCode, error handler, database error helpers
 ├── http/                   body-guard.ts (JSON only, 100 KB limit), request-logger.ts (one JSON line per non-2xx request)
@@ -301,7 +329,7 @@ All routes are under `/api`, except `/health` and the docs (`/docs`, `/docs/json
 - **Body size**: at most 100 KB (`MAX_BODY_BYTES`), with or without `Content-Length`, otherwise `413 PAYLOAD_TOO_LARGE`. Bun also rejects anything over 200 KB before it reaches the app.
 - **Logs**: each request that does not end in `2xx` is logged as one JSON line (`method`, `path`, `status`, `durationMs`). Successful requests, `/health` and tests are not logged (see `.docs/trade-offs.md`, TO-03).
 - **Google sign-in** (hand-made OAuth 2.0 + OpenID Connect, no library): `GET /api/auth/google` stores `state`, `code_verifier` and `nonce` in the `ritmo_google_oauth` cookie (`httpOnly`, path `/api/auth/google`, 10 minutes) and redirects with a S256 code challenge. The callback checks `state`, exchanges the code with the verifier and validates the `id_token` claims (`iss`, `aud`, `exp`, `nonce`, `email_verified`); the token comes straight from Google's token endpoint over TLS, so its signature is not checked again. A linked Google account signs in; a verified email that already has a password account gets Google linked to it; a new email gets a passwordless account. Disabled when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI` are all empty (the button then redirects to `google_failed`); setting only some of them stops the API on startup.
-- **Rate limits** (in memory, per process): sign in 5 per 15 min per IP + email, sign up 10 per hour per IP, password reset 1 per 60 s per email. The IP is the connection IP, or the last `X-Forwarded-For` entry when `TRUST_PROXY=true` (`auth/helpers/client-ip.ts`).
+- **Rate limits** (in memory, per process, applied in the handlers): sign in 5 per 15 min per IP + email, sign up 10 per hour per IP, password reset 1 per 60 s per email. The controller resolves the IP and passes it in the command: the connection IP, or the last `X-Forwarded-For` entry when `TRUST_PROXY=true` (`auth/helpers/client-ip.ts`).
 
 | Method   | Route                                          | Login | Success                                                                     | Errors                                                                               |
 | -------- | ---------------------------------------------- | ----- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -322,8 +350,6 @@ All routes are under `/api`, except `/health` and the docs (`/docs`, `/docs/json
 | `DELETE` | `/api/goals/:goalId`                           | ✅    | `204`                                                                       | `404 GOAL_NOT_FOUND`, `401`                                                          |
 | `POST`   | `/api/goals/:goalId/completions`               | ✅    | `201 { completion, goal, summary }`                                         | `404 GOAL_NOT_FOUND`, `409 ALREADY_DONE_TODAY`, `409 GOAL_ALREADY_COMPLETED`, `401`  |
 | `DELETE` | `/api/goals/:goalId/completions/:completionId` | ✅    | `200 { goal, summary }`                                                     | `404 COMPLETION_NOT_FOUND`, `422 COMPLETION_NOT_IN_CURRENT_WEEK`, `401`              |
-
-Limits: sign in allows 5 attempts per 15 minutes (per IP and email); a new reset link for the same email only after 60 seconds. Both limiters keep state in memory.
 
 ## Conventions
 
@@ -492,7 +518,7 @@ test/
 | `goals`  | `goals-shared.service`, `week-progress`, `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` handlers | `goals.repository` | `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` |
 | `week`   | `week-shared.service`, `get-week.handler`                                                                                                       | `week.repository`  | `get-week`                                                                                    |
 
-Mocks: `in-memory-auth`, `in-memory-users`, `in-memory-goals`, `in-memory-week` repositories.
+Mocks: `in-memory-auth`, `in-memory-users`, `in-memory-goals` and `in-memory-week` repositories, `in-memory-mailer.adapter` (captures sent emails) and `fake-google-oauth.client` (stands in for Google in the auth tests).
 
 ### Test types
 

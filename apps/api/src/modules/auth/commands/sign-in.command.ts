@@ -3,5 +3,6 @@ export class SignInCommand {
     readonly email: string,
     readonly password: string,
     readonly timezone: string | undefined,
+    readonly clientIp: string,
   ) {}
 }

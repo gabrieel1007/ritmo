@@ -1,5 +1,6 @@
 import { AppError } from "../../shared/errors/app-error";
 import { DEFAULT_TIMEZONE } from "../../shared/helpers/calendar";
+import { presentUser } from "../../users/helpers/user-presenter";
 import type { GoogleCallbackCommand } from "../commands/google-callback.command";
 import type {
   GoogleProfile,
@@ -25,6 +26,10 @@ export class GoogleCallbackHandler {
   }
 
   private async signIn(command: GoogleCallbackCommand) {
+    if (command.state !== command.expectedState) {
+      throw new AppError("GOOGLE_SIGN_IN_FAILED", 400, "Google state does not match");
+    }
+
     const profile = await this.googleClient.exchangeCode({
       code: command.code,
       codeVerifier: command.codeVerifier,
@@ -39,7 +44,7 @@ export class GoogleCallbackHandler {
     const signedInUser = await this.authSharedService.syncTimezone(user, command.timezone);
     const session = await this.authSharedService.createSession(user.id);
 
-    return { user: signedInUser, session };
+    return { user: presentUser(signedInUser), session };
   }
 
   private async findOrCreateUser(profile: GoogleProfile, timezone: string | undefined) {
