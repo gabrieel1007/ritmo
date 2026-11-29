@@ -2,6 +2,13 @@
 
 **Ritmo** é um app para planejar e acompanhar metas semanais. A pessoa escolhe atividades que fazem bem e quantas vezes por semana quer fazer cada uma ("meditar 5 vezes", "nadar 2 vezes"), marca cada vez que faz e acompanha o progresso até a semana fechar.
 
+## 🚀 Acesse o app no ar
+
+|                           | Link                                                         | O que tem                                                                                     |
+| ------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| 🌐 **Aplicação**          | **[ritmodev.tech](https://ritmodev.tech)**                   | O app completo, com o envio de e-mail (recuperação de senha) e o login com Google funcionando |
+| 📚 **API (documentação)** | **[api.ritmodev.tech/docs](https://api.ritmodev.tech/docs)** | Todos os endpoints, com exemplos, para ver e testar direto no navegador                       |
+
 ## O que o app faz
 
 - Criar conta e entrar com e-mail e senha ou com o Google, e recuperar a senha por e-mail.
@@ -24,11 +31,11 @@ As outras decisões, com as alternativas descartadas e o custo de cada uma, est�
 
 Monorepo com [Bun workspaces](https://bun.sh/docs/install/workspaces). A API e o web têm o seu próprio `README.md` com os detalhes.
 
-| Pasta                                    | O que é                                                                                  | Stack                                   |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------- |
-| [`apps/api`](apps/api)                   | API REST: autenticação, metas, marcações e semana. Documentação interativa em `/docs`.   | Bun, Elysia, Drizzle ORM, PostgreSQL    |
-| [`apps/web`](apps/web)                   | Front: as telas do app, organizadas por feature (`auth`, `goals` e `week`).              | React, Vite, Tailwind CSS, TanStack Query |
-| [`packages/schemas`](packages/schemas)   | Contrato compartilhado entre API e web: validações, códigos de erro e tipos das respostas. | Zod                                     |
+| Pasta                                  | O que é                                                                                    | Stack                                     |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| [`apps/api`](apps/api)                 | API REST: autenticação, metas, marcações e semana. Documentação interativa em `/docs`.     | Bun, Elysia, Drizzle ORM, PostgreSQL      |
+| [`apps/web`](apps/web)                 | Front: as telas do app, organizadas por feature (`auth`, `goals` e `week`).                | React, Vite, Tailwind CSS, TanStack Query |
+| [`packages/schemas`](packages/schemas) | Contrato compartilhado entre API e web: validações, códigos de erro e tipos das respostas. | Zod                                       |
 
 Na raiz ficam:
 
@@ -145,8 +152,8 @@ bun run test
 
 O `check` roda o Biome (lint e formato) e a checagem de tipos de todos os workspaces. O `test` roda os testes da API e do web juntos. Para rodar só um deles:
 
-| Comando | O que roda |
-| --- | --- |
-| `bun run test` | Testes da API e do web |
+| Comando            | O que roda                                                                                                  |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `bun run test`     | Testes da API e do web                                                                                      |
 | `bun run test:api` | Só os da API. Precisam do Postgres rodando (`docker compose -f apps/api/compose.yml up -d --wait postgres`) |
-| `bun run test:web` | Só os do web. Não precisam de nada rodando |
+| `bun run test:web` | Só os do web. Não precisam de nada rodando                                                                  |
