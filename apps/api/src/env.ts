@@ -31,7 +31,22 @@ const envSchema = z.object({
 
 const requiredInProduction = ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD"] as const;
 
-const productionEnvSchema = envSchema.superRefine((values, context) => {
+const googleKeys = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI"] as const;
+
+const validatedEnvSchema = envSchema.superRefine((values, context) => {
+  const filledGoogleKeys = googleKeys.filter((key) => values[key]);
+  if (filledGoogleKeys.length > 0 && filledGoogleKeys.length < googleKeys.length) {
+    for (const key of googleKeys) {
+      if (!values[key]) {
+        context.addIssue({
+          code: "custom",
+          path: [key],
+          message: "Set all three GOOGLE_ variables or none",
+        });
+      }
+    }
+  }
+
   if (values.NODE_ENV !== "production") return;
 
   for (const key of requiredInProduction) {
@@ -41,6 +56,13 @@ const productionEnvSchema = envSchema.superRefine((values, context) => {
   }
 });
 
-export const env = productionEnvSchema.parse(process.env);
+const parsed = validatedEnvSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error("Invalid environment variables:", z.flattenError(parsed.error).fieldErrors);
+  process.exit(1);
+}
+
+export const env = parsed.data;
 
 export const isProduction = env.NODE_ENV === "production";
