@@ -173,3 +173,28 @@ A numeração é única no projeto: o índice de todas as decisões está em [`.
 - Mais código e mais testes para manter.
 
 **Se mudar de ideia.** Trocar o módulo `auth` por uma biblioteca, adaptando as tabelas `accounts`, `sessions` e `password_reset_tokens` ao formato dela. O `authGuard` continuaria entregando `user`, `session` e `calendar` às rotas, então os outros módulos não mudam.
+
+---
+
+## TO-13 · "Esqueci a senha" também funciona para conta criada com o Google
+
+**Data:** 29/11/2026 · **Onde:** `apps/api/src/modules/auth/repositories/auth.repository.ts` (`resetPassword`) · **Regra:** RN-07
+
+**Contexto.** Conta criada com o Google não tem senha (RN-07). Mesmo assim, a pessoa pode pedir "Esqueci a senha" com o e-mail dessa conta.
+
+**Escolha.** O pedido funciona como em qualquer conta: o e-mail chega, a pessoa cria uma senha, e a API cria a conta de login `password` ligada ao mesmo usuário (`insert` com `on conflict do update`). A partir daí, ela entra com o Google **ou** com e-mail e senha.
+
+**Alternativa descartada.** Não enviar o link para conta só do Google, ou enviar um e-mail dizendo para usar "Continuar com Google".
+
+**Por quê.**
+
+- Responder diferente para conta do Google revelaria que o e-mail tem conta, o que o TO-05 evita.
+- A pessoa provou que é dona do e-mail ao abrir o link, a mesma prova que o Google usa para ligar uma conta com senha ao Google.
+- Dá uma saída para quem perdeu o acesso à conta Google, mas ainda recebe e-mail.
+
+**Custo.**
+
+- A conta passa a ter dois jeitos de entrar, e a RN-07 deixa de valer para ela.
+- A segurança dessa conta passa a depender também da senha, não só do Google (que pode ter autenticação em dois fatores).
+
+**Se mudar de ideia.** No `ForgotPasswordHandler`, enviar o link só quando o usuário tem conta `password`. Para manter a resposta igual (TO-05), devolver o mesmo `202` e mandar, no lugar do link, um e-mail orientando a usar "Continuar com Google".

@@ -13,10 +13,10 @@ Fonte: Figma "Ritmo — Metas semanais". Itens marcados com **(inferido)** não 
 | RN-01 | Dá para entrar com **e-mail e senha** ou com **Google**.                                                                  |
 | RN-02 | O cadastro por e-mail pede **nome**, **e-mail** e **senha**.                                                              |
 | RN-03 | A senha tem **no mínimo 8 caracteres**.                                                                                   |
-| RN-04 | O e-mail precisa ter formato válido (ex.: `nome@email.com`). A validação acontece **ao enviar** o formulário; depois disso, o erro some **enquanto a pessoa digita**, assim que o valor fica certo (ver TO-04). |
+| RN-04 | O e-mail precisa ter formato válido (ex.: `nome@email.com`). A validação acontece **ao enviar** o formulário, e o erro some **assim que a pessoa volta a mexer no campo** (ver TO-04). |
 | RN-05 | Um e-mail só pode ter **uma conta**. Tentar cadastrar um e-mail já usado sugere ir para "Entrar".                         |
 | RN-06 | Erro de login não diz qual campo está errado: "E-mail ou senha incorretos".                                               |
-| RN-07 | Conta criada com Google **não tem senha**. Tentar entrar com senha mostra a orientação de usar "Continuar com Google".    |
+| RN-07 | Conta criada com Google **não tem senha**. Tentar entrar com senha mostra a orientação de usar "Continuar com Google". Se a pessoa usar "Esqueci a senha", ela cria uma senha e passa a entrar **dos dois jeitos** (ver TO-13). |
 | RN-08 | Cancelar a janela do Google **não é erro** — é uma informação.                                                            |
 | RN-09 | Quando a sessão expira, a pessoa volta para "Entrar" com o aviso "Sua sessão expirou".                                    |
 | RN-10 | O nome da pessoa gera o **avatar com as iniciais** (ex.: Mariana Albuquerque → "MA"). **(inferido)**                      |
@@ -103,7 +103,7 @@ Fonte: Figma "Ritmo — Metas semanais". Itens marcados com **(inferido)** não 
 
 | #     | Regra                                                                                                                                  |
 | ----- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| RN-49 | Sem internet, o app mostra **os últimos dados salvos** com o horário ("Mostrando o que foi salvo às 10:31").                           |
+| RN-49 | Sem internet, o app mostra **os últimos dados salvos** com o horário ("Mostrando o que foi salvo às 10:31"), enquanto o app **continua aberto**. Recarregar a página sem internet não mostra os dados (ver TO-14). |
 | RN-50 | Sem internet, **não dá para marcar, desfazer, cadastrar, editar nem excluir** — os controles ficam desabilitados até a conexão voltar. |
 | RN-51 | Se a semana não carregar, as metas **continuam salvas**; a pessoa pode "Tentar de novo".                                               |
 

@@ -21,3 +21,5 @@ A numeração é única no projeto: uma decisão nova pega o próximo número, s
 | TO-10 | Fuso horário vindo do navegador e guardado no usuário | [API](api/trade-offs.md) | 29/11/2026 |
 | TO-11 | IDs em UUID v7 gerados na API | [API](api/trade-offs.md) | 29/11/2026 |
 | TO-12 | Autenticação feita na mão, sem biblioteca | [API](api/trade-offs.md) | 29/11/2026 |
+| TO-13 | "Esqueci a senha" também funciona para conta criada com o Google | [API](api/trade-offs.md) | 29/11/2026 |
+| TO-14 | Dados sem conexão só enquanto o app está aberto | [Web](web/trade-offs.md) | 29/11/2026 |

@@ -8,7 +8,7 @@ Formato: **Dado** (contexto) · **Quando** (ação) · **Então** (resultado). A
 
 - **CA-01** — Dado um e-mail e senha corretos, quando clico em "Entrar", então vejo "Entrando…" com os campos travados e depois vou para "Sua semana".
 - **CA-02** — Dado um e-mail ou senha errados, quando clico em "Entrar", então vejo "E-mail ou senha incorretos. Confira e tente de novo." e continuo na tela, com o e-mail preenchido.
-- **CA-03** — Dado um e-mail mal formatado, quando saio do campo, então vejo "Digite um e-mail válido, como nome@email.com". A mensagem não aparece enquanto digito.
+- **CA-03** — Dado um e-mail mal formatado, quando envio o formulário, então vejo "Digite um e-mail válido, como nome@email.com". Sair do campo não mostra a mensagem, e ela some assim que volto a mexer no e-mail (TO-04).
 - **CA-04** — Dada uma conta criada com Google, quando tento entrar com senha, então vejo a orientação para usar "Continuar com Google".
 - **CA-05** — Quando clico em "Continuar com Google" e completo o login, então vou para "Sua semana" (ou "Primeira meta", se for conta nova).
 - **CA-06** — Quando fecho a janela do Google, então vejo um aviso **informativo** (não de erro): "O login com Google foi cancelado…".
@@ -99,14 +99,14 @@ Formato: **Dado** (contexto) · **Quando** (ação) · **Então** (resultado). A
 
 ## 11. Sem conexão
 
-- **CA-64** — Dado que estou sem internet em "Sua semana", então vejo o banner "Você está sem conexão. Mostrando o que foi salvo às HH:MM…" com os últimos dados salvos.
+- **CA-64** — Dado que a internet cai com "Sua semana" aberta, então vejo o banner "Você está sem conexão. Mostrando o que foi salvo às HH:MM…" com os últimos dados salvos. Recarregar a página sem internet não mostra os dados (TO-14).
 - **CA-65** — Sem internet, os chips não concluídos, o "Desfazer" e o "Cadastrar meta" ficam desabilitados.
 - **CA-66** — Sem internet em "Suas metas", os botões editar e excluir ficam desabilitados, com o aviso correspondente.
 - **CA-67** — Quando a conexão volta, então os controles voltam a funcionar e os dados são atualizados.
 
 ## 12. Layout, acessibilidade e movimento — [web/layout.md](web/layout.md)
 
-- **CA-68** — No desktop (≥ 1024px), as telas logadas usam duas colunas e os formulários de meta abrem em drawer lateral de 400px.
+- **CA-68** — A partir de 1024px, as telas logadas usam duas colunas. A partir de 768px, os formulários de meta abrem em drawer lateral de 400px; entre 768 e 1023px, a tela continua com uma coluna.
 - **CA-69** — No mobile (390px), a tela usa uma coluna com margens de 20px, o "Cadastrar meta" fica fixo no rodapé e drawer/modal viram bottom sheet.
 - **CA-70** — Navegando por teclado, todo elemento interativo mostra o anel de foco lime; com mouse, o anel não aparece.
 - **CA-71** — Botões carregando mantêm exatamente o mesmo tamanho.

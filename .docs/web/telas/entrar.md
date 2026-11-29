@@ -27,7 +27,7 @@ Tela de login. É a porta de entrada do app para quem já tem conta.
 | Google cancelado | Informativo: "O login com Google foi cancelado. Tente de novo ou entre com e-mail." |
 | Google falhou | Erro: "Não deu pra entrar com o Google agora. Tente de novo em instantes." |
 | Sem conexão | Erro: "Sem conexão. Confira a internet e tente de novo." |
-| E-mail inválido | Validado ao sair do campo: "Digite um e-mail válido, como nome@email.com" |
+| E-mail inválido | Validado ao enviar: "Digite um e-mail válido, como nome@email.com". Some ao voltar a mexer no campo |
 
 ## Layout
 

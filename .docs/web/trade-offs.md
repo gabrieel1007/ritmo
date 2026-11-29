@@ -60,7 +60,9 @@ A numeração é única no projeto: o índice de todas as decisões está em [`.
 
 **Contexto.** A especificação pedia validar o e-mail **ao sair do campo** (CA-03, `telas/entrar.md`, `telas/criar-conta.md`, `telas/estados-acesso.md`). Na prática, só passar pelo campo (clicar e sair) já marcava erro, antes de a pessoa terminar o que estava fazendo.
 
-**Escolha.** Os formulários validam **ao enviar**. Depois do primeiro envio, cada campo é validado de novo **enquanto a pessoa digita**, então o erro some assim que o valor fica certo. Vale para entrar, criar conta, recuperar senha, nova senha e o formulário de meta (react-hook-form com `mode: "onSubmit"` e `reValidateMode: "onChange"`).
+**Escolha.** Os formulários validam **ao enviar**, e o erro de um campo some **assim que a pessoa volta a mexer nele**. Ele só aparece de novo no próximo envio. Vale para entrar, criar conta, recuperar senha, nova senha e o formulário de meta (react-hook-form com `mode: "onSubmit"` e `reValidateMode: "onSubmit"`, e o hook `useClearErrorOnChange`, que apaga o erro do campo alterado).
+
+**Exceção.** No formulário de meta, apagar o nome mostra "Dê um nome para a meta." na hora (CA-43). Com o nome vazio, o "Salvar" fica desabilitado, então a mensagem nunca apareceria ao enviar, e a pessoa veria o botão cinza sem explicação (`src/lib/use-goal-form.ts`).
 
 **Alternativa descartada.** Validar ao sair do campo (`mode: "onTouched"`), como na especificação.
 
@@ -68,11 +70,11 @@ A numeração é única no projeto: o índice de todas as decisões está em [`.
 
 - Sair do campo não é um erro: a pessoa pode estar só navegando pelo formulário ou indo copiar o e-mail.
 - Erro antes da hora assusta e parece que a pessoa fez algo errado.
-- Depois do primeiro envio, a validação enquanto digita dá o retorno na hora, sem precisar enviar de novo.
+- Apagar o erro ao mexer no campo mostra que a correção foi notada, sem marcar erro de novo a cada letra.
 
-**Custo.** O CA-03 não é atendido como está escrito: o aviso de e-mail inválido aparece ao enviar, não ao sair do campo.
+**Custo.** A pessoa só descobre um e-mail mal formatado ao enviar. Depois de mexer no campo, só fica sabendo se corrigiu certo no próximo envio. O CA-03, a RN-04 e as telas foram reescritos para esse comportamento.
 
-**Se mudar de ideia.** Voltar `mode: "onSubmit"` para `mode: "onTouched"` nos cinco formulários.
+**Se mudar de ideia.** Trocar `mode: "onSubmit"` por `mode: "onTouched"` nos cinco formulários e tirar o `useClearErrorOnChange`. Para validar enquanto digita depois do primeiro envio, trocar `reValidateMode` para `"onChange"`.
 
 ---
 
@@ -102,7 +104,7 @@ A numeração é única no projeto: o índice de todas as decisões está em [`.
 
 **Custo.** Mais arquivos e mais imports para seguir uma tela de ponta a ponta. Exige critério para não dividir demais componentes pequenos e coesos.
 
-**Situação.** Decisão registrada. As regras já estão no `apps/web/AGENTS.md` e os skeletons já foram divididos em peças. A divisão das páginas e dos componentes grandes ainda não foi feita.
+**Situação.** Aplicada em todo o web. As regras estão no `apps/web/AGENTS.md`, os skeletons foram divididos em peças, e as páginas e os componentes grandes (como a `week.page.tsx`, os formulários de acesso e os drawers de meta) foram divididos em partes, hooks e funções de `lib/`.
 
 **Se mudar de ideia.** Juntar de volta as partes no componente pai. Os hooks e as funções de `lib/` podem continuar separados, porque não dependem da forma das telas.
 
@@ -167,3 +169,26 @@ A numeração é única no projeto: o índice de todas as decisões está em [`.
 - O total baixado na primeira visita é praticamente o mesmo: as bibliotecas continuam sendo necessárias. O ganho está em não baixar páginas que a pessoa não abriu e no cache entre deploys.
 
 **Se mudar de ideia.** Voltar os imports diretos das páginas no `app.tsx`, tirar o `Suspense` dos layouts e remover o bloco `build.rolldownOptions` do `vite.config.ts`.
+
+---
+
+## TO-14 · Dados sem conexão só enquanto o app está aberto
+
+**Data:** 29/11/2026 · **Onde:** `apps/web/src/app.tsx` (`QueryClient`) e `apps/web/src/api/week.ts` · **Regra:** RN-49 · **Critério:** CA-64
+
+**Contexto.** A RN-49 pede que, sem internet, o app mostre os últimos dados salvos. Os dados ficam no cache do TanStack Query, que vive na memória da aba.
+
+**Escolha.** Manter o cache só na memória. Se a internet cai com o app aberto, "Sua semana" continua mostrando o último resultado, com o horário em que foi buscado, e os controles que mudam dados ficam desabilitados. Recarregar a página sem internet não mostra os dados: o app nem abre, porque não há service worker.
+
+**Alternativa descartada.** Guardar o cache no navegador (`persistQueryClient` com `localStorage` ou IndexedDB) e um service worker com os arquivos do app, para ele abrir e mostrar os dados mesmo sem internet.
+
+**Por quê.**
+
+- O caso mais comum, a conexão cair com o app aberto, já é atendido.
+- Guardar dados da pessoa no navegador exige apagá-los ao sair e decidir até quando valem. Um dado velho mostrado como atual confunde mais do que ajuda.
+- Um service worker muda como o app é atualizado: um deploy só chega para a pessoa depois que o service worker antigo é trocado, e isso é uma fonte comum de erro.
+- Sem internet, o app não deixa marcar nem cadastrar, então abrir offline mostraria só uma tela para ler.
+
+**Custo.** Quem recarrega a página ou abre o app sem internet não vê nada. O CA-64 e a RN-49 foram reescritos para deixar isso claro.
+
+**Se mudar de ideia.** Instalar `@tanstack/query-sync-storage-persister` e `@tanstack/react-query-persist-client`, trocar o `QueryClientProvider` pelo `PersistQueryClientProvider`, limpar o armazenamento ao sair e adicionar um service worker (por exemplo com `vite-plugin-pwa`) para o app abrir sem internet.

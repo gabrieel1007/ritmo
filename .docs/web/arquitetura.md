@@ -81,6 +81,7 @@ O texto mostrado vem do `code`, pela tabela de `src/lib/errors.ts`. O `message` 
 **A sessão fica toda com o navegador.** O web nunca vê o token: ele fica no cookie `ritmo_session`, `httpOnly`, que o JavaScript não lê e o navegador envia sozinho. Não há `localStorage` nem header `Authorization`.
 
 - **Saber se está logado:** o `AppLayout` usa o `useSessionGuard`, que busca `/api/me`. Enquanto carrega, mostra só o cabeçalho; com `401`, manda para `/entrar`, levando o aviso "Sua sessão expirou" quando o código é `SESSION_EXPIRED`.
+- **Sessão que vence com o app aberto:** o `QueryClient` (`src/app.tsx`) tem um `onError` no `QueryCache` e no `MutationCache`, que roda para toda chamada. Num `UNAUTHORIZED` ou `SESSION_EXPIRED` (`isSessionError` em `src/lib/errors.ts`), ele vai para `/entrar`, com o aviso quando a sessão expirou, e limpa o cache. Os hooks de marcar, desfazer e excluir não mostram o toast de erro nesse caso. O `401 INVALID_CREDENTIALS` do login não entra nessa regra, porque é senha errada.
 - **Entrar:** a resposta do login já traz a pessoa, que é gravada no cache `me` antes de ir para `/`, sem buscar de novo.
 - **Sair:** chama a API, limpa o cache e vai para `/entrar`.
 
@@ -89,7 +90,7 @@ O texto mostrado vem do `code`, pela tabela de `src/lib/errors.ts`. O `message` 
 ## 5. Formulários
 
 - Cada formulário usa o schema do `@ritmo/schemas` com o `zodResolver`. A regra e a mensagem de erro são as mesmas da API.
-- A validação acontece **ao enviar** (TO-04). Depois disso, o `useClearErrorOnChange` apaga o erro de um campo assim que a pessoa mexe nele.
+- A validação acontece **ao enviar** (TO-04). Depois disso, o `useClearErrorOnChange` apaga o erro de um campo assim que a pessoa mexe nele. A exceção é o nome da meta: apagá-lo mostra "Dê um nome para a meta." na hora, porque com o nome vazio o "Salvar" fica desabilitado e não dá para enviar.
 - Quando a API recusa os dados (`422 VALIDATION_ERROR`), os `fields` da resposta marcam o campo certo com `setError`. Os outros erros (como e-mail já usado ou senha errada) aparecem como alerta no formulário.
 - Os campos de texto têm `maxLength` com os mesmos limites do `@ritmo/schemas`, então não dá para digitar além do que a API aceita.
 

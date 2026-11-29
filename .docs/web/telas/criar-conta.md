@@ -21,7 +21,7 @@ Cadastro de nova pessoa usuária.
 | --- | --- |
 | Carregando | Botão "Criando conta…" com spinner; campos travados |
 | Senha curta | "A senha precisa ter pelo menos 8 caracteres." (borda vermelha) |
-| E-mail inválido | "Digite um e-mail válido, como nome@email.com" (ao sair do campo) |
+| E-mail inválido | "Digite um e-mail válido, como nome@email.com" (ao enviar; some ao voltar a mexer no campo) |
 | E-mail já cadastrado | "Já existe uma conta com esse e-mail. Quer entrar?" — a mensagem leva para [Entrar](entrar.md) |
 | Erros do Google / sem conexão | Iguais aos da tela [Entrar](entrar.md) |
 

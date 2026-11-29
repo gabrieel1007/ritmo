@@ -22,4 +22,4 @@ Aberta pelo link recebido por e-mail.
 
 ## Depois de salvar
 
-Volta para [Entrar](entrar.md) (ou entra direto — a definir).
+Volta para [Entrar](entrar.md), com o alerta de sucesso "Senha alterada. Entre com a nova senha." (ver TO-01).

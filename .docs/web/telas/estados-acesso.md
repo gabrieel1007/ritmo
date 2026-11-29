@@ -13,7 +13,7 @@ Prancha do Figma "Acesso · estados de partes da tela" — vale para Entrar, Cri
 | Conta criada com Google | Entrar | Alerta informativo | "Essa conta foi criada com o Google. Use "Continuar com Google" para entrar." |
 | Sessão expirada | Topo do Entrar | Alerta informativo | "Sua sessão expirou. Entre de novo para continuar." |
 | Sem conexão ao enviar | Qualquer formulário | Alerta de erro | "Sem conexão. Confira a internet e tente de novo." |
-| E-mail inválido | Campos de e-mail | Borda + texto em `danger`, validado **ao sair do campo** | "Digite um e-mail válido, como nome@email.com" |
+| E-mail inválido | Campos de e-mail | Borda + texto em `danger`, validado **ao enviar** e apagado ao voltar a mexer no campo | "Digite um e-mail válido, como nome@email.com" |
 | Senha curta | Criar conta | Borda + texto em `danger` | "A senha precisa ter pelo menos 8 caracteres." |
 | E-mail já cadastrado | Criar conta | Borda + texto em `danger`, com link para Entrar | "Já existe uma conta com esse e-mail. Quer entrar?" |
 | Senhas diferentes | Nova senha | Borda + texto em `danger` | "As senhas não são iguais." |
