@@ -70,6 +70,15 @@
   body {
     @apply bg-bg font-sans text-body text-text antialiased;
   }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-fill-2) transparent;
+  }
+
+  *:hover {
+    scrollbar-color: var(--color-border) transparent;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
