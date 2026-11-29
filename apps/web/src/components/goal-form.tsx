@@ -1,17 +1,9 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { createGoalSchema } from "@ritmo/schemas";
 import type { ReactNode } from "react";
-import { useEffect, useRef } from "react";
-import { Controller, useForm } from "react-hook-form";
-import type { z } from "zod";
-import { useClearErrorOnChange } from "../lib/use-clear-error-on-change";
+import { type GoalFormInput, type GoalFormOutput, useGoalForm } from "../lib/use-goal-form";
 import { useOnline } from "../lib/use-online";
-import { Button } from "../ui/button";
-import { Stepper } from "../ui/stepper";
 import { TextField } from "../ui/text-field";
-
-type GoalFormInput = z.input<typeof createGoalSchema>;
-type GoalFormOutput = z.output<typeof createGoalSchema>;
+import { GoalFormActions } from "./goal-form-actions";
+import { GoalFrequencyField } from "./goal-frequency-field";
 
 type GoalFormProps = {
   defaultValues?: Partial<GoalFormInput>;
@@ -25,12 +17,6 @@ type GoalFormProps = {
   onCancel?: () => void;
 };
 
-const helpText = (frequency: number | null) => {
-  if (frequency === 1) return "Uma vez já conta.";
-  if (frequency === 7) return "Todos os dias da semana.";
-  return "De 1 a 7 vezes por semana.";
-};
-
 export function GoalForm({
   defaultValues,
   onSubmit,
@@ -42,33 +28,8 @@ export function GoalForm({
   submitLabel = "Salvar",
   onCancel,
 }: GoalFormProps) {
-  const form = useForm<GoalFormInput, unknown, GoalFormOutput>({
-    resolver: zodResolver(createGoalSchema),
-    mode: "onSubmit",
-    reValidateMode: "onSubmit",
-    defaultValues: { title: "", weeklyFrequency: 3, ...defaultValues },
-  });
-  useClearErrorOnChange(form);
+  const { form, canSubmit } = useGoalForm({ defaultValues, titleError, onValuesChange });
   const isOnline = useOnline();
-
-  const onValuesChangeRef = useRef(onValuesChange);
-  useEffect(() => {
-    onValuesChangeRef.current = onValuesChange;
-  });
-
-  useEffect(() => {
-    const subscription = form.watch((values) => {
-      onValuesChangeRef.current?.(values as GoalFormOutput);
-    });
-    return () => subscription.unsubscribe();
-  }, [form]);
-
-  useEffect(() => {
-    if (titleError) form.setError("title", { message: titleError });
-  }, [titleError, form]);
-
-  const title = form.watch("title");
-  const canSubmit = title.trim().length > 0;
 
   return (
     <form
@@ -85,49 +46,16 @@ export function GoalForm({
           error={form.formState.errors.title?.message}
           {...form.register("title")}
         />
-
-        <Controller
-          control={form.control}
-          name="weeklyFrequency"
-          render={({ field, fieldState }) => (
-            <Stepper
-              label="Quantas vezes por semana?"
-              value={field.value}
-              onValueChange={field.onChange}
-              onBlur={field.onBlur}
-              disabled={isPending}
-              error={fieldState.error?.message}
-              description={helpText(field.value)}
-            />
-          )}
-        />
+        <GoalFrequencyField control={form.control} disabled={isPending} />
       </div>
 
-      <div className="flex flex-col gap-4 p-5 md:p-8">
-        {alert}
-        <div className="flex gap-3">
-          {onCancel ? (
-            <Button
-              type="button"
-              variant="secondary"
-              fullWidth
-              disabled={isPending}
-              onClick={onCancel}
-            >
-              Cancelar
-            </Button>
-          ) : null}
-          <Button
-            type="submit"
-            fullWidth
-            disabled={!canSubmit || submitDisabled || !isOnline}
-            isLoading={isPending}
-            loadingText="Salvando…"
-          >
-            {submitLabel}
-          </Button>
-        </div>
-      </div>
+      <GoalFormActions
+        alert={alert}
+        isPending={isPending}
+        submitDisabled={!canSubmit || submitDisabled || !isOnline}
+        submitLabel={submitLabel}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

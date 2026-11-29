@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import { Button } from "../ui/button";
-import { useCreateGoal } from "./create-goal-drawer";
+import { useCreateGoal } from "./create-goal-context";
 
 type RegisterGoalButtonProps = {
   disabled: boolean;

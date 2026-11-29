@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from "react-router";
 import { AccountMenu } from "../components/account-menu";
 import { AppHeader } from "../components/app-header";
-import { CreateGoalProvider } from "../components/create-goal-drawer";
+import { CreateGoalProvider } from "../components/create-goal-context";
 import { DesktopRegisterButton } from "../components/desktop-register-button";
 import { HeaderPlaceholder } from "../components/header-placeholder";
 import { MobileRegisterButton } from "../components/mobile-register-button";

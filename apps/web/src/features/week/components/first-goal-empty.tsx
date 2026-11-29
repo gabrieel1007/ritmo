@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import { useCreateGoal } from "../../../components/create-goal-drawer";
+import { useCreateGoal } from "../../../components/create-goal-context";
 import { Button } from "../../../ui/button";
 import { FirstGoalIllustration } from "./first-goal-illustration";
 
