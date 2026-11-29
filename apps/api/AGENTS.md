@@ -62,7 +62,8 @@ apps/api/
 │       │   │   ├── index.ts                Drizzle instance (db), postgres client and Database type
 │       │   │   ├── schema.ts               Tables, enums, indexes, checks and relations
 │       │   │   └── seed.ts                 db:seed: sample user steve@email.com with the Figma data
-│       │   ├── openapi/docs.ts             OpenAPI (Scalar) in pt-BR at /docs, protected by Basic Auth
+│       │   ├── openapi/                    docs.ts (OpenAPI with Scalar in pt-BR at /docs, protected by Basic Auth),
+│       │   │                               responses.ts (response builders) and examples.ts (sample payloads)
 │       │   ├── http/                       body-guard.ts (JSON only, 100 KB) and request-logger.ts (non-2xx requests)
 │       │   ├── nodemailer/                 IMailerAdapter and MailerAdapter (SMTP; without SMTP_HOST it only logs)
 │       │   ├── errors/
@@ -256,7 +257,7 @@ modules/shared/
 ├── database/
 │   ├── index.ts            Drizzle instance (db) and Database type
 │   └── schema.ts           Tables, indexes and relations
-├── openapi/                OpenAPI docs plugin, protected by Basic Auth (USER_OPENAPI / PASSWORD_OPENAPI)
+├── openapi/                OpenAPI docs plugin, protected by Basic Auth (USER_OPENAPI / PASSWORD_OPENAPI), response builders and sample payloads
 ├── errors/                 AppError, ErrorCode, error handler, database error helpers
 ├── http/                   body-guard.ts (JSON only, 100 KB limit), request-logger.ts (one JSON line per non-2xx request)
 ├── nodemailer/             IMailerAdapter and MailerAdapter (SMTP)
@@ -280,6 +281,10 @@ Authentication code (sessions, password hashing, auth guard) lives in the `auth`
 - The OpenAPI texts (`summary`, `description`, tag names and the API description) are written in **pt-BR**, because they are read by people in the docs page. Code identifiers stay in English.
 - Every `description` follows the same layout, written as an array of lines joined with `"\n"`: one sentence about what the route does → `**Requer login**` (protected routes) → `**Regras**` → `**Resposta**` (fields, when useful) → `**Respostas**` (each status with its error code).
 - Tags in use: `Autenticação`, `Usuários`, `Metas`, `Semana`, `Saúde`. A new tag must also be listed in `shared/openapi/docs.ts`.
+- Every route lists **all** its possible responses in `detail.responses`, built with the helpers of `shared/openapi/responses.ts`: `jsonResponse` (success body with an example), `emptyResponse` (`204`), `redirectResponse` (`302`), `errorResponse` (one example per error `code`), `validationError`, `sessionErrors` (protected routes), `bodyErrors` (`400`, `413` and `415`, for routes with a body) and `goalNotFound` / `invalidId`. Sample payloads come from `shared/openapi/examples.ts`. The example messages are the real `AppError` messages.
+- A route with a body declares `parse: "json"` and an example: `body: createGoalSchema.meta({ examples: [{ ... }] })`. Without `parse: "json"`, the global parser of `body-guard.ts` hides the body schema from the docs.
+- `detail.responses` only documents; it does not validate the response. The `description` keeps the same list in text (`**Respostas**`).
+- `test/shared/e2e/openapi.test.ts` fails when a route has no documented responses or a body has no example.
 - `/docs` and `/docs/json` require Basic Auth with `USER_OPENAPI` and `PASSWORD_OPENAPI`. API routes are not affected.
 
 ## API contract
@@ -482,7 +487,7 @@ test/
 | Module   | Unit                                                                                                                                            | Integration        | E2E                                                                                           |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------- |
 | `auth`   | `auth-shared.service`, `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `validate-reset-token`, `reset-password` handlers, `google-sign-in`, `recovery-password.template`, `client-ip` | `auth.repository`  | `sign-up`, `sign-in`, `sign-out`, `password-reset`, `google-sign-in`                          |
-| `shared` | `calendar`                                                                                                                                      | —                  | `http` (body guard and request logs)                                                          |
+| `shared` | `calendar`                                                                                                                                      | —                  | `http` (body guard and request logs), `openapi` (responses and body examples)                |
 | `users`  | `users-shared.service`, `get-me.handler`, `user-presenter`                                                                                      | `users.repository` | `me`                                                                                          |
 | `goals`  | `goals-shared.service`, `week-progress`, `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` handlers | `goals.repository` | `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` |
 | `week`   | `week-shared.service`, `get-week.handler`                                                                                                       | `week.repository`  | `get-week`                                                                                    |
