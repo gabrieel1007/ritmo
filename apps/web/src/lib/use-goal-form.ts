@@ -29,8 +29,9 @@ export const useGoalForm = ({ defaultValues, titleError, onValuesChange }: UseGo
   });
 
   useEffect(() => {
-    const subscription = form.watch((values) => {
+    const subscription = form.watch((values, { name }) => {
       onValuesChangeRef.current?.(values as GoalFormOutput);
+      if (name === "title" && !values.title?.trim()) void form.trigger("title");
     });
     return () => subscription.unsubscribe();
   }, [form]);
