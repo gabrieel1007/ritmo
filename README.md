@@ -98,6 +98,10 @@ Com o `SMTP_HOST` vazio, como vem no `.env.example`, o link só aparece no termi
 
 Para mais detalhes, incluindo como buildar e rodar as imagens Docker, veja o README de cada app: [API](apps/api/README.md) e [web](apps/web/README.md).
 
+## Documentação
+
+Para se aprofundar em um tema, veja o [`.docs/`](.docs/README.md): regras de negócio, critérios de aceite, casos de uso, arquitetura e banco da API, arquitetura, design system e telas do web, e as decisões técnicas (trade-offs).
+
 ## Checagens
 
 ```bash
