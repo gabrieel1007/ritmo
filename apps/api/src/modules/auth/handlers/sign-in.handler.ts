@@ -3,7 +3,7 @@ import { presentUser } from "../../users/helpers/user-presenter";
 import type { SignInCommand } from "../commands/sign-in.command";
 import { RateLimiter } from "../helpers/rate-limiter";
 import type { IAuthRepository } from "../interfaces/auth.interface";
-import type { AuthSharedService } from "../services/auth-shared.service";
+import { type AuthSharedService, tooManyAttempts } from "../services/auth-shared.service";
 
 const SIGN_IN_ATTEMPTS = 5;
 const SIGN_IN_WINDOW_MS = 15 * 60 * 1000;
@@ -24,9 +24,7 @@ export class SignInHandler {
     const attempt = this.signInLimiter.hit(limiterKey);
 
     if (!attempt.allowed) {
-      throw new AppError("TOO_MANY_ATTEMPTS", 429, "Too many sign-in attempts", {
-        retryAt: attempt.resetAt.toISOString(),
-      });
+      throw tooManyAttempts("Too many sign-in attempts", attempt.resetAt);
     }
 
     const result = await this.signIn(email, command);

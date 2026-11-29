@@ -5,7 +5,7 @@ import { presentUser } from "../../users/helpers/user-presenter";
 import type { SignUpCommand } from "../commands/sign-up.command";
 import { RateLimiter } from "../helpers/rate-limiter";
 import type { IAuthRepository } from "../interfaces/auth.interface";
-import type { AuthSharedService } from "../services/auth-shared.service";
+import { type AuthSharedService, tooManyAttempts } from "../services/auth-shared.service";
 
 const SIGN_UPS_PER_IP = 10;
 const SIGN_UP_WINDOW_MS = 60 * 60 * 1000;
@@ -26,9 +26,7 @@ export class SignUpHandler {
     const attempt = this.signUpLimiter.hit(command.clientIp);
 
     if (!attempt.allowed) {
-      throw new AppError("TOO_MANY_ATTEMPTS", 429, "Too many accounts created", {
-        retryAt: attempt.resetAt.toISOString(),
-      });
+      throw tooManyAttempts("Too many accounts created", attempt.resetAt);
     }
 
     const email = this.authSharedService.normalizeEmail(command.email);

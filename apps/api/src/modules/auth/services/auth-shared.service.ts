@@ -20,6 +20,9 @@ export const sessionCookieOptions = (expires: Date) => ({
 export const resetTokenExpired = () =>
   new AppError("RESET_TOKEN_EXPIRED", 410, "This reset link has expired");
 
+export const tooManyAttempts = (message: string, retryAt: Date) =>
+  new AppError("TOO_MANY_ATTEMPTS", 429, message, { retryAt: retryAt.toISOString() });
+
 export class AuthSharedService {
   private readonly timingSafetyHash = Bun.password.hash("timing-safety-password", {
     algorithm: "argon2id",
