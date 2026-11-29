@@ -15,7 +15,7 @@ export function WeekProgress({ summary, nextWeekStart }: WeekProgressProps) {
     <>
       <div className="flex flex-col gap-3">
         <ProgressBar value={summary.percentage} label={label} />
-        <div className="flex items-center justify-between gap-4 text-caption md:text-small">
+        <div className="flex items-center justify-between gap-4 text-caption lg:text-small">
           <p className="text-text-muted">{label}</p>
           <span className="shrink-0 text-text-muted">{summary.percentage}%</span>
         </div>

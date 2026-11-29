@@ -13,7 +13,7 @@ export function WeekHistory({ history, today, disabled, onUndo }: WeekHistoryPro
   const days = groupHistory(history);
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-6">
+    <div className="flex min-w-0 flex-1 flex-col gap-6 lg:min-h-0">
       <h2 className="text-title text-text">Sua semana</h2>
 
       {days.length === 0 ? (
@@ -22,7 +22,7 @@ export function WeekHistory({ history, today, disabled, onUndo }: WeekHistoryPro
           cima.
         </p>
       ) : (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-6 lg:min-h-0 lg:overflow-y-auto lg:*:shrink-0">
           {days.map((group) => (
             <HistoryDay
               key={group.day}

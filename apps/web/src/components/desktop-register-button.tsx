@@ -6,7 +6,7 @@ type DesktopRegisterButtonProps = {
 
 export function DesktopRegisterButton({ disabled }: DesktopRegisterButtonProps) {
   return (
-    <div className="hidden md:block">
+    <div className="hidden lg:block">
       <RegisterGoalButton disabled={disabled} />
     </div>
   );

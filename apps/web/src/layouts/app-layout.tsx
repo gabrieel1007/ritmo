@@ -31,7 +31,7 @@ export function AppLayout() {
 
   return (
     <CreateGoalProvider>
-      <div className="min-h-dvh">
+      <div className="min-h-dvh lg:flex lg:h-dvh lg:flex-col">
         <AppHeader
           hiddenOnMobile={isGoals}
           iconOnlyLogo={!isFirstGoal}
@@ -46,7 +46,7 @@ export function AppLayout() {
           }
         />
 
-        <main className="mx-auto flex w-full max-w-260 flex-col gap-4 px-5 pb-28 pt-8 md:px-0 md:pb-0">
+        <main className="mx-auto flex w-full max-w-270 flex-col gap-4 px-5 pb-28 pt-8 lg:min-h-0 lg:flex-1 lg:pb-10">
           {session.error ? (
             <Alert variant="error">{getErrorMessage(session.error.code)}</Alert>
           ) : null}

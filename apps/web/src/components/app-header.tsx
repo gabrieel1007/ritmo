@@ -12,7 +12,7 @@ export function AppHeader({ hiddenOnMobile, iconOnlyLogo, title, actions }: AppH
   return (
     <header
       className={[
-        "mx-auto w-full max-w-260 items-center justify-between px-5 pt-10 md:flex md:px-0",
+        "mx-auto w-full max-w-270 items-center justify-between px-5 pt-10 lg:flex lg:shrink-0",
         hiddenOnMobile ? "hidden" : "flex",
       ].join(" ")}
     >

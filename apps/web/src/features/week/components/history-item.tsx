@@ -13,16 +13,16 @@ export function HistoryItem({ item, disabled = false, onUndo }: HistoryItemProps
   const isSaving = item.id.startsWith(OPTIMISTIC_PREFIX);
 
   return (
-    <li className="flex items-center gap-2 text-small md:gap-3 md:text-body">
+    <li className="flex items-center gap-2 text-small lg:gap-3 lg:text-body">
       <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-primary" strokeWidth={1.5} />
 
-      <p className="hidden min-w-0 items-center gap-1.5 text-text-muted md:flex">
+      <p className="hidden min-w-0 items-center gap-1.5 text-text-muted lg:flex">
         <span>Você completou</span>
         <span className="max-w-[170px] truncate font-medium text-text">{item.goalTitle}</span>
         <span>às {formatTime(item.completedAt)}</span>
       </p>
 
-      <p className="flex min-w-0 flex-1 items-center gap-2 md:hidden">
+      <p className="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
         <span className="min-w-0 flex-1 truncate font-medium text-text">{item.goalTitle}</span>
         <span className="shrink-0 text-text-muted">{formatTime(item.completedAt)}</span>
       </p>

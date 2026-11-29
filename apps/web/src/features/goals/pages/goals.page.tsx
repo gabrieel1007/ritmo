@@ -39,17 +39,17 @@ export function GoalsPage() {
           Você está sem conexão. Dá pra editar e excluir metas de novo quando a conexão voltar.
         </OfflineBanner>
       ) : null}
-      <div className="flex flex-col gap-8 md:flex-row md:gap-16">
-        <div className="flex flex-col gap-4 md:w-100 md:shrink-0">
-          <div className="hidden md:block">
+      <div className="flex flex-col gap-8 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-16">
+        <div className="flex flex-col gap-4 lg:w-100 lg:shrink-0">
+          <div className="hidden lg:block">
             <TextLink to="/" variant="back">
               <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.5} />
               Voltar pra semana
             </TextLink>
           </div>
 
-          <div className="flex items-center gap-3 md:block">
-            <span className="md:hidden">
+          <div className="flex items-center gap-3 lg:block">
+            <span className="lg:hidden">
               <IconButton
                 icon={ArrowLeft}
                 label="Voltar pra semana"
@@ -67,16 +67,16 @@ export function GoalsPage() {
                   ? summaryText(summary.goalsCount, summary.totalWeeklyFrequency)
                   : ""}
             </p>
-            <p className="hidden text-small text-text-muted md:block">
+            <p className="hidden text-small text-text-muted lg:block">
               O lápis muda o nome ou quantas vezes por semana. A lixeira apaga a meta e o que você
               marcou nela nesta semana.
             </p>
           </div>
         </div>
 
-        <div className="hidden w-px shrink-0 bg-divider md:block" />
+        <div className="hidden w-px shrink-0 bg-divider lg:block" />
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:*:shrink-0">
           {isLoading ? (
             <GoalListSkeleton />
           ) : showError ? (
