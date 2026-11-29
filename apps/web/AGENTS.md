@@ -124,6 +124,7 @@ Every screen below is its own page and route.
 
 - A component used by one feature lives in that feature's `components/`. It moves to `src/components/` only when a second feature or a layout uses it.
 - Design tokens (colors, typography, spacing, radius, motion) come from `.docs/web/layout.md` and live in the Tailwind `@theme`. Never use a raw Tailwind palette class (`zinc-900`, `lime-400`) or a hex value in a component. The only exception is a third-party brand mark, such as the Google colors in `google-icon.tsx`.
+- New components and new states follow the component specs in `.docs/web/layout.md` §9, which say which token each part uses (for example, fields and the outline button use `surface`, the completed chip uses `fill-1`, toasts and the avatar use `fill-2`). When a component is not described there, match the Figma screen and add it to §9 in the same change.
 - Buttons and other clickable controls have `cursor-pointer` in their classes, and `cursor-not-allowed` when disabled.
 - Icon-only buttons always have `aria-label` and a tooltip.
 - Focus ring only with the keyboard (`focus-visible`), color `focus`.
