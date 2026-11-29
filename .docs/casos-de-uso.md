@@ -27,7 +27,7 @@ Baseado em [regras-de-negocio.md](regras-de-negocio.md), [criterios-aceite.md](c
 | E-15 | `POST` | `/goals/:id/completions` | Marcar meta (+1) | ✅ |
 | E-16 | `DELETE` | `/goals/:goalId/completions/:completionId` | Desfazer marcação | ✅ |
 
-**16 endpoints** cobrem todas as telas. A autenticação (E-01 a E-09) é **feita na mão**, sem biblioteca, porque é um teste técnico. E-03 e E-04 (Google) ficam para o fim e são opcionais.
+**16 endpoints** cobrem todas as telas. A autenticação (E-01 a E-09) é **feita na mão**, sem biblioteca, porque é um teste técnico (TO-12). E-03 e E-04 (Google) funcionam só com as três variáveis `GOOGLE_` preenchidas.
 
 ---
 
@@ -38,10 +38,11 @@ Baseado em [regras-de-negocio.md](regras-de-negocio.md), [criterios-aceite.md](c
 - **Fuso horário:** o front envia `X-Timezone: America/Sao_Paulo` em toda requisição. O servidor usa esse valor para calcular "hoje" e a semana (RN-19) e atualiza `users.timezone` quando mudar. Sem o header, usa o valor salvo.
 - **IDs:** `uuid` v7 em todas as respostas.
 - **Datas:** `completedAt` em ISO 8601 UTC; `completedOn`, `weekStart`, `weekEnd` e `today` como `YYYY-MM-DD`, no fuso da pessoa.
-- **Erros:** sempre no formato abaixo. O front decide o texto pela `code`.
+- **Erros:** sempre no formato abaixo. O front decide o texto pela `code`; a `message` é em inglês, para quem desenvolve, e os detalhes vêm como campos extras.
+- **Formato de cada rota:** os corpos e as respostas completos, com exemplos, estão na documentação da API em `/docs` (OpenAPI). Este arquivo mostra só o que cada tela usa.
 
 ```json
-{ "code": "GOAL_TITLE_TAKEN", "message": "Você já tem a meta \"Meditar\"." }
+{ "code": "GOAL_TITLE_TAKEN", "message": "A goal named \"Meditar\" already exists", "title": "Meditar" }
 ```
 
 ---
@@ -53,12 +54,7 @@ Tela: [criar-conta](web/telas/criar-conta.md) · Regras: RN-02, RN-03, RN-04, RN
 
 **E-01 `POST /auth/sign-up`**
 
-```json
-// request
-{ "name": "Mariana Albuquerque", "email": "mariana@gmail.com", "password": "********" }
-// 201 + cookie de sessão
-{ "user": { "id": "…", "name": "Mariana Albuquerque", "email": "mariana@gmail.com", "initials": "MA" } }
-```
+→ `201` com `{ user }` e o cookie de sessão.
 
 | Status | `code` | Mensagem na tela |
 | --- | --- | --- |
@@ -72,12 +68,7 @@ Tela: [entrar](web/telas/entrar.md) · Regras: RN-06, RN-07
 
 **E-02 `POST /auth/sign-in`**
 
-```json
-// request
-{ "email": "mariana@gmail.com", "password": "********" }
-// 200 + cookie de sessão
-{ "user": { … } }
-```
+→ `200` com `{ user }` e o cookie de sessão.
 
 | Status | `code` | Mensagem na tela |
 | --- | --- | --- |
@@ -97,7 +88,7 @@ Telas: [entrar](web/telas/entrar.md), [criar-conta](web/telas/criar-conta.md) ·
 ### UC-04 · Sair
 **E-05 `POST /auth/sign-out`** → `204`, apaga a sessão e o cookie.
 
-> No Figma não há botão "Sair", mas o ícone `log-out` está nos componentes. Provavelmente fica num menu do avatar.
+O botão "Sair" fica no menu do avatar, no cabeçalho. No Figma só existe o ícone `log-out`, nos componentes.
 
 ### UC-05 · Checar sessão / carregar usuário
 **E-09 `GET /me`** → `200 { user }` ou `401 SESSION_EXPIRED`.
@@ -109,12 +100,7 @@ Telas: [esqueci-senha](web/telas/esqueci-senha.md), [confira-email](web/telas/co
 
 **E-06 `POST /auth/password/forgot`**
 
-```json
-// request
-{ "email": "mariana@gmail.com" }
-// 202 — SEMPRE, exista ou não a conta
-{ "resendAvailableAt": "2026-11-26T21:41:00Z" }
-```
+→ `202` com `resendAvailableAt`, **sempre**, exista ou não a conta (TO-05).
 
 | Status | `code` | Na tela |
 | --- | --- | --- |
@@ -135,11 +121,7 @@ Telas: [nova-senha](web/telas/nova-senha.md), [link-expirado](web/telas/link-exp
 ### UC-08 · Salvar nova senha
 **E-08 `POST /auth/password/reset`**
 
-```json
-{ "token": "…", "password": "********" }
-```
-
-→ `204`. Erros: `410 RESET_TOKEN_EXPIRED`, `422 VALIDATION_ERROR`. A confirmação "Repita a nova senha" é validada **só no front**.
+Corpo com `token` e `password` → `204`. Erros: `410 RESET_TOKEN_EXPIRED`, `422 VALIDATION_ERROR`. A confirmação "Repita a nova senha" é validada **só no front**.
 
 ---
 
@@ -150,54 +132,20 @@ Telas: [semana](web/telas/semana.md), [primeira-meta](web/telas/primeira-meta.md
 
 **E-10 `GET /week`**: um único endpoint alimenta a tela inteira (cabeçalho, barra, chips e histórico).
 
-```json
-{
-  "weekStart": "2026-11-22",
-  "weekEnd": "2026-11-28",
-  "today": "2026-11-26",
-  "nextWeekStart": "2026-11-29",
-  "summary": { "completed": 19, "total": 32, "percentage": 59, "isClosed": false },
-  "goals": [
-    {
-      "id": "…",
-      "title": "Meditar",
-      "weeklyFrequency": 5,
-      "completedCount": 3,
-      "doneToday": true,
-      "isCompleted": false
-    }
-  ],
-  "history": [
-    {
-      "id": "…",
-      "goalId": "…",
-      "goalTitle": "Beber 2 litros de água",
-      "completedOn": "2026-11-26",
-      "completedAt": "2026-11-27T00:40:00Z"
-    }
-  ]
-}
-```
+Devolve as datas da semana (`today`, `weekStart`, `weekEnd` e `nextWeekStart`), o `summary` (feito, planejado, porcentagem e semana fechada), as `goals` com o progresso de cada uma e o `history`.
 
 - `goals` vazio → o front mostra **Primeira meta**.
 - `history` vazio → "Você ainda não completou nenhuma meta nesta semana…".
 - `summary.isClosed` → aviso "Semana fechada".
 - Os rótulos "Hoje", "Ontem" e "Terça" são montados **no front** a partir de `completedOn` e `today`.
-- **Sem conexão:** o front guarda a última resposta de `/week` com o horário ("Mostrando o que foi salvo às 10:31").
+- **Sem conexão:** o front mostra a última resposta de `/week` com o horário ("Mostrando o que foi salvo às 10:31"), enquanto o app continua aberto (TO-14).
 
 ### UC-10 · Marcar uma meta
 Tela: [estados-semana](web/telas/estados-semana.md) · Regras: RN-28 a RN-33
 
 **E-15 `POST /goals/:id/completions`**: sem body. O servidor usa a hora atual e o fuso da pessoa.
 
-```json
-// 201
-{
-  "completion": { "id": "…", "goalId": "…", "completedOn": "2026-11-26", "completedAt": "…" },
-  "goal": { "id": "…", "completedCount": 4, "weeklyFrequency": 5, "doneToday": true, "isCompleted": false },
-  "summary": { "completed": 20, "total": 32, "percentage": 63, "isClosed": false }
-}
-```
+→ `201` com a `completion`, a `goal` e o `summary` atualizados.
 
 | Status | `code` | Na tela |
 | --- | --- | --- |
@@ -228,12 +176,7 @@ Tela: [cadastrar-meta](web/telas/cadastrar-meta.md) · Regras: RN-20 a RN-23, RN
 
 **E-12 `POST /goals`**
 
-```json
-// request
-{ "title": "Meditar", "weeklyFrequency": 3 }
-// 201
-{ "goal": { "id": "…", "title": "Meditar", "weeklyFrequency": 3, "completedCount": 0, "doneToday": false, "isCompleted": false } }
-```
+→ `201` com a `goal` e o `summary`.
 
 | Status | `code` | Na tela |
 | --- | --- | --- |
@@ -248,28 +191,16 @@ Tela: [gerenciar-metas](web/telas/gerenciar-metas.md) · Regras: RN-47, RN-48
 
 **E-11 `GET /goals`**
 
-```json
-{
-  "summary": { "goalsCount": 8, "totalWeeklyFrequency": 32 },
-  "goals": [
-    { "id": "…", "title": "Meditar", "weeklyFrequency": 5, "completedCount": 3, "isCompleted": false }
-  ]
-}
-```
+Devolve o `summary` (`goalsCount` e `totalWeeklyFrequency`) e as `goals`, com o progresso da semana.
 
-> Dá para reaproveitar `GET /week` aqui, porque os dados são quase os mesmos. Manter o endpoint separado deixa a tela independente e mais leve (sem histórico).
+Fica separado do `GET /week`, mesmo com dados parecidos: a tela não depende da semana e não carrega o histórico.
 
 ### UC-14 · Editar meta
 Tela: [editar-meta](web/telas/editar-meta.md) · Regras: RN-24, RN-25
 
 **E-13 `PATCH /goals/:id`**
 
-```json
-// request (campos opcionais)
-{ "title": "Meditar", "weeklyFrequency": 2 }
-// 200
-{ "goal": { "id": "…", "title": "Meditar", "weeklyFrequency": 2, "completedCount": 3, "isCompleted": true } }
-```
+Campos opcionais (`title` e `weeklyFrequency`) → `200` com a `goal` e o `summary`.
 
 | Status | `code` | Na tela |
 | --- | --- | --- |
@@ -308,15 +239,3 @@ Tela: [excluir-meta](web/telas/excluir-meta.md) · Regra: RN-26
 | Excluir meta | E-14 |
 | Sair | E-05 |
 
----
-
-## 7. Pontos para validar
-
-| # | Pergunta | Proposta |
-| --- | --- | --- |
-| 1 | Autenticação própria ou Better Auth? | ✅ **Decidido: própria (feita na mão)**, por ser um teste técnico. |
-| 2 | Onde fica o botão "Sair"? | Não está nas telas; sugerir um menu no avatar. |
-| 3 | `GET /goals` separado ou reaproveitar `GET /week`? | Separado (mais simples de cachear e de evoluir). |
-| 4 | Fuso no header `X-Timezone` ou salvo no usuário? | ✅ **Decidido: os dois.** Salvar em `users.timezone` e atualizar quando o header mudar. |
-| 5 | Desfazer marcação de dias anteriores da semana? | Permitido (o Figma mostra "Desfazer" em todos os dias). |
-| 6 | Mudanças em tempo real entre aparelhos? | Não por enquanto: o `409` e o recarregamento de `/week` resolvem. Depois dá para pensar em polling ou SSE. |
