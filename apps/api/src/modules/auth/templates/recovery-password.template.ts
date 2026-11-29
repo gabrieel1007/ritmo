@@ -2,7 +2,7 @@ import type { Email } from "../../shared/nodemailer/interfaces/mailer.interface"
 
 const colors = {
   bg: "#09090b",
-  surface: "#111113",
+  surface: "#0f0f12",
   border: "#27272a",
   text: "#f4f4f5",
   textMuted: "#a1a1aa",
