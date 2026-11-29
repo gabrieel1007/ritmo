@@ -13,29 +13,10 @@ import { Alert } from "../../../ui/alert";
 import { Button } from "../../../ui/button";
 import { PasswordField } from "../../../ui/password-field";
 import { resetPassword, validateResetToken } from "../api/auth";
+import { ResetPasswordSkeleton } from "../components/skeleton/reset-password-skeleton";
 
 type ResetPasswordFormInput = z.input<typeof resetPasswordFormSchema>;
 type ResetPasswordFormOutput = z.output<typeof resetPasswordFormSchema>;
-
-const skeletonBlock = "rounded-md bg-fill-1";
-
-function ResetPasswordSkeleton() {
-  return (
-    <>
-      <Logo />
-      <div className="mt-6 flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <div className={`h-9 w-72 ${skeletonBlock}`} />
-          <div className={`h-6 w-56 ${skeletonBlock}`} />
-        </div>
-        <div className="flex flex-col gap-4">
-          <div className={`h-12 w-full ${skeletonBlock}`} />
-          <div className={`h-12 w-full ${skeletonBlock}`} />
-        </div>
-      </div>
-    </>
-  );
-}
 
 type ResetPasswordContentProps = {
   token: string;
@@ -72,7 +53,16 @@ function ResetPasswordContent({ token }: ResetPasswordContentProps) {
     },
   });
 
-  if (validateQuery.isPending) return <ResetPasswordSkeleton />;
+  if (validateQuery.isPending) {
+    return (
+      <>
+        <Logo />
+        <div className="mt-6">
+          <ResetPasswordSkeleton />
+        </div>
+      </>
+    );
+  }
 
   const validateError = validateQuery.error instanceof ApiError ? validateQuery.error : null;
   if (validateError?.code === "RESET_TOKEN_EXPIRED") {
