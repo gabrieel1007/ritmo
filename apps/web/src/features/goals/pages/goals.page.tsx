@@ -13,7 +13,7 @@ import { TextLink } from "../../../ui/text-link";
 import { DeleteGoalDialog } from "../components/delete-goal-dialog";
 import { EditGoalDrawer } from "../components/edit-goal-drawer";
 import { GoalRow } from "../components/goal-row";
-import { GoalsSkeleton } from "../components/goals-skeleton";
+import { GoalListSkeleton } from "../components/skeleton/goal-list-skeleton";
 
 const summaryText = (count: number, total: number) =>
   `${count} ${count === 1 ? "meta" : "metas"}, ${total} ${
@@ -78,7 +78,7 @@ export function GoalsPage() {
 
         <div className="flex min-w-0 flex-1 flex-col">
           {isLoading ? (
-            <GoalsSkeleton />
+            <GoalListSkeleton />
           ) : showError ? (
             <div className="flex flex-col items-start gap-4">
               <Alert variant="error">Não deu pra carregar suas metas.</Alert>
