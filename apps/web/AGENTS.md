@@ -10,7 +10,7 @@ Rules for `apps/web`. The root `AGENTS.md` rules also apply here.
 
 - React 19 + Vite 8 on Bun, Tailwind CSS v4 (`@tailwindcss/vite`)
 - Routing: React Router
-- UI primitives: Base UI (`@base-ui-components/react`), styled only with the tokens
+- UI primitives: Base UI (`@base-ui/react`), styled only with the tokens
 - Icons: Lucide (`lucide-react`), stroke 1.5, 16px inside labelled buttons, 20px in icon-only buttons
 - Forms: react-hook-form + zod, with the schemas from `@ritmo/schemas`
 - Server state: TanStack Query
@@ -36,6 +36,7 @@ src/
 │   └── <feature>/            auth, goals, week
 │       ├── pages/            <page>.page.tsx, one per route
 │       ├── components/       Components used only by this feature
+│       │   └── skeleton/     Skeletons used only by this feature, <name>-skeleton.tsx
 │       ├── hooks/            Hooks used only by this feature
 │       ├── api/              API calls used only by this feature
 │       └── lib/              Helpers used only by this feature
@@ -43,10 +44,14 @@ src/
 │                             password-field, stepper, progress-bar, drawer, confirm-dialog,
 │                             toast, alert, avatar, skeleton, tooltip, text-link)
 ├── components/               Components used by more than one feature or by a layout
-├── layouts/                  access-layout.tsx (centered column), app-layout.tsx (header + two columns)
+│   └── skeleton/             Skeleton pieces shared by features and layouts (button, input, text, …)
+├── layouts/                  access-layout.tsx (centered column), app-layout.tsx (composes the
+│                             session guard, app header, main area and mobile register button)
 ├── api/                      API client (credentials, X-Timezone), query keys, and API calls
 │                             used by more than one feature or by a layout
-└── lib/                      errors.ts (error code → pt-BR message), dates.ts, use-online.ts, …
+└── lib/                      Helpers and hooks shared by features and layouts: errors.ts (error
+                              code → pt-BR message), dates.ts, use-online.ts, use-session-guard.ts,
+                              use-sign-out.ts, use-register-goal-state.ts, …
 ```
 
 Only create the subfolders a feature needs.
@@ -91,6 +96,26 @@ Every screen below is its own page and route.
 - Loading keeps the component size: spinner + gerund ("Salvando…").
 - Selecting never changes the font weight.
 - Respect `prefers-reduced-motion`: no animation when it is on.
+
+### Composition
+
+- The whole web follows the composite pattern: screens are built by composing small components, each with a single responsibility, instead of large files that render and decide everything.
+- A page only composes: it reads route params, places the layout and its sections, and passes data or callbacks down. It holds no business logic, mutations, optimistic updates or long markup, and it stays short.
+- A component that grows past one clear responsibility (several sections, states or columns) is split into smaller components in the same `components/` folder, with a parent that composes them.
+- Logic leaves components: mutations, optimistic updates, toasts and side effects go to hooks, one hook per file, in the feature `hooks/` folder or in `src/lib/` when shared by features or layouts; pure transformations (grouping, summing, building optimistic state) go to `lib/` as plain functions that can be unit tested.
+- Each state of a screen (empty, error, offline, loaded) is its own component, chosen by a small parent, instead of long conditional blocks inside one component.
+- Prefer passing children and small props to composed parts over adding flags that switch a component between unrelated layouts.
+- Every component follows this rule, not only pages: drawers, dialogs, forms, layouts and shared components are split into parts and rebuilt by composing them as they grow.
+- Split only when it is possible and needed, that is, when the parts have their own responsibility and the split makes the code easier to read and maintain. Do not split a small, cohesive component just to create more files.
+- Apply this to every new or changed screen, layout and component, and split existing large files when they are touched.
+
+### Skeletons
+
+- Skeletons follow the same composite pattern. Every `components/` folder that needs loading states has a `skeleton/` subfolder holding them, one skeleton per file, named `<name>-skeleton.tsx` and exporting `<Name>Skeleton`.
+- Each visual piece has its own skeleton (button, input, icon button, text line, chip, row, card, dialog), and a larger skeleton (a list, a drawer, a modal, a page section) only composes the pieces it needs instead of drawing its own blocks.
+- Placement follows the component rule: a skeleton used by one feature lives in `src/features/<feature>/components/skeleton/`; a skeleton used by more than one feature or by a layout lives in `src/components/skeleton/`.
+- The base block is the `Skeleton` primitive in `src/ui/skeleton.tsx`; skeleton pieces are built on it and never repeat its styles.
+- A skeleton reproduces the size and spacing of the real component so nothing shifts when the content arrives. Fixed text that does not depend on data, such as titles and field labels, is rendered as real text, not as a skeleton block.
 
 ## Data, loading and errors
 
