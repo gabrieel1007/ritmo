@@ -92,6 +92,7 @@ Dentro do container, `localhost` é o próprio container, por isso o banco é ac
 | `GOOGLE_REDIRECT_URI`                                 | Não         | vazio                             | Endereço de retorno do Google. Em dev: `http://localhost:5173/api/auth/google/callback` |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Não         | `postgres` / `postgres` / `ritmo` | Credenciais do banco usadas pelo Docker Compose                                    |
 | `POSTGRES_PORT`                                       | Não         | `5432`                            | Porta do Postgres na sua máquina                                                   |
+| `TRUST_PROXY`                                         | Não         | `false`                           | `true` quando a API só é acessada pelo servidor do web (produção). Aí o limite de tentativas usa o IP real da pessoa, vindo do `X-Forwarded-For`. Com a API exposta direto, deixe `false` |
 | `TEST_DATABASE_URL`                                   | Não         | `…/ritmo_test`                    | Banco usado pelos testes (o nome precisa terminar em `_test`)                      |
 
 As três `GOOGLE_` são preenchidas juntas ou ficam todas vazias. Vazias, o botão "Continuar com Google" leva para `/entrar?error=google_failed`; preenchidas só em parte, a API não sobe.
