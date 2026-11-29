@@ -1,17 +1,43 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
-import { ConfirmEmailPage } from "./features/auth/pages/confirm-email.page";
-import { ExpiredLinkPage } from "./features/auth/pages/expired-link.page";
-import { ForgotPasswordPage } from "./features/auth/pages/forgot-password.page";
-import { ResetPasswordPage } from "./features/auth/pages/reset-password.page";
-import { SignInPage } from "./features/auth/pages/sign-in.page";
-import { SignUpPage } from "./features/auth/pages/sign-up.page";
-import { GoalsPage } from "./features/goals/pages/goals.page";
-import { WeekPage } from "./features/week/pages/week.page";
 import { AccessLayout } from "./layouts/access-layout";
 import { AppLayout } from "./layouts/app-layout";
 import { ToastProvider } from "./ui/toast";
 import { TooltipProvider } from "./ui/tooltip";
+
+const ConfirmEmailPage = lazy(() =>
+  import("./features/auth/pages/confirm-email.page").then((module) => ({
+    default: module.ConfirmEmailPage,
+  })),
+);
+const ExpiredLinkPage = lazy(() =>
+  import("./features/auth/pages/expired-link.page").then((module) => ({
+    default: module.ExpiredLinkPage,
+  })),
+);
+const ForgotPasswordPage = lazy(() =>
+  import("./features/auth/pages/forgot-password.page").then((module) => ({
+    default: module.ForgotPasswordPage,
+  })),
+);
+const ResetPasswordPage = lazy(() =>
+  import("./features/auth/pages/reset-password.page").then((module) => ({
+    default: module.ResetPasswordPage,
+  })),
+);
+const SignInPage = lazy(() =>
+  import("./features/auth/pages/sign-in.page").then((module) => ({ default: module.SignInPage })),
+);
+const SignUpPage = lazy(() =>
+  import("./features/auth/pages/sign-up.page").then((module) => ({ default: module.SignUpPage })),
+);
+const GoalsPage = lazy(() =>
+  import("./features/goals/pages/goals.page").then((module) => ({ default: module.GoalsPage })),
+);
+const WeekPage = lazy(() =>
+  import("./features/week/pages/week.page").then((module) => ({ default: module.WeekPage })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },

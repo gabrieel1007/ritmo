@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Navigate, Outlet } from "react-router";
 import { AccountMenu } from "../components/account-menu";
 import { AppHeader } from "../components/app-header";
@@ -50,7 +51,9 @@ export function AppLayout() {
           {session.error ? (
             <Alert variant="error">{getErrorMessage(session.error.code)}</Alert>
           ) : null}
-          <Outlet />
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
         </main>
 
         {showRegister ? <MobileRegisterButton disabled={registerDisabled} /> : null}
