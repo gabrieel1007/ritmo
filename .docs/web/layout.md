@@ -1,6 +1,6 @@
 # Layout e componentes — Ritmo
 
-Fonte: Figma "Ritmo — Metas semanais".
+Fonte: Figma "Ritmo — Metas semanais". As cores foram conferidas nas telas exportadas do Figma.
 
 Tema **escuro**, um único destaque **verde-lima** e fonte **Inter**. Todo valor usado nas telas vem dos tokens abaixo — nada de cor ou tamanho "solto".
 
@@ -27,12 +27,12 @@ Nomeadas pela **função**, não pela cor. Base: paleta do Tailwind (`zinc`, `li
 | Token | Valor | Hex | Uso |
 | --- | --- | --- | --- |
 | `bg` | zinc/950 | `#09090b` | Fundo da página |
-| `surface` | zinc/925 | `#0f0f12` | Drawer, bottom sheet, modal, toast |
-| `fill-1` | zinc/900 | `#18181b` | Botão secundário, campos, skeleton |
-| `fill-2` | zinc/850 | `#202023`* | Fundo de chip/selecionado mais forte |
+| `surface` | zinc/925 | `#0f0f12` | Drawer, bottom sheet, modal, campos, botão com borda, chip padrão |
+| `fill-1` | zinc/900 | `#18181b` | Botão secundário, botões do stepper, chip concluído, trilho da barra, alerta informativo, skeleton |
+| `fill-2` | zinc/850 | `#1f1f23`* | Toast e avatar |
 | `overlay` | black/a60 | `rgb(0 0 0 / .6)` | Fundo escurecido atrás de drawer/modal |
 
-\* `zinc/925` e `zinc/850` não existem no Tailwind padrão — são tons intermediários customizados (hex aproximado; confirmar no Figma).
+\* `zinc/925` e `zinc/850` não existem no Tailwind padrão — são tons intermediários customizados, com o hex medido nas telas do Figma.
 
 ### Bordas e tints
 
@@ -56,7 +56,7 @@ Nomeadas pela **função**, não pela cor. Base: paleta do Tailwind (`zinc`, `li
 | `primary-text` | lime/300 | `#bef264` | Links e texto em destaque ("Criar conta", "Desfazer" do toast) |
 | `focus` | lime/300 | `#bef264` | Anel de foco (teclado) |
 | `danger` | red/400 | `#f87171` | Erro, borda de campo inválido, botão destrutivo |
-| `danger-bg` | red/950 | `#450a0a` | Fundo de alerta de erro |
+| `danger-bg` | — | `#2a1011` | Fundo de alerta de erro e do ícone de erro |
 
 ---
 
@@ -171,7 +171,7 @@ Cada componente segue estas regras em vez de inventar as suas:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Ação principal** (uma por tela) | fundo `primary`, texto `on-primary` | `primary-hover` | `primary-pressed` | anel `focus` | fundo `fill-1`, texto `text-disabled` | spinner + "Salvando…" | — |
 | **Secundário (preenchido)** | fundo `fill-1` | + `tint-hover-soft` | + `tint-pressed` | anel `focus` | texto `text-disabled` | "Enviando…" | — |
-| **Com borda** (campo, chip, opção) | borda `border` | borda `border-hover` | fundo `fill-1` | anel `focus` | texto `text-disabled` | "…" | borda `primary` + fundo `primary-soft` · **erro:** borda `danger` |
+| **Com borda** (campo, chip, opção) | fundo `surface`, borda `border` | borda `border-hover` | fundo `fill-1` | anel `focus` | texto `text-disabled` | "…" | borda `primary` + fundo `primary-soft` · **erro:** borda `danger` |
 | **Sem borda** (link, item, ícone) | transparente | `tint-hover-soft` | `tint-pressed` | anel `focus` | texto `text-disabled` | "…" | `tint-selected` |
 
 ---
@@ -187,7 +187,7 @@ Altura ~44px, `radius/md`, texto `small-strong`, ícone opcional à esquerda (16
 | **Primário** | Ação principal da tela (lime) |
 | **Secundário** | "Cancelar", "Tentar de novo", "Reenviar link" (`fill-1`) |
 | **Ghost** | Ações discretas sem fundo |
-| **Com borda** | "Continuar com Google" (ícone do Google) |
+| **Com borda** | "Continuar com Google" (ícone do Google), fundo `surface` e borda `border` |
 | **Destrutivo** | "Excluir meta" (fundo `danger`) |
 
 Todas as variantes têm estados normal, carregando (spinner) e desabilitado.
@@ -198,7 +198,7 @@ Quadrado ~44px, fundo `fill-1`, `radius/md`, ícone 20px. Usado em: editar (láp
 
 ### Campo de texto (input)
 
-- Label acima (`small-strong`), campo com altura ~48px, fundo `fill-1`, borda `border`, `radius/md`, texto `body`.
+- Label acima (`small-strong`), campo com altura ~48px, fundo `surface`, borda `border`, `radius/md`, texto `body`.
 - Estados: vazio (placeholder), preenchido, **foco** (borda `primary`), **erro** (borda `danger` + mensagem `caption` em `danger` abaixo), desabilitado.
 - Texto de ajuda abaixo em `caption`/`text-muted` (ex.: "Mínimo de 8 caracteres.").
 - Campo de senha tem botão de olho (mostrar/ocultar).
@@ -207,6 +207,8 @@ Quadrado ~44px, fundo `fill-1`, `radius/md`, ícone 20px. Usado em: editar (láp
 ### Stepper "x na semana"
 
 `[−]  [ 3  x na semana ]  [+]`
+
+Os botões `−` e `+` têm fundo `fill-1`. A caixa do valor é como um campo: fundo `surface` e borda `border`.
 
 - Valor de **1 a 7**. Botão `−` desabilitado no 1, `+` desabilitado no 7.
 - Texto de ajuda muda conforme o valor:
@@ -221,11 +223,11 @@ Pílula (`radius/full`) com ícone + nome + contagem `feitas/meta` (ex.: "Medita
 
 | Estado | Visual | Comportamento |
 | --- | --- | --- |
-| **Padrão** | ícone `+`, borda tracejada | Clique soma +1 |
-| **Feita hoje** | ícone `✓`, borda sólida | Sem clique até meia-noite |
-| **Concluída** | ícone `✓` e contagem em `primary`, fundo `primary-soft` | Não clicável |
+| **Padrão** | ícone `+`, fundo `surface`, borda tracejada | Clique soma +1 |
+| **Feita hoje** | ícone `✓`, sem fundo, borda sólida | Sem clique até meia-noite |
+| **Concluída** | ícone `✓` e contagem em `primary`, fundo `fill-1`, sem borda | Não clicável |
 | **Desabilitado (offline)** | esmaecido | Clique não faz nada |
-| **Nome longo** | corta em **200px** com "…" | Nome completo no hover e no histórico |
+| **Nome longo** | corta em **200px** com "…" | Nome completo só no hover do chip |
 
 ### Barra de progresso
 
@@ -243,7 +245,7 @@ Nome (`body-strong`) + "3 de 5 vezes nesta semana" (`small`/`text-muted`) à esq
 
 ### Toast
 
-Flutua na parte de baixo (centralizado), fundo `surface`, `shadow`, `radius/md`. Ícone + mensagem + ação opcional em `primary-text` ("Desfazer", "Tentar de novo", "Entendi"). Some depois de **6s**.
+Flutua na parte de baixo (centralizado), fundo `fill-2`, `shadow`, `radius/md`. Ícone + mensagem + ação opcional em `primary-text` ("Desfazer", "Tentar de novo", "Entendi"). Some depois de **6s**.
 
 - Sucesso: ícone `circle-check` lime.
 - Erro: ícone `circle-alert` vermelho.
@@ -268,7 +270,7 @@ Bloco com ícone + texto, `radius/md`.
 
 ### Avatar
 
-Círculo ~36px, fundo `fill-1`, **iniciais** do nome (ex.: "MA") em `caption`.
+Círculo ~36px, fundo `fill-2`, borda `border`, **iniciais** do nome (ex.: "MA") em `caption`.
 
 ### Skeleton (carregando)
 
@@ -293,9 +295,9 @@ Ilustração do logo em órbita (círculo com pontos e um ponto lime), título `
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
   --color-bg: var(--color-zinc-950);
-  --color-surface: #111113;
+  --color-surface: #0f0f12;
   --color-fill-1: var(--color-zinc-900);
-  --color-fill-2: #202023;
+  --color-fill-2: #1f1f23;
   --color-border: var(--color-zinc-800);
   --color-border-hover: var(--color-zinc-700);
   --color-divider: var(--color-zinc-900);
@@ -314,7 +316,7 @@ Ilustração do logo em órbita (círculo com pontos e um ponto lime), título `
   --color-focus: var(--color-lime-300);
 
   --color-danger: var(--color-red-400);
-  --color-danger-bg: var(--color-red-950);
+  --color-danger-bg: #2a1011;
 
   --radius-sm: 6px;
   --radius-md: 12px;

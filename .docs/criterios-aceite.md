@@ -55,7 +55,7 @@ Formato: **Dado** (contexto) · **Quando** (ação) · **Então** (resultado). A
 
 - **CA-33** — Dada uma meta não marcada hoje e não concluída, quando toco no chip, então a contagem soma +1 **na hora**, o item aparece em "Hoje" com a hora atual e vejo o toast ""Meditar" concluída · 4 de 5" com "Desfazer" por 6s.
 - **CA-34** — Dada uma meta já marcada hoje, quando toco no chip, então nada acontece (sem clique até meia-noite).
-- **CA-35** — Dada uma meta que chega à frequência (ex.: 5/5), então o chip vira "concluído" (lime), não aceita mais toques e o toast diz "fechada nesta semana".
+- **CA-35** — Dada uma meta que chega à frequência (ex.: 5/5), então o chip vira "concluído" (fundo cinza `fill-1`, com o ✓ e a contagem em lime), não aceita mais toques e o toast diz "fechada nesta semana".
 - **CA-36** — Quando clico em "Desfazer" no toast ou no histórico, então a marcação sai do histórico e a contagem diminui 1.
 - **CA-37** — Dado que desfiz uma marcação **de hoje**, então o chip volta a aceitar toque hoje.
 - **CA-38** — Dado um erro ao marcar, então a contagem volta ao valor anterior e vejo "Não deu pra marcar "Meditar". Tente de novo." com "Tentar de novo".

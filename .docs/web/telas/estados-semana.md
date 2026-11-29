@@ -19,7 +19,7 @@ Prancha do Figma "Semana · estados de partes da tela".
 | --- | --- | --- |
 | **Padrão** | `+ Meditar 3/5`, borda tracejada | Toque soma +1 |
 | **Feita hoje** | `✓ Meditar 3/5`, borda sólida | Já marcada hoje: **sem clique até meia-noite**. Desfazer no histórico de hoje libera de novo |
-| **Concluído** | `✓ Meditar 5/5` em lime, fundo `primary-soft` | Não clicável; desfazer pelo histórico |
+| **Concluído** | `✓ Meditar 5/5`, com o `✓` e a contagem em lime, fundo `fill-1` e sem borda | Não clicável; desfazer pelo histórico |
 | **Desabilitado (sem conexão)** | Esmaecido | Mostra a contagem salva; tocar não faz nada até a conexão voltar |
 | **Nome longo** | `+ Ler 20 páginas do livro do cl… 1/3` | Corta em **200px** com "…"; o nome completo aparece só no hover do chip (no histórico, o nome também é cortado) |
 
