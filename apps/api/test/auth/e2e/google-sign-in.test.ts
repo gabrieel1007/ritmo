@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 import { app } from "../../../src/app";
 import {
   encodeGoogleFlow,
@@ -36,10 +36,14 @@ describe("GET /api/auth/google/callback", () => {
   });
 
   it("should fail when the state does not match the cookie", async () => {
+    const error = spyOn(console, "error").mockImplementation(() => {});
+
     const response = await get("/api/auth/google/callback?code=abc&state=other", flowCookie);
 
     expect(response.headers.get("location")).toEndWith("/entrar?error=google_failed");
     expect(response.headers.get("set-cookie")).not.toContain("ritmo_session=");
+    expect(error).toHaveBeenCalledWith("[google] sign-in failed", expect.anything());
+    error.mockRestore();
   });
 
   it("should fail when the flow cookie is missing", async () => {

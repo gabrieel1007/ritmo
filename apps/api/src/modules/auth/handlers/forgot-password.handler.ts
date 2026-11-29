@@ -8,11 +8,10 @@ const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000;
 
 export class ForgotPasswordHandler {
-  private readonly resendCooldown = new RateLimiter(1, RESEND_COOLDOWN_MS);
-
   constructor(
     private readonly authRepository: IAuthRepository,
     private readonly authSharedService: AuthSharedService,
+    private readonly resendCooldown = new RateLimiter(1, RESEND_COOLDOWN_MS),
   ) {}
 
   async execute(command: ForgotPasswordCommand) {

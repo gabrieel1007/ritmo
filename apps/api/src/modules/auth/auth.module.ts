@@ -16,7 +16,7 @@ import { GoogleCallbackHandler } from "./handlers/google-callback.handler";
 import { ResetPasswordHandler } from "./handlers/reset-password.handler";
 import { SignInHandler } from "./handlers/sign-in.handler";
 import { SignOutHandler } from "./handlers/sign-out.handler";
-import { SignUpHandler } from "./handlers/sign-up.handler";
+import { createSignUpLimiter, SignUpHandler } from "./handlers/sign-up.handler";
 import { StartGoogleSignInHandler } from "./handlers/start-google-sign-in.handler";
 import { ValidateResetTokenHandler } from "./handlers/validate-reset-token.handler";
 import { AuthRepository } from "./repositories/auth.repository";
@@ -28,14 +28,14 @@ const googleClient = new GoogleOAuthClient();
 
 export const authGuard = createAuthGuard(authSharedService);
 
+export const signUpLimiter = createSignUpLimiter();
+
 export const authModule = new Elysia({ name: "auth", prefix: "/auth" })
-  .use(signUpController(new SignUpHandler(authRepository, authSharedService)))
+  .use(signUpController(new SignUpHandler(authRepository, authSharedService, signUpLimiter)))
   .use(signInController(new SignInHandler(authRepository, authSharedService)))
   .use(signOutController(new SignOutHandler(authRepository), authGuard))
   .use(forgotPasswordController(new ForgotPasswordHandler(authRepository, authSharedService)))
-  .use(
-    validateResetTokenController(new ValidateResetTokenHandler(authRepository, authSharedService)),
-  )
+  .use(validateResetTokenController(new ValidateResetTokenHandler(authSharedService)))
   .use(resetPasswordController(new ResetPasswordHandler(authRepository, authSharedService)))
   .use(googleSignInController(new StartGoogleSignInHandler(googleClient)))
   .use(

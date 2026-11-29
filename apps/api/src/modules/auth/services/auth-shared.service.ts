@@ -1,5 +1,6 @@
 import { env, isProduction } from "../../../env";
 import type { User } from "../../shared/database/schema";
+import { AppError } from "../../shared/errors/app-error";
 import type { IMailerAdapter } from "../../shared/nodemailer/interfaces/mailer.interface";
 import type { IAuthRepository } from "../interfaces/auth.interface";
 import { buildPasswordResetEmail } from "../templates/recovery-password.template";
@@ -15,6 +16,9 @@ export const sessionCookieOptions = (expires: Date) => ({
   path: "/",
   expires,
 });
+
+export const resetTokenExpired = () =>
+  new AppError("RESET_TOKEN_EXPIRED", 410, "This reset link has expired");
 
 export class AuthSharedService {
   private readonly timingSafetyHash = Bun.password.hash("timing-safety-password", {
@@ -62,6 +66,12 @@ export class AuthSharedService {
 
   hashToken(token: string) {
     return new Bun.CryptoHasher("sha256").update(token).digest("hex");
+  }
+
+  async findValidResetTokenOrFail(token: string) {
+    const result = await this.authRepository.findValidResetToken(this.hashToken(token));
+    if (!result) throw resetTokenExpired();
+    return result;
   }
 
   async createSession(userId: string) {

@@ -23,13 +23,15 @@ export const googleCallbackController = (handler: GoogleCallbackHandler) =>
         return redirect(webUrl("/entrar?error=google_cancelled"), 302);
       }
 
-      if (!flow || !query.code || !query.state || query.state !== flow.state) {
+      if (!flow || !query.code || !query.state) {
         return redirect(webUrl("/entrar?error=google_failed"), 302);
       }
 
       try {
         const command = new GoogleCallbackCommand(
           query.code,
+          query.state,
+          flow.state,
           flow.codeVerifier,
           flow.nonce,
           flow.timezone,
