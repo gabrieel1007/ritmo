@@ -4,8 +4,8 @@ Rules for `apps/api`. The root `AGENTS.md` rules also apply here.
 
 ## README
 
-- `apps/api/README.md` is written in **pt-BR** and must stay **short and easy to read**: what the API is, stack, how to run it from a fresh clone, environment variables, scripts, troubleshooting and links.
-- Architecture, project structure, database model, API contract and Docker details live in **this file**, not in the README.
+- `apps/api/README.md` is written in **pt-BR** and must stay **short and easy to read**: what the API is, stack, how to run it from a fresh clone (local services, migrations, seed and Mailpit), how to build and run the Docker image, environment variables, scripts, sample data, troubleshooting and links.
+- Architecture, project structure, database model, API contract, tests and the internal Docker details (image stages, `.dockerignore`, build context) live in **this file**, not in the README.
 - After every change, check whether the README is still accurate (setup steps, environment variables, scripts, links).
 - If it needs an update, make it and **tell the user** what changed in the README and why.
 - If it does not need an update, say nothing about it.
@@ -26,8 +26,23 @@ bun run db:generate    # generate a migration from the Drizzle schema
 bun run db:migrate     # apply migrations
 bun run db:studio      # open Drizzle Studio
 bun run db:seed        # create the sample user (steve@email.com) with the Figma data; skips if it exists
-docker compose up -d postgres   # start only the local Postgres
+docker compose up -d postgres mailpit   # start the local services (Postgres and Mailpit)
 ```
+
+## Environment variables
+
+Validated with Zod in `src/env.ts`. An invalid or missing required value prints the fields and stops the process. The template is `.env.example`.
+
+| Variable                                                      | Default                     | Notes                                                                 |
+| ------------------------------------------------------------- | --------------------------- | --------------------------------------------------------------------- |
+| `DATABASE_URL`                                                | —                           | Required. Also read by `drizzle.config.ts` for the migrations         |
+| `PORT`                                                        | `3333`                      |                                                                       |
+| `NODE_ENV`                                                    | `development`               | `development`, `test` or `production`                                 |
+| `WEB_URL`                                                     | `http://localhost:5173`     | Base of the links sent by email and of the Google redirects           |
+| `USER_OPENAPI`, `PASSWORD_OPENAPI`                            | —                           | Required. Basic Auth of `/docs`                                       |
+| `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`                     | empty                       | Required in production. Without `SMTP_HOST`, emails are only logged   |
+| `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM`                       | `587`, `false`, `Ritmo <no-reply@ritmo.app>` |                                                      |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | empty                   | All three or none                                                     |
 
 ## Project structure
 
@@ -39,19 +54,24 @@ apps/api/
 │   ├── env.ts                  Environment variables validated with Zod (the app fails on startup if invalid)
 │   └── modules/
 │       ├── shared/
-│       │   ├── shared.module.ts            Global plugins (error handler)
+│       │   ├── shared.module.ts            Global plugins (request logger, error handler, body guard)
 │       │   ├── database/
 │       │   │   ├── index.ts                Drizzle instance (db), postgres client and Database type
-│       │   │   └── schema.ts               Tables, enums, indexes, checks and relations
-│       │   ├── openapi/docs.ts             OpenAPI (Scalar) in pt-BR, protected by Basic Auth
+│       │   │   ├── schema.ts               Tables, enums, indexes, checks and relations
+│       │   │   └── seed.ts                 db:seed: sample user steve@email.com with the Figma data
+│       │   ├── openapi/docs.ts             OpenAPI (Scalar) in pt-BR at /docs, protected by Basic Auth
+│       │   ├── http/                       body-guard.ts (JSON only, 100 KB) and request-logger.ts (non-2xx requests)
+│       │   ├── nodemailer/                 IMailerAdapter and MailerAdapter (SMTP; without SMTP_HOST it only logs)
 │       │   ├── errors/
 │       │   │   ├── app-error.ts            AppError and the ErrorCode union
 │       │   │   ├── error-handler.ts        Global onError: AppError, validation, 404 and 500
 │       │   │   └── database-error.ts       isUniqueViolation(error, constraint)
 │       │   └── helpers/
 │       │       └── calendar.ts             Timezone parsing, local date, week (Sunday to Saturday)
-│       ├── auth/                   Sign up, sign in, sign out, password reset, sessions, auth guard (guards/)
-│       │   └── helpers/            rate-limiter.ts (in-memory fixed window), mailer.ts (sendEmail, logs for now)
+│       ├── auth/                   Sign up, sign in, sign out, password reset, Google sign-in, sessions, auth guard (guards/)
+│       │   ├── adapters/           google-oauth.adapter.ts (authorization URL, code exchange, id_token checks)
+│       │   ├── templates/          recovery-password.template.ts (password reset email)
+│       │   └── helpers/            rate-limiter.ts (in-memory fixed window), pkce.ts, google-flow-cookie.ts
 │       ├── users/                  GET /me
 │       │   └── helpers/            user-presenter.ts (presentUser, getInitials), also used by auth
 │       ├── goals/                  Goals CRUD, mark and undo completions
@@ -61,8 +81,7 @@ apps/api/
 ├── drizzle/                    Generated SQL migrations and their snapshots
 ├── Dockerfile                  API image
 ├── Dockerfile.dockerignore     Ignore rules for the build (context is the repo root)
-├── compose.yml                 Postgres + API
-├── compose.example.yml         Template of compose.yml
+├── compose.yml                 Local services: Postgres and Mailpit
 ├── drizzle.config.ts           drizzle-kit config (schema path, migrations folder, DATABASE_URL)
 ├── bunfig.toml                 Test preload
 ├── .env.example                Environment variables template
@@ -273,7 +292,7 @@ All routes are under `/api`, except `/health` and the docs (`/docs`, `/docs/json
 - **JSON only**: a request with a body must send `Content-Type: application/json`, otherwise `415 UNSUPPORTED_MEDIA_TYPE`. Requests without a body (for example marking a goal) need no content type.
 - **Body size**: at most 100 KB (`MAX_BODY_BYTES`), with or without `Content-Length`, otherwise `413 PAYLOAD_TOO_LARGE`. Bun also rejects anything over 200 KB before it reaches the app.
 - **Logs**: each request that does not end in `2xx` is logged as one JSON line (`method`, `path`, `status`, `durationMs`). Successful requests, `/health` and tests are not logged (see `.docs/trade-offs.md`, TO-03).
-- **Google sign-in** (hand-made OAuth 2.0 + OpenID Connect, no library): `GET /api/auth/google` stores `state`, `code_verifier` and `nonce` in the `ritmo_google_oauth` cookie (`httpOnly`, path `/api/auth/google`, 10 minutes) and redirects with a S256 code challenge. The callback checks `state`, exchanges the code with the verifier and validates the `id_token` claims (`iss`, `aud`, `exp`, `nonce`, `email_verified`); the token comes straight from Google's token endpoint over TLS, so its signature is not checked again. A linked Google account signs in; a verified email that already has a password account gets Google linked to it; a new email gets a passwordless account. Disabled when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` or `GOOGLE_REDIRECT_URI` is missing.
+- **Google sign-in** (hand-made OAuth 2.0 + OpenID Connect, no library): `GET /api/auth/google` stores `state`, `code_verifier` and `nonce` in the `ritmo_google_oauth` cookie (`httpOnly`, path `/api/auth/google`, 10 minutes) and redirects with a S256 code challenge. The callback checks `state`, exchanges the code with the verifier and validates the `id_token` claims (`iss`, `aud`, `exp`, `nonce`, `email_verified`); the token comes straight from Google's token endpoint over TLS, so its signature is not checked again. A linked Google account signs in; a verified email that already has a password account gets Google linked to it; a new email gets a passwordless account. Disabled when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI` are all empty (the button then redirects to `google_failed`); setting only some of them stops the API on startup.
 - **Rate limits** (in memory, per process): sign in 5 per 15 min per IP + email, sign up 10 per hour per IP, password reset 1 per 60 s per email.
 
 | Method   | Route                                          | Login | Success                                                                     | Errors                                                                               |
@@ -421,15 +440,12 @@ The per-goal progress query belongs to the `goals` context: `GoalsRepository.fin
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Dockerfile`              | Two stages on `oven/bun:1.3-alpine`: install dependencies from the root `bun.lock` (`--frozen-lockfile --filter api`), then copy `packages/schemas`, `src/`, `drizzle/` and configs. Runs as the non-root `bun` user, exposes `3333`, healthcheck on `/health` |
 | `Dockerfile.dockerignore` | Used because the context is the repo root: excludes `node_modules`, `.env`, `.git`, docs, `apps/web` (except its `package.json`, needed by the frozen lockfile), `apps/api/docker` and `apps/api/test`                                                         |
-| `compose.yml`             | `postgres` (healthcheck, data in `./docker/pgdata`) and `api` (built from this folder)                                                                                                                                                                         |
-| `compose.example.yml`     | Template of `compose.yml`; keep both in sync                                                                                                                                                                                                                   |
+| `compose.yml`             | Local services: `postgres` (healthcheck, data in `./docker/pgdata`) and `mailpit` (SMTP on `1025`, UI on `8025`)                                                                                                                                                                          |
 
-- The build context is the **repo root** (`context: ../..`, `dockerfile: apps/api/Dockerfile`), so the image uses the monorepo `bun.lock` and the `@ritmo/schemas` workspace. The image is tagged `ritmo-api:local`.
+- The build context is the **repo root** (`dockerfile: apps/api/Dockerfile`), so the image uses the monorepo `bun.lock` and the `@ritmo/schemas` workspace. Build it from the repo root: `docker build -f apps/api/Dockerfile -t ritmo-api:local .`.
 - A new workspace the API depends on must be copied in the `Dockerfile` (its `package.json` in the `deps` stage and its sources in the `runner` stage).
-- `api` reads `.env` (`env_file`), but `DATABASE_URL` and `PORT` are set in `environment` so the container reaches the `postgres` service.
-- `api` runs `bun run db:migrate && exec bun src/index.ts`: pending migrations first, then the server. `exec` makes the API the main process, so it receives `SIGTERM` and closes the database connections.
-- `api` starts only when `postgres` is healthy. Both restart `unless-stopped`.
-- For development, start only the database: `docker compose up -d postgres`.
+- The image runs `bun src/index.ts` and does not apply migrations; run `bun run db:migrate` against the target database before starting it.
+- `compose.yml` holds only the local services. The API itself runs with Bun (`bun dev`) and reaches them on `localhost` (`DATABASE_URL`, and `SMTP_HOST=localhost`, `SMTP_PORT=1025`, `SMTP_USER=admin`, `SMTP_PASSWORD=admin` for Mailpit).
 
 ## Tests
 
@@ -450,7 +466,8 @@ test/
 ├── mocks/
 │   └── in-memory-<context>.repository.ts   Fake repository implementing the module interface
 ├── shared/
-│   └── unit/                 Pure helpers
+│   ├── unit/                 Pure helpers
+│   └── e2e/                  Global HTTP behaviour (body guard, logs)
 └── <context>/
     ├── unit/                 Handlers and services with the in-memory repository. No database
     ├── integration/          Repositories against the real test database
@@ -461,8 +478,8 @@ test/
 
 | Module   | Unit                                                                                                                                            | Integration        | E2E                                                                                           |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------- |
-| `auth`   | `auth-shared.service`, `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `validate-reset-token`, `reset-password` handlers                   | `auth.repository`  | `sign-up`, `sign-in`, `sign-out`, `password-reset`                                            |
-| `shared` | `calendar`                                                                                                                                      | —                  | —                                                                                             |
+| `auth`   | `auth-shared.service`, `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `validate-reset-token`, `reset-password` handlers, `google-sign-in`, `recovery-password.template` | `auth.repository`  | `sign-up`, `sign-in`, `sign-out`, `password-reset`, `google-sign-in`                          |
+| `shared` | `calendar`                                                                                                                                      | —                  | `http` (body guard and request logs)                                                          |
 | `users`  | `users-shared.service`, `get-me.handler`, `user-presenter`                                                                                      | `users.repository` | `me`                                                                                          |
 | `goals`  | `goals-shared.service`, `week-progress`, `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` handlers | `goals.repository` | `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` |
 | `week`   | `week-shared.service`, `get-week.handler`                                                                                                       | `week.repository`  | `get-week`                                                                                    |
