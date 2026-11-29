@@ -42,6 +42,7 @@ Validated with Zod in `src/env.ts`. An invalid or missing required value prints 
 | `USER_OPENAPI`, `PASSWORD_OPENAPI`                            | —                           | Required. Basic Auth of `/docs`                                       |
 | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`                     | empty                       | Required in production. Without `SMTP_HOST`, emails are only logged   |
 | `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM`                       | `587`, `false`, `Ritmo <no-reply@ritmo.app>` |                                                      |
+| `TRUST_PROXY`                                                 | `false`                     | `true` only when the API is reachable only through a proxy (the web server). The rate limits then use the last `X-Forwarded-For` entry |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | empty                   | All three or none                                                     |
 
 ## Project structure
@@ -71,7 +72,7 @@ apps/api/
 │       ├── auth/                   Sign up, sign in, sign out, password reset, Google sign-in, sessions, auth guard (guards/)
 │       │   ├── adapters/           google-oauth.adapter.ts (authorization URL, code exchange, id_token checks)
 │       │   ├── templates/          recovery-password.template.ts (password reset email)
-│       │   └── helpers/            rate-limiter.ts (in-memory fixed window), pkce.ts, google-flow-cookie.ts
+│       │   └── helpers/            rate-limiter.ts (in-memory fixed window), client-ip.ts, pkce.ts, google-flow-cookie.ts
 │       ├── users/                  GET /me
 │       │   └── helpers/            user-presenter.ts (presentUser, getInitials), also used by auth
 │       ├── goals/                  Goals CRUD, mark and undo completions
@@ -293,7 +294,7 @@ All routes are under `/api`, except `/health` and the docs (`/docs`, `/docs/json
 - **Body size**: at most 100 KB (`MAX_BODY_BYTES`), with or without `Content-Length`, otherwise `413 PAYLOAD_TOO_LARGE`. Bun also rejects anything over 200 KB before it reaches the app.
 - **Logs**: each request that does not end in `2xx` is logged as one JSON line (`method`, `path`, `status`, `durationMs`). Successful requests, `/health` and tests are not logged (see `.docs/trade-offs.md`, TO-03).
 - **Google sign-in** (hand-made OAuth 2.0 + OpenID Connect, no library): `GET /api/auth/google` stores `state`, `code_verifier` and `nonce` in the `ritmo_google_oauth` cookie (`httpOnly`, path `/api/auth/google`, 10 minutes) and redirects with a S256 code challenge. The callback checks `state`, exchanges the code with the verifier and validates the `id_token` claims (`iss`, `aud`, `exp`, `nonce`, `email_verified`); the token comes straight from Google's token endpoint over TLS, so its signature is not checked again. A linked Google account signs in; a verified email that already has a password account gets Google linked to it; a new email gets a passwordless account. Disabled when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI` are all empty (the button then redirects to `google_failed`); setting only some of them stops the API on startup.
-- **Rate limits** (in memory, per process): sign in 5 per 15 min per IP + email, sign up 10 per hour per IP, password reset 1 per 60 s per email.
+- **Rate limits** (in memory, per process): sign in 5 per 15 min per IP + email, sign up 10 per hour per IP, password reset 1 per 60 s per email. The IP is the connection IP, or the last `X-Forwarded-For` entry when `TRUST_PROXY=true` (`auth/helpers/client-ip.ts`).
 
 | Method   | Route                                          | Login | Success                                                                     | Errors                                                                               |
 | -------- | ---------------------------------------------- | ----- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -478,7 +479,7 @@ test/
 
 | Module   | Unit                                                                                                                                            | Integration        | E2E                                                                                           |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------- |
-| `auth`   | `auth-shared.service`, `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `validate-reset-token`, `reset-password` handlers, `google-sign-in`, `recovery-password.template` | `auth.repository`  | `sign-up`, `sign-in`, `sign-out`, `password-reset`, `google-sign-in`                          |
+| `auth`   | `auth-shared.service`, `sign-up`, `sign-in`, `sign-out`, `forgot-password`, `validate-reset-token`, `reset-password` handlers, `google-sign-in`, `recovery-password.template`, `client-ip` | `auth.repository`  | `sign-up`, `sign-in`, `sign-out`, `password-reset`, `google-sign-in`                          |
 | `shared` | `calendar`                                                                                                                                      | —                  | `http` (body guard and request logs)                                                          |
 | `users`  | `users-shared.service`, `get-me.handler`, `user-presenter`                                                                                      | `users.repository` | `me`                                                                                          |
 | `goals`  | `goals-shared.service`, `week-progress`, `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` handlers | `goals.repository` | `list-goals`, `create-goal`, `update-goal`, `delete-goal`, `complete-goal`, `undo-completion` |
