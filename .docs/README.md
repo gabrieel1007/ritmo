@@ -25,7 +25,7 @@ Valem para a API e para o web.
 
 | Arquivo | O que tem |
 | --- | --- |
-| [web/arquitetura.md](web/arquitetura.md) | Como uma tela é montada, dados e cache, sessão, formulários, sem conexão e produção |
+| [web/arquitetura.md](web/arquitetura.md) | Como uma tela é montada, dados e cache, sessão, formulários, sem conexão, produção e testes |
 | [web/layout.md](web/layout.md) | O design system: cores, tipografia, espaçamentos e componentes |
 | [web/telas/](web/telas/README.md) | O conteúdo, os estados e os textos de cada tela |
 | [web/trade-offs.md](web/trade-offs.md) | As decisões do web |

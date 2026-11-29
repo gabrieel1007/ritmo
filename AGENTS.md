@@ -18,6 +18,9 @@ It is a monorepo managed with [Bun workspaces](https://bun.sh/docs/install/works
 bun install        # install all workspaces
 bun run ritmo:web  # start the web app
 bun run ritmo:api  # start the API
+bun run test       # run the API and web tests
+bun run test:api   # run the API tests (needs PostgreSQL)
+bun run test:web   # run the web tests
 ```
 
 See `apps/web/README.md` and `apps/api/README.md` for app-specific details.
@@ -72,13 +75,15 @@ bun run check      # Biome lint + format check, then typecheck of every workspac
 
 ## Tests
 
-- The API suite (`bun run test` in `apps/api`) must pass before every commit that touches the API or `packages/schemas`. The API `AGENTS.md` describes how to run it.
+- `bun run test` runs both suites from the root.
+- The API suite (`bun run test:api` from the root, or `bun run test` in `apps/api`) must pass before every commit that touches the API or `packages/schemas`. The API `AGENTS.md` describes how to run it.
+- The web suite (`bun run test:web` from the root, or `bun run test` in `apps/web`) must pass before every commit that touches the web or `packages/schemas`. It needs no database. The web `AGENTS.md` describes its structure and when a test is required.
 
 ## Branches and CI
 
 - `main` is the production branch and `homolog` the staging branch. Work is done in a branch created from `homolog` and merged into it through a pull request.
-- Pull requests to `homolog` run `bun run check` (`.github/workflows/ci-homolog.yml`).
-- Pull requests to `main` run `bun run check` and the API tests against a PostgreSQL service (`.github/workflows/ci-main.yml`).
+- Pull requests to `homolog` run `bun run check` and the web tests (`.github/workflows/ci-homolog.yml`).
+- Pull requests to `main` run `bun run check`, the web tests and the API tests against a PostgreSQL service (`.github/workflows/ci-main.yml`).
 - A pull request is merged only when its checks pass.
 
 ## Commits

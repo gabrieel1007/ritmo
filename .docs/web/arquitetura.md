@@ -119,3 +119,25 @@ O texto mostrado vem do `code`, pela tabela de `src/lib/errors.ts`. O `message` 
 Todas as respostas levam headers de segurança (`X-Content-Type-Options`, `X-Frame-Options` e `Referrer-Policy`). O caminho do arquivo é conferido para nunca sair da pasta do build.
 
 As variáveis do servidor e do navegador são validadas com Zod, e a imagem Docker roda esse servidor na porta 8080. Os detalhes de como rodar estão no [README do web](../../apps/web/README.md).
+
+## 8. Testes
+
+O web tem testes unitários com o `bun test`, em `apps/web/test/`, fora do `src`. A pasta repete a organização do código: o teste de `src/features/week/lib/optimistic-week.ts` é `test/features/week/lib/optimistic-week.test.ts`.
+
+**O que é testado.** As partes que decidem algo sem depender da tela:
+
+| Área | Arquivos | O que os testes garantem |
+| --- | --- | --- |
+| Atualização otimista | `features/week/lib/optimistic-week.ts` | Marcar soma 1, marca "feita hoje", fecha a meta na frequência e põe o item provisório no topo. Desfazer tira 1 sem passar de 0, libera o chip só se a marcação era de hoje e reabre a meta |
+| Resumo da semana | `lib/week-cache.ts` | A mesma conta da API: `min(feitas, frequência)`, porcentagem arredondada (19 de 32 → 59%) e semana fechada |
+| Histórico | `features/week/lib/group-history.ts` | Agrupa por dia, do mais novo para o mais antigo, e ordena as horas |
+| Datas | `lib/dates.ts` | "22 a 28 de novembro", semana entre dois meses, "Hoje", "Ontem", "Terça" sem o "-feira" e hora em 24h |
+| Erros | `lib/errors.ts` | A mensagem de cada código e o `isSessionError`, que não confunde senha errada com sessão expirada |
+| Outros | `to-goals-list`, `format-countdown`, `confirm-email-state` | O resumo de "Suas metas", o "0:45" do reenvio e o estado da tela "Confira seu e-mail" |
+| Cliente da API | `api/client.ts` | `X-Timezone`, `credentials: "include"`, corpo em JSON e cada falha virando o `ApiError` certo. O `fetch` é simulado |
+
+**O que não é testado.** Páginas, componentes e hooks. Testá-los pediria um DOM simulado e os providers de Query, Router e Toast. Como a composição (TO-06) tira a lógica deles para funções puras, essa lógica já está coberta, e o resto é conferido nos critérios de aceite.
+
+**Como os testes ficam estáveis.** O preload fixa o fuso em `America/Sao_Paulo`, e os testes usam datas fixas, nunca a data de hoje. As fixtures de `test/setup/` montam as respostas da API, e cada teste muda só o campo de que precisa.
+
+Os testes rodam no CI dos pull requests para a `homolog` e a `main`. As regras de quando criar um teste estão no `apps/web/AGENTS.md`, seção _Tests_.

@@ -28,6 +28,7 @@ No `bun dev`, o Vite encaminha as chamadas `/api` para a API (`API_PROXY_TARGET`
 | `bun run build:server` | Gera o servidor de produção (`dist-server/server.js`)        |
 | `bun start`            | Roda o servidor de produção (depois do `build` e do `build:server`) |
 | `bun run typecheck`    | Só a checagem de tipos                                       |
+| `bun run test`         | Testes unitários (`bun test`)                                |
 
 ## Variáveis de ambiente
 
@@ -81,6 +82,16 @@ As telas seguem o padrão de composição:
 O Tailwind CSS v4 é carregado pelo plugin `@tailwindcss/vite` e importado em `src/index.css`, onde ficam os tokens do tema.
 
 As regras completas (estrutura, nomes, componentes, dados e carregamento) estão no [`AGENTS.md`](AGENTS.md) desta pasta.
+
+## Testes
+
+Os testes ficam em `test/`, fora do `src/`, repetindo as pastas do código: o teste de `src/lib/dates.ts` é `test/lib/dates.test.ts`. Cobrem as funções puras (datas, resumo da semana, atualização otimista, histórico, mensagens de erro e contagem do reenvio) e o cliente da API, com o `fetch` simulado. Não precisam da API nem do banco.
+
+```bash
+bun run test
+```
+
+O preload (`test/setup/preload.ts`) fixa o fuso em `America/Sao_Paulo`, para "Hoje", "Ontem" e as horas darem o mesmo resultado em qualquer máquina. Os testes também rodam no CI de todo pull request.
 
 ## Checagens
 

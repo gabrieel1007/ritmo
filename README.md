@@ -23,7 +23,7 @@ Na raiz ficam:
 
 - `AGENTS.md`: regras comuns a todos os apps (código, documentação e commits). Cada app tem o seu.
 - `biome.json`: lint e formatação de todo o monorepo.
-- `.github/workflows/`: CI dos pull requests (checagens para a `homolog`; checagens e testes para a `main`).
+- `.github/workflows/`: CI dos pull requests (checagens e testes do web para a `homolog`; checagens e testes do web e da API para a `main`).
 
 ## Como rodar
 
@@ -112,4 +112,14 @@ bun run format
 bun run check
 ```
 
-O `check` roda o Biome (lint e formato) e a checagem de tipos de todos os workspaces.
+```bash
+bun run test
+```
+
+O `check` roda o Biome (lint e formato) e a checagem de tipos de todos os workspaces. O `test` roda os testes da API e do web juntos. Para rodar só um deles:
+
+| Comando | O que roda |
+| --- | --- |
+| `bun run test` | Testes da API e do web |
+| `bun run test:api` | Só os da API. Precisam do Postgres rodando (`docker compose -f apps/api/compose.yml up -d postgres`) |
+| `bun run test:web` | Só os do web. Não precisam de nada rodando |

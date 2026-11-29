@@ -24,6 +24,7 @@ bun preview            # preview the production build (no /api proxy)
 bun run build:server   # bundle the production server (dist-server/server.js)
 bun start              # run the production server
 bun run typecheck      # type check only
+bun run test           # unit tests (bun test)
 ```
 
 ## Environment variables
@@ -77,6 +78,9 @@ apps/web/
 ├── server/                   Production server (Bun.serve): index.ts serves dist/ and forwards /api
 │                             to API_URL; env.ts validates its environment
 ├── vite.config.ts            Tailwind and React plugins, /api proxy for dev, and the vendor chunks
+├── test/                     Unit tests, mirroring src/ (see Tests)
+├── bunfig.toml               Test root and preload
+├── tsconfig.test.json        Type check of the tests (bun and vite/client types)
 ├── Dockerfile                Builds the app and the server; the image runs server.js on port 8080
 └── .env.example              Environment variables template
 ```
@@ -161,3 +165,30 @@ Every screen below is its own page and route.
 - Skeletons stand in for data only, in the shape of the final content (chips, history rows, goal rows). No spinner or "Carregando..." for a whole page.
 - No artificial delays (`setTimeout`/sleep) to pad loading states.
 - API errors are handled by their `code`, mapped to the pt-BR messages in `src/lib/errors.ts`. Validation errors use the `fields` of the `422` to mark the right input.
+
+## Tests
+
+Tests live **outside `src`**, in `apps/web/test`, and mirror the `src` folders: the test of `src/<path>/<name>.ts` is `test/<path>/<name>.test.ts`. They run with `bun test` (`bun run test` here, or `bun run test:web` from the root) and in the CI of every pull request.
+
+```
+test/
+├── setup/
+│   ├── preload.ts            Fixes TZ=America/Sao_Paulo and VITE_API_URL=/api. Loaded by bunfig.toml
+│   ├── week-fixture.ts       buildGoal / buildHistoryItem / buildWeek: response objects with overridable fields
+│   └── fetch-mock.ts         mockFetch, jsonResponse and restoreFetchAfterEach for the API client
+├── api/                      client.test.ts
+├── lib/                      Shared pure helpers (dates, errors, week-cache, …)
+└── features/<feature>/lib/   Pure helpers of each feature
+```
+
+### Rules
+
+- Every pure function (a file in `lib/`, a feature `lib/` or a helper with no React, no DOM and no side effects) has unit tests. A new pure function, or a change in one, comes with its tests in the same change, in the mirrored path.
+- The API client (`src/api/client.ts`) is tested with `mockFetch`, never with real requests.
+- Pages, components and hooks are not unit tested; keep their logic in pure functions so it can be tested.
+- One `describe` per function, one `it("should ...")` per behavior, written as arrange → act → assert.
+- Build data with the fixtures in `test/setup/` and override only the fields the test is about.
+- Use fixed dates (`"2026-11-26"`, `new Date("2026-11-26T12:00:00Z")`), never the current date. The preload fixes the timezone, so "Hoje", "Ontem" and times are the same on every machine.
+- Error assertions check `code` and `status`, never the message text. Expected pt-BR UI text (such as `"22 a 28 de novembro"`) is compared exactly.
+- No non-null assertions (`!`) in tests: build the values the test needs instead.
+- Test descriptions are in English. No comments in tests.
