@@ -15,10 +15,10 @@ export function GoalChip({ goal, disabled = false, offline = false, onMark }: Go
   const isOfflineDisabled = offline && !isDone;
 
   const stateClasses = goal.isCompleted
-    ? "border-transparent bg-primary-soft"
+    ? "border-transparent bg-fill-1"
     : goal.doneToday
       ? "border border-border"
-      : "border border-dashed border-border";
+      : "border border-dashed border-border bg-surface";
 
   return (
     <Tooltip label={goal.title}>

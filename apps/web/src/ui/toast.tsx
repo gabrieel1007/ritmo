@@ -39,7 +39,7 @@ function ToastList() {
           <BaseToast.Root
             key={toast.id}
             toast={toast}
-            className="flex w-full max-w-md items-center gap-3 rounded-md bg-surface px-4 py-3 text-small shadow-toast"
+            className="flex w-full max-w-md items-center gap-3 rounded-md bg-fill-2 px-4 py-3 text-small shadow-toast"
           >
             <Icon
               aria-hidden="true"

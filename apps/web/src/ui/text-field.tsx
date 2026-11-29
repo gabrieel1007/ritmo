@@ -11,7 +11,7 @@ type TextFieldProps = Omit<ComponentProps<typeof Input>, "className"> & {
 };
 
 export const fieldControlClasses = [
-  "h-12 w-full min-w-0 rounded-md border border-border bg-fill-1 px-4 text-body text-text",
+  "h-12 w-full min-w-0 rounded-md border border-border bg-surface px-4 text-body text-text",
   "truncate placeholder:text-text-placeholder outline-none transition-colors duration-quick ease-standard",
   "hover:border-border-hover focus:border-primary focus-visible:ring-2 focus-visible:ring-focus",
   "data-invalid:border-danger data-invalid:hover:border-danger data-invalid:focus:border-danger data-invalid:focus-visible:ring-danger",

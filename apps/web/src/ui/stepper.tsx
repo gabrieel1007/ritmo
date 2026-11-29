@@ -55,7 +55,7 @@ export function Stepper({
           </NumberField.Decrement>
           <div
             className={[
-              "flex h-12 flex-1 items-center justify-center gap-2 rounded-md border bg-fill-1",
+              "flex h-12 flex-1 items-center justify-center gap-2 rounded-md border bg-surface",
               error ? "border-danger" : "border-border",
             ].join(" ")}
           >

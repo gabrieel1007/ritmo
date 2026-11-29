@@ -20,8 +20,8 @@ const variantClasses: Record<ButtonVariant, { normal: string; disabled: string }
   },
   outline: {
     normal:
-      "border border-border bg-fill-1 text-text hover:border-border-hover active:bg-tint-pressed",
-    disabled: "border border-border bg-fill-1 text-text-disabled",
+      "border border-border bg-surface text-text hover:border-border-hover active:bg-tint-pressed",
+    disabled: "border border-border bg-surface text-text-disabled",
   },
   danger: {
     normal: "bg-danger text-on-primary active:opacity-90",
