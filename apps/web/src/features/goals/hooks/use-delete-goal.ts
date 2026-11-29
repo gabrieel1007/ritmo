@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { ApiError } from "../../../api/client";
 import { deleteGoal } from "../../../api/goals";
 import { queryKeys } from "../../../api/query-keys";
+import { isSessionError } from "../../../lib/errors";
 import { useOnline } from "../../../lib/use-online";
 import { useToast } from "../../../ui/toast";
 import { toGoalsList } from "../lib/to-goals-list";
@@ -25,6 +26,7 @@ export const useDeleteGoal = (goal: GoalProgressResponse | null, close: () => vo
     },
     onError: (error, target) => {
       close();
+      if (isSessionError(error)) return;
       if (error instanceof ApiError && error.code === "GOAL_NOT_FOUND") {
         queryClient.invalidateQueries({ queryKey: queryKeys.goals });
         return;

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../../../api/client";
 import { undoCompletion } from "../../../api/goals";
 import { queryKeys } from "../../../api/query-keys";
+import { isSessionError } from "../../../lib/errors";
 import { useOnline } from "../../../lib/use-online";
 import { useToast } from "../../../ui/toast";
 import { withRemovedCompletion } from "../lib/optimistic-week";
@@ -43,6 +44,7 @@ export const useUndoCompletion = () => {
     },
     onError: (error, variables, context) => {
       if (context?.previous) queryClient.setQueryData(queryKeys.week, context.previous);
+      if (isSessionError(error)) return;
       if (error instanceof ApiError && error.code === "COMPLETION_NOT_FOUND") {
         queryClient.invalidateQueries({ queryKey: queryKeys.week });
         return;

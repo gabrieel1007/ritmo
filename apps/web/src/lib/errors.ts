@@ -1,4 +1,4 @@
-import type { ClientErrorCode } from "../api/client";
+import { ApiError, type ClientErrorCode } from "../api/client";
 
 const errorMessages: Partial<Record<ClientErrorCode, string>> = {
   NETWORK_ERROR: "Sem conexão. Confira a internet e tente de novo.",
@@ -14,3 +14,8 @@ const errorMessages: Partial<Record<ClientErrorCode, string>> = {
 const fallbackMessage = "Algo deu errado do nosso lado. Tente de novo em instantes.";
 
 export const getErrorMessage = (code: ClientErrorCode) => errorMessages[code] ?? fallbackMessage;
+
+const sessionErrorCodes = new Set<ClientErrorCode>(["UNAUTHORIZED", "SESSION_EXPIRED"]);
+
+export const isSessionError = (error: unknown): error is ApiError =>
+  error instanceof ApiError && sessionErrorCodes.has(error.code);

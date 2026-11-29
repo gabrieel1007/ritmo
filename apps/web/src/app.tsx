@@ -1,8 +1,9 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { AccessLayout } from "./layouts/access-layout";
 import { AppLayout } from "./layouts/app-layout";
+import { isSessionError } from "./lib/errors";
 import { ToastProvider } from "./ui/toast";
 import { TooltipProvider } from "./ui/tooltip";
 
@@ -39,7 +40,15 @@ const WeekPage = lazy(() =>
   import("./features/week/pages/week.page").then((module) => ({ default: module.WeekPage })),
 );
 
+const redirectOnSessionError = (error: unknown) => {
+  if (!isSessionError(error)) return;
+  const state = error.code === "SESSION_EXPIRED" ? { sessionExpired: true } : undefined;
+  void router.navigate("/entrar", { replace: true, state }).then(() => queryClient.clear());
+};
+
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: redirectOnSessionError }),
+  mutationCache: new MutationCache({ onError: redirectOnSessionError }),
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
 });
 

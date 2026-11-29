@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ApiError } from "../../../api/client";
 import { completeGoal, OPTIMISTIC_PREFIX } from "../../../api/goals";
 import { queryKeys } from "../../../api/query-keys";
+import { isSessionError } from "../../../lib/errors";
 import { useOnline } from "../../../lib/use-online";
 import { useToast } from "../../../ui/toast";
 import { withMarkedGoal } from "../lib/optimistic-week";
@@ -56,6 +57,7 @@ export const useMarkGoal = (undo: (input: UndoCompletionInput) => void) => {
     },
     onError: (error, goal, context) => {
       if (context?.previous) queryClient.setQueryData(queryKeys.week, context.previous);
+      if (isSessionError(error)) return;
 
       const apiError = error instanceof ApiError ? error : null;
       if (apiError?.code === "GOAL_ALREADY_COMPLETED") {
