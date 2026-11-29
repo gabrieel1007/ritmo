@@ -1,7 +1,14 @@
 node_modules
 dist
+dist-server
 .env
 .env.*
 !.env.example
 *.log
 .DS_Store
+
+.docker
+apps/api/docker
+apps/api/data
+
+skip

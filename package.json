@@ -1,9 +1,21 @@
 {
   "name": "ritmo",
   "private": true,
-  "workspaces": ["apps/*"],
   "scripts": {
-    "dev:web": "bun --filter web dev",
-    "dev:api": "bun --filter api dev"
+    "ritmo:web": "bun --filter web dev",
+    "ritmo:api": "bun --filter api dev",
+    "test": "bun --filter api --filter web test",
+    "test:api": "bun --filter api test",
+    "test:web": "bun --filter web test",
+    "format": "biome format --write .",
+    "check": "biome check . && bun run typecheck",
+    "typecheck": "bun --filter '*' typecheck"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9"
   }
 }

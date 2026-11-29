@@ -1,0 +1,11 @@
+**/node_modules
+**/.env
+**/.env.*
+**/*.log
+.git
+.docs
+skip
+apps/web/*
+!apps/web/package.json
+apps/api/docker
+apps/api/test

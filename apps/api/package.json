@@ -6,17 +6,28 @@
   "scripts": {
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
+    "test": "bun test",
+    "test:unit": "bun test test/*/unit",
+    "test:integration": "bun test test/*/integration",
+    "test:e2e": "bun test test/*/e2e",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:seed": "bun src/modules/shared/database/seed.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@elysiajs/openapi": "^1.4.17",
+    "@ritmo/schemas": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "elysia": "^1.4.32",
-    "postgres": "^4.1.1"
+    "nodemailer": "^10.6.1",
+    "postgres": "^4.1.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
+    "@types/nodemailer": "^8.0.2",
     "drizzle-kit": "^0.31.11",
     "typescript": "^7.0.2"
   }
