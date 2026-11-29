@@ -21,27 +21,10 @@ services:
     environment:
       MP_DATABASE: /data/mailpit.db
       MP_SMTP_AUTH: "admin:admin"
-      MP_SMTP_AUTH_ALLOW_INSECURE: 1 # necessário sem TLS
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
       MP_UI_AUTH: "admin:admin"
     volumes:
       - ./data/mailpit:/data
     ports:
       - "1025:1025"
       - "8025:8025"
-
-  api:
-    build:
-      context: ../..
-      dockerfile: apps/api/Dockerfile
-    image: ritmo-api:local
-    restart: unless-stopped
-    env_file: .env
-    environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-ritmo}
-      PORT: ${PORT:-3333}
-    command: ["sh", "-c", "bun run db:migrate && exec bun src/index.ts"]
-    ports:
-      - "${PORT:-3333}:${PORT:-3333}"
-    depends_on:
-      postgres:
-        condition: service_healthy
