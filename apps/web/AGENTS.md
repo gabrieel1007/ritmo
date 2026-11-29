@@ -47,7 +47,7 @@ src/
 ├── main.tsx                  Mounts <App />
 ├── app.tsx                   Providers (query client, toast) and the router; pages are loaded with lazy()
 ├── env.ts                    Browser environment (VITE_API_URL) validated with Zod
-├── index.css                 Tailwind import + @theme tokens (from .docs/layout/components.md §10)
+├── index.css                 Tailwind import + @theme tokens (from .docs/web/layout.md §10)
 ├── features/
 │   └── <feature>/            auth, goals, week
 │       ├── pages/            <page>.page.tsx, one per route
@@ -97,19 +97,19 @@ Only create the subfolders a feature needs.
 
 Every screen below is its own page and route.
 
-| Page (in `features/`)                 | Route              | Layout | Screens (`docs/design/screens/`)     |
-| ------------------------------------- | ------------------ | ------ | ------------------------------------ |
-| `auth/pages/sign-in.page.tsx`         | `/entrar`          | access | 01, 02 · mobile 09, 10               |
-| `auth/pages/sign-up.page.tsx`         | `/criar-conta`     | access | 03 · mobile 11                       |
-| `auth/pages/forgot-password.page.tsx` | `/recuperar-senha` | access | 04 · mobile 12                       |
-| `auth/pages/confirm-email.page.tsx`   | `/confirmar-email` | access | 05 · mobile 13                       |
-| `auth/pages/reset-password.page.tsx`  | `/nova-senha`      | access | 06 · mobile 14                       |
-| `auth/pages/expired-link.page.tsx`    | `/link-expirado`   | access | 07 · mobile 15                       |
-| `week/pages/week.page.tsx`            | `/`                | app    | 16–25 (first goal 17) · mobile 26–34 |
-| `goals/pages/goals.page.tsx`          | `/metas`           | app    | 46–67                                |
+| Page (in `features/`)                 | Route              | Layout | Spec (`.docs/web/telas/`)                          |
+| ------------------------------------- | ------------------ | ------ | -------------------------------------------------- |
+| `auth/pages/sign-in.page.tsx`         | `/entrar`          | access | `entrar.md`, `estados-acesso.md`                   |
+| `auth/pages/sign-up.page.tsx`         | `/criar-conta`     | access | `criar-conta.md`, `estados-acesso.md`              |
+| `auth/pages/forgot-password.page.tsx` | `/recuperar-senha` | access | `esqueci-senha.md`                                 |
+| `auth/pages/confirm-email.page.tsx`   | `/confirmar-email` | access | `confira-email.md`                                 |
+| `auth/pages/reset-password.page.tsx`  | `/nova-senha`      | access | `nova-senha.md`                                    |
+| `auth/pages/expired-link.page.tsx`    | `/link-expirado`   | access | `link-expirado.md`                                 |
+| `week/pages/week.page.tsx`            | `/`                | app    | `semana.md`, `primeira-meta.md`, `estados-semana.md` |
+| `goals/pages/goals.page.tsx`          | `/metas`           | app    | `gerenciar-metas.md`                               |
 
-- "Cadastrar meta" (35–45) and "Editar meta" (60–67) are drawers, and "Excluir meta" (47–57) is a confirm dialog. They open over their page and have no route.
-- Routes under the app layout require a session: without one, or on `401`, the user goes to `/entrar`.
+- "Cadastrar meta" (`cadastrar-meta.md`) and "Editar meta" (`editar-meta.md`) are drawers, and "Excluir meta" (`excluir-meta.md`) is a confirm dialog. They open over their page and have no route.
+- Routes under the app layout require a session: without one, the user goes to `/entrar`. An `UNAUTHORIZED` or `SESSION_EXPIRED` from any request does the same (`QueryCache` and `MutationCache` in `app.tsx`), with the "Sua sessão expirou" notice for `SESSION_EXPIRED`.
 - Route paths are in pt-BR; feature folders, files and components are in English.
 - Pages are loaded on demand: `app.tsx` imports each page with `lazy()`, and both layouts wrap the `Outlet` in `Suspense`. A new page is added the same way, never with a direct import.
 - The build splits the libraries into the `react`, `forms` and `vendor` chunks (`build.rolldownOptions.output.codeSplitting` in `vite.config.ts`). A new heavy library goes into one of these groups.
@@ -123,7 +123,7 @@ Every screen below is its own page and route.
 ## Components
 
 - A component used by one feature lives in that feature's `components/`. It moves to `src/components/` only when a second feature or a layout uses it.
-- Design tokens (colors, typography, spacing, radius, motion) come from `.docs/layout/components.md` and live in the Tailwind `@theme`. Never use a raw Tailwind palette class (`zinc-900`, `lime-400`) or a hex value in a component. The only exception is a third-party brand mark, such as the Google colors in `google-icon.tsx`.
+- Design tokens (colors, typography, spacing, radius, motion) come from `.docs/web/layout.md` and live in the Tailwind `@theme`. Never use a raw Tailwind palette class (`zinc-900`, `lime-400`) or a hex value in a component. The only exception is a third-party brand mark, such as the Google colors in `google-icon.tsx`.
 - Buttons and other clickable controls have `cursor-pointer` in their classes, and `cursor-not-allowed` when disabled.
 - Icon-only buttons always have `aria-label` and a tooltip.
 - Focus ring only with the keyboard (`focus-visible`), color `focus`.

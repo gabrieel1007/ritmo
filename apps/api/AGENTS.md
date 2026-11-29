@@ -44,6 +44,8 @@ Validated with Zod in `src/env.ts`. An invalid or missing required value prints 
 | `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM`                       | `587`, `false`, `Ritmo <no-reply@ritmo.app>` |                                                      |
 | `TRUST_PROXY`                                                 | `false`                     | `true` only when the API is reachable only through a proxy (the web server). The rate limits then use the last `X-Forwarded-For` entry |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | empty                   | All three or none                                                     |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | `postgres`, `postgres`, `ritmo`, `5432` | Read only by `compose.yml`, not by the API                   |
+| `TEST_DATABASE_URL`                                           | `…/ritmo_test`              | Read only by the tests (`test/setup/preload.ts`); the database name must end in `_test` |
 
 ## Project structure
 
