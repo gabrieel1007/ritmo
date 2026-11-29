@@ -57,7 +57,7 @@ export function Button({
       className={[
         "inline-flex h-11 items-center justify-center gap-2 rounded-md px-4 text-small font-medium",
         "outline-none transition-colors duration-quick ease-standard focus-visible:ring-2 focus-visible:ring-focus",
-        "data-disabled:cursor-not-allowed",
+        "cursor-pointer data-disabled:cursor-not-allowed",
         fullWidth ? "w-full" : "",
         variantClasses[variant][disabled ? "disabled" : "normal"],
       ].join(" ")}

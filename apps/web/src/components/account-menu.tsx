@@ -14,7 +14,7 @@ export function AccountMenu({ user, isSigningOut, onSignOut }: AccountMenuProps)
     <Menu.Root>
       <Menu.Trigger
         aria-label={`Conta de ${user.name}`}
-        className="rounded-full outline-none transition-colors duration-quick ease-standard focus-visible:ring-2 focus-visible:ring-focus"
+        className="cursor-pointer rounded-full outline-none transition-colors duration-quick ease-standard focus-visible:ring-2 focus-visible:ring-focus"
       >
         <Avatar initials={user.initials} name={user.name} />
       </Menu.Trigger>

@@ -7,7 +7,7 @@ const buttonClasses = [
   "outline-none transition-colors duration-quick ease-standard",
   "hover:shadow-[inset_0_0_0_999px_var(--color-tint-hover-soft)] active:shadow-[inset_0_0_0_999px_var(--color-tint-pressed)]",
   "focus-visible:ring-2 focus-visible:ring-focus",
-  "data-disabled:cursor-not-allowed data-disabled:text-text-disabled",
+  "cursor-pointer data-disabled:cursor-not-allowed data-disabled:text-text-disabled",
 ].join(" ");
 
 type StepperProps = {

@@ -31,7 +31,7 @@ export function HistoryItem({ item, disabled = false, onUndo }: HistoryItemProps
         type="button"
         disabled={isSaving || disabled}
         onClick={() => onUndo(item)}
-        className="shrink-0 rounded-sm text-caption text-text-muted underline underline-offset-2 outline-none transition-colors duration-quick ease-standard hover:text-text focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:text-text-disabled disabled:hover:text-text-disabled"
+        className="shrink-0 cursor-pointer rounded-sm text-caption text-text-muted underline underline-offset-2 outline-none transition-colors duration-quick ease-standard hover:text-text focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:text-text-disabled disabled:hover:text-text-disabled"
       >
         Desfazer
       </button>

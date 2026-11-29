@@ -32,7 +32,7 @@ export function GoalChip({ goal, disabled = false, offline = false, onMark }: Go
           isOfflineDisabled ? "text-text-disabled" : "text-text",
           "outline-none transition-colors duration-quick ease-standard focus-visible:ring-2 focus-visible:ring-focus",
           stateClasses,
-          isBlocked ? "cursor-not-allowed" : "hover:border-border-hover",
+          isBlocked ? "cursor-not-allowed" : "cursor-pointer hover:border-border-hover",
         ].join(" ")}
       >
         {isDone ? (

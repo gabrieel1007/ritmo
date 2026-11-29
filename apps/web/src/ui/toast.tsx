@@ -57,7 +57,7 @@ function ToastList() {
                   toast.actionProps?.onClick?.(event);
                   close(toast.id);
                 }}
-                className="shrink-0 rounded-sm text-small font-medium text-primary-text outline-none hover:underline focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:text-text-disabled disabled:no-underline"
+                className="shrink-0 cursor-pointer rounded-sm text-small font-medium text-primary-text outline-none hover:underline focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:text-text-disabled disabled:no-underline"
               />
             ) : null}
           </BaseToast.Root>
