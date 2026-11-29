@@ -24,7 +24,7 @@ Os valores do `.env.example` já funcionam para rodar localmente.
 ### 2. Subir os serviços e a API
 
 ```bash
-docker compose up -d postgres mailpit
+docker compose up -d --wait postgres mailpit
 bun run db:migrate
 bun run db:seed   # opcional: usuário de exemplo
 bun dev

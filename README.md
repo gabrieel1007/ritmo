@@ -38,7 +38,17 @@ Na raiz ficam:
 
 ## Como rodar
 
-Requisitos: [Bun](https://bun.sh) 1.3+ e [Docker](https://docs.docker.com/get-docker/) com Docker Compose.
+Requisitos: [Git](https://git-scm.com), [Bun](https://bun.sh) 1.3+ e [Docker](https://docs.docker.com/get-docker/) com Docker Compose. As portas `5432` (Postgres), `3333` (API), `5173` (web), `1025` e `8025` (Mailpit) precisam estar livres.
+
+**0. Clone o projeto**
+
+```bash
+git clone https://github.com/gabrieel1007/ritmo.git
+```
+
+```bash
+cd ritmo
+```
 
 Todos os comandos abaixo são rodados na **raiz do projeto**.
 
@@ -51,8 +61,10 @@ bun install
 **2. Suba os serviços da API (Postgres e Mailpit)**
 
 ```bash
-docker compose -f apps/api/compose.yml up -d postgres mailpit
+docker compose -f apps/api/compose.yml up -d --wait postgres mailpit
 ```
+
+O `--wait` faz o comando esperar o Postgres ficar pronto. Na primeira vez, ele leva alguns segundos para criar o banco.
 
 **3. Crie os arquivos de variáveis de ambiente**
 
@@ -107,6 +119,10 @@ SMTP_PASSWORD=admin
 
 Com o `SMTP_HOST` vazio, como vem no `.env.example`, o link só aparece no terminal da API.
 
+**Login com Google em desenvolvimento**
+
+O botão "Continuar com Google" só funciona com as três variáveis `GOOGLE_` preenchidas no `apps/api/.env`, com as credenciais de um cliente OAuth do Google Cloud. Sem elas, como vem no `.env.example`, o botão leva para "Não deu pra entrar com o Google agora", e o resto do app funciona normalmente. Veja o [README da API](apps/api/README.md).
+
 Para mais detalhes, incluindo como buildar e rodar as imagens Docker, veja o README de cada app: [API](apps/api/README.md) e [web](apps/web/README.md).
 
 ## Documentação
@@ -132,5 +148,5 @@ O `check` roda o Biome (lint e formato) e a checagem de tipos de todos os worksp
 | Comando | O que roda |
 | --- | --- |
 | `bun run test` | Testes da API e do web |
-| `bun run test:api` | Só os da API. Precisam do Postgres rodando (`docker compose -f apps/api/compose.yml up -d postgres`) |
+| `bun run test:api` | Só os da API. Precisam do Postgres rodando (`docker compose -f apps/api/compose.yml up -d --wait postgres`) |
 | `bun run test:web` | Só os do web. Não precisam de nada rodando |

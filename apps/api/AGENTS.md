@@ -26,7 +26,7 @@ bun run db:generate    # generate a migration from the Drizzle schema
 bun run db:migrate     # apply migrations
 bun run db:studio      # open Drizzle Studio
 bun run db:seed        # create the sample user (steve@email.com) with the Figma data; skips if it exists
-docker compose up -d postgres mailpit   # start the local services (Postgres and Mailpit)
+docker compose up -d --wait postgres mailpit   # start the local services (Postgres and Mailpit)
 ```
 
 ## Environment variables
@@ -567,7 +567,7 @@ describe("POST /api/goals", () => {
 
 ### Commands
 
-The local Postgres must be running for integration and e2e tests (`docker compose up -d postgres`).
+The local Postgres must be running for integration and e2e tests (`docker compose up -d --wait postgres`).
 
 ```bash
 bun run test               # all tests
@@ -578,7 +578,7 @@ bun run test:e2e
 
 ## Before committing
 
-1. Make sure the local Postgres is running (`docker compose up -d postgres` in `apps/api`).
+1. Make sure the local Postgres is running (`docker compose up -d --wait postgres` in `apps/api`).
 2. Run the whole suite from `apps/api`: `bun run test`.
 3. **If any test fails, do not commit.** Stop and tell the user:
    - which tests failed (file and test name);
