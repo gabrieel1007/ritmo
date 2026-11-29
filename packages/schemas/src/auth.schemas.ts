@@ -1,22 +1,27 @@
 import { z } from "zod";
 
+export const MAX_EMAIL_LENGTH = 254;
+export const MAX_NAME_LENGTH = 100;
+export const MAX_PASSWORD_LENGTH = 128;
+
 const email = z
   .string({ error: "Digite seu e-mail." })
   .trim()
   .toLowerCase()
+  .max(MAX_EMAIL_LENGTH, { error: "Use no máximo 254 caracteres." })
   .pipe(z.email({ error: "Digite um e-mail válido, como nome@email.com" }));
 
 const newPassword = z
   .string({ error: "Digite uma senha." })
   .min(8, { error: "A senha precisa ter pelo menos 8 caracteres." })
-  .max(128, { error: "Use no máximo 128 caracteres." });
+  .max(MAX_PASSWORD_LENGTH, { error: "Use no máximo 128 caracteres." });
 
 export const signUpSchema = z.object({
   name: z
     .string({ error: "Diga como podemos te chamar." })
     .trim()
     .min(1, { error: "Diga como podemos te chamar." })
-    .max(100, { error: "Use no máximo 100 caracteres." }),
+    .max(MAX_NAME_LENGTH, { error: "Use no máximo 100 caracteres." }),
   email,
   password: newPassword,
 });
@@ -26,7 +31,7 @@ export const signInSchema = z.object({
   password: z
     .string({ error: "Digite sua senha." })
     .min(1, { error: "Digite sua senha." })
-    .max(128, { error: "Use no máximo 128 caracteres." }),
+    .max(MAX_PASSWORD_LENGTH, { error: "Use no máximo 128 caracteres." }),
 });
 
 export const forgotPasswordSchema = z.object({ email });
