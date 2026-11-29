@@ -1,0 +1,120 @@
+# Arquitetura — Web
+
+Como o web do Ritmo funciona por dentro: de onde vêm os dados, como uma tela é montada e o que acontece quando a pessoa marca uma meta, perde a conexão ou a sessão expira. O visual está em [layout.md](layout.md), o conteúdo de cada tela em [telas/](telas/README.md) e as decisões em [trade-offs.md](trade-offs.md).
+
+Este documento explica os fluxos. A estrutura de pastas, as regras de dependência, as rotas, os nomes e as regras de composição e de skeleton estão no [`apps/web/AGENTS.md`](../../apps/web/AGENTS.md), que é a referência e não é repetido aqui.
+
+---
+
+## 1. Visão geral
+
+O web é uma SPA em React, servida por um servidor Bun próprio em produção. Ele não guarda nada de negócio: tudo vem da API, e o navegador só mantém uma cópia em cache.
+
+| Peça | Papel |
+| --- | --- |
+| **React Router** | Duas famílias de rota: as de acesso (deslogado) e as do app (logado), cada uma com o seu layout |
+| **TanStack Query** | O cache dos dados da API, os estados de carregamento e erro e as mutações |
+| **react-hook-form + `@ritmo/schemas`** | Os formulários, validados com os mesmos schemas Zod que a API usa |
+| **Base UI** | Os componentes acessíveis (drawer, diálogo, toast, tooltip), estilizados com os tokens do [layout.md](layout.md) |
+| **Tailwind CSS v4** | Os estilos, com os tokens do tema em `src/index.css` |
+
+## 2. Como uma tela é montada
+
+Usando "Sua semana" como exemplo, as peças se encaixam assim:
+
+```
+app.tsx (rota "/", lazy)
+└── AppLayout                    confere a sessão e monta o cabeçalho
+    └── WeekPage                 só escolhe o estado e passa dados e callbacks
+        ├── useQuery(week)       os dados
+        ├── useMarkGoal          marcar, com atualização otimista e toast
+        ├── useUndoCompletion    desfazer, idem
+        └── um estado por vez:
+            WeekSkeleton · WeekLoadError · FirstGoalEmpty · WeekBoard
+            (+ WeekOfflineBanner quando está sem conexão)
+```
+
+A página não tem regra: ela lê o estado da query e da conexão e escolhe **um** componente para mostrar. A lógica de marcar e desfazer fica nos hooks, e as contas (somar o progresso e montar o estado otimista) ficam em funções puras em `lib/`, testáveis sem renderizar nada (TO-06).
+
+## 3. Dados
+
+**Cache por assunto.** Cada assunto tem uma chave de cache (`src/api/query-keys.ts`):
+
+| Chave | O que guarda | Quem usa |
+| --- | --- | --- |
+| `me` | A pessoa logada | `AppLayout`, menu da conta |
+| `week` | Tudo de "Sua semana": datas, resumo, metas e histórico | `WeekPage`, cabeçalho |
+| `goals` | A lista de "Suas metas" | `GoalsPage` |
+| `reset-token` | O e-mail do link de nova senha | `ResetPasswordPage` |
+
+O `QueryClient` não tenta de novo quando uma requisição falha (`retry: false`) e não busca de novo ao voltar para a aba (`refetchOnWindowFocus: false`). Assim, um erro aparece na hora, e a pessoa decide quando "Tentar de novo".
+
+**Mutações atualizam o cache, não buscam tudo de novo.** As respostas da API de marcar, desfazer, cadastrar e editar já trazem a meta e o resumo atualizados. O hook grava isso direto no cache com `setQueryData`, e a tela muda sem uma nova requisição. Quando a mudança afeta a outra tela (por exemplo, excluir em "Suas metas" muda "Sua semana"), o cache dela é marcado como velho (`invalidateQueries`) e é buscado de novo quando ela abrir.
+
+**Atualização otimista (marcar e desfazer).** Marcar uma meta mostra o resultado antes de a API responder:
+
+1. **`onMutate`:** cancela buscas da semana em andamento, guarda uma cópia do cache e grava a versão otimista, com a contagem +1 e um item provisório no histórico (id começando com `optimistic-`). O chip fica travado enquanto isso.
+2. **`onSuccess`:** troca a meta e o resumo pelos da API, troca o item provisório pelo real e mostra o toast com "Desfazer".
+3. **`onError`:** volta a cópia guardada. Depois, depende do código do erro:
+   - `GOAL_ALREADY_COMPLETED` (fechada em outro aparelho): busca a semana de novo e mostra "Você já completou…" com "Entendi";
+   - `ALREADY_DONE_TODAY` ou `GOAL_NOT_FOUND`: só busca a semana de novo, porque a tela estava desatualizada;
+   - qualquer outro: mostra "Não deu pra marcar…" com "Tentar de novo".
+
+As funções que montam o estado otimista (`withMarkedGoal` e `withRemovedCompletion`) ficam em `features/week/lib/optimistic-week.ts` e recalculam o resumo com a mesma conta da API (`summarizeGoals`).
+
+## 4. Cliente da API e sessão
+
+**Uma função para todas as chamadas.** O `apiRequest` (`src/api/client.ts`) é o único lugar que chama o `fetch`:
+
+- envia o header `X-Timezone` com o fuso do navegador e, quando há corpo, o `Content-Type: application/json`;
+- usa `credentials: "include"`, para o navegador mandar o cookie de sessão;
+- transforma qualquer falha num `ApiError` com o `status` e o `code`, assim o resto do app só trata um tipo de erro:
+
+| Situação | `ApiError` |
+| --- | --- |
+| Sem conexão, ou falha ao ler a resposta | `status 0`, `NETWORK_ERROR` |
+| A API respondeu com erro no formato do contrato | O `status` e o `code` dela, com os `fields` de validação e os detalhes |
+| A resposta não é JSON, ou é um erro fora do contrato (como uma página de erro de um proxy) | O `status` da resposta, `INTERNAL_ERROR` |
+
+O texto mostrado vem do `code`, pela tabela de `src/lib/errors.ts`. O `message` da API, em inglês, nunca aparece na tela.
+
+**A sessão fica toda com o navegador.** O web nunca vê o token: ele fica no cookie `ritmo_session`, `httpOnly`, que o JavaScript não lê e o navegador envia sozinho. Não há `localStorage` nem header `Authorization`.
+
+- **Saber se está logado:** o `AppLayout` usa o `useSessionGuard`, que busca `/api/me`. Enquanto carrega, mostra só o cabeçalho; com `401`, manda para `/entrar`, levando o aviso "Sua sessão expirou" quando o código é `SESSION_EXPIRED`.
+- **Entrar:** a resposta do login já traz a pessoa, que é gravada no cache `me` antes de ir para `/`, sem buscar de novo.
+- **Sair:** chama a API, limpa o cache e vai para `/entrar`.
+
+**Mesma origem.** O navegador chama sempre `/api` no próprio endereço do web. No `bun dev`, o Vite encaminha para a API; em produção, o servidor do web faz isso (seção 7). Por isso não há CORS, e o cookie funciona igual nos dois.
+
+## 5. Formulários
+
+- Cada formulário usa o schema do `@ritmo/schemas` com o `zodResolver`. A regra e a mensagem de erro são as mesmas da API.
+- A validação acontece **ao enviar** (TO-04). Depois disso, o `useClearErrorOnChange` apaga o erro de um campo assim que a pessoa mexe nele.
+- Quando a API recusa os dados (`422 VALIDATION_ERROR`), os `fields` da resposta marcam o campo certo com `setError`. Os outros erros (como e-mail já usado ou senha errada) aparecem como alerta no formulário.
+- Os campos de texto têm `maxLength` com os mesmos limites do `@ritmo/schemas`, então não dá para digitar além do que a API aceita.
+
+## 6. Sem conexão
+
+- O estado da conexão vem do `onlineManager` do TanStack Query, lido pelo hook `useOnline`.
+- Sem conexão, os botões que mudam dados ficam desabilitados: marcar, desfazer, cadastrar, editar e excluir, incluindo o "Desfazer" dos toasts (RN-50, TO-02).
+- "Sua semana" continua mostrando o último resultado do cache, com o horário em que foi buscado ("Mostrando o que foi salvo às 10:31"). Esse horário é guardado quando a busca da semana termina (`getWeekFetchedAt` em `src/api/week.ts`).
+- Quando a conexão volta, o TanStack Query busca de novo as telas abertas.
+- O cache fica só na memória da aba. Recarregar a página sem conexão não mostra os dados.
+
+## 7. Build e produção
+
+**Carregamento por rota.** Cada página é um arquivo separado, baixado só quando a rota abre, e as bibliotecas ficam em três arquivos que o navegador guarda em cache entre deploys (TO-08).
+
+**Servidor de produção** (`server/index.ts`, um `Bun.serve`):
+
+| Pedido | O que faz |
+| --- | --- |
+| `/health` | Responde `ok` |
+| `/api/*` | Encaminha para a API (`API_URL`), sem os headers de conexão e com o IP da pessoa em `X-Forwarded-For`. Se a API não responder, devolve `502 API_UNAVAILABLE` |
+| `/assets/*` | Entrega o arquivo com cache de um ano, porque o nome muda a cada build. Um arquivo que não existe dá `404` |
+| Outro arquivo do build | Entrega sem cache |
+| Qualquer outra rota | Entrega o `index.html`, e o React Router escolhe a tela |
+
+Todas as respostas levam headers de segurança (`X-Content-Type-Options`, `X-Frame-Options` e `Referrer-Policy`). O caminho do arquivo é conferido para nunca sair da pasta do build.
+
+As variáveis do servidor e do navegador são validadas com Zod, e a imagem Docker roda esse servidor na porta 8080. Os detalhes de como rodar estão no [README do web](../../apps/web/README.md).
