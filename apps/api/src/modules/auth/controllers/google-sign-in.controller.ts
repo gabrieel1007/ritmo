@@ -22,8 +22,7 @@ export const googleSignInController = (handler: StartGoogleSignInHandler) =>
         });
 
         return redirect(authorizationUrl, 302);
-      } catch (error) {
-        console.error("[google] could not start the sign-in", error);
+      } catch {
         return redirect(new URL("/entrar?error=google_failed", env.WEB_URL).toString(), 302);
       }
     },

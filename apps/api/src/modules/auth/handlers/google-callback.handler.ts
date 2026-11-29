@@ -16,6 +16,15 @@ export class GoogleCallbackHandler {
   ) {}
 
   async execute(command: GoogleCallbackCommand) {
+    try {
+      return await this.signIn(command);
+    } catch (error) {
+      console.error("[google] sign-in failed", error);
+      throw error;
+    }
+  }
+
+  private async signIn(command: GoogleCallbackCommand) {
     const profile = await this.googleClient.exchangeCode({
       code: command.code,
       codeVerifier: command.codeVerifier,

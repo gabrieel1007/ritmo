@@ -42,8 +42,7 @@ export const googleCallbackController = (handler: GoogleCallbackHandler) =>
         });
 
         return redirect(webUrl("/"), 302);
-      } catch (error) {
-        console.error("[google] sign-in failed", error);
+      } catch {
         return redirect(webUrl("/entrar?error=google_failed"), 302);
       }
     },

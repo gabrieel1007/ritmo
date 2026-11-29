@@ -1,7 +1,10 @@
-import { beforeEach, describe, expect, it } from "bun:test";
+import { beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { GoogleCallbackCommand } from "../../../src/modules/auth/commands/google-callback.command";
 import { GoogleCallbackHandler } from "../../../src/modules/auth/handlers/google-callback.handler";
-import { StartGoogleSignInHandler } from "../../../src/modules/auth/handlers/start-google-sign-in.handler";
+import {
+  GOOGLE_NOT_CONFIGURED_LOG,
+  StartGoogleSignInHandler,
+} from "../../../src/modules/auth/handlers/start-google-sign-in.handler";
 import { createCodeChallenge } from "../../../src/modules/auth/helpers/pkce";
 import { AuthSharedService } from "../../../src/modules/auth/services/auth-shared.service";
 import { FakeGoogleOAuthClient } from "../../mocks/fake-google-oauth.client";
@@ -24,11 +27,19 @@ describe("StartGoogleSignInHandler", () => {
     expect(new Set([flow.state, flow.nonce, flow.codeVerifier]).size).toBe(3);
   });
 
-  it("should fail when Google is not configured", () => {
+  it("should fail with a single warning line when Google is not configured", () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    const error = spyOn(console, "error").mockImplementation(() => {});
     const googleClient = new FakeGoogleOAuthClient();
     googleClient.configured = false;
 
-    expect(() => new StartGoogleSignInHandler(googleClient).execute()).toThrow();
+    expect(() => new StartGoogleSignInHandler(googleClient).execute()).toThrow(
+      expect.objectContaining({ code: "GOOGLE_SIGN_IN_FAILED", status: 503 }),
+    );
+    expect(warn).toHaveBeenCalledWith(GOOGLE_NOT_CONFIGURED_LOG);
+    expect(error).not.toHaveBeenCalled();
+    warn.mockRestore();
+    error.mockRestore();
   });
 });
 
@@ -91,12 +102,15 @@ describe("GoogleCallbackHandler", () => {
     ]);
   });
 
-  it("should refuse a Google email that is not verified", async () => {
+  it("should refuse a Google email that is not verified and log the failure", async () => {
+    const error = spyOn(console, "error").mockImplementation(() => {});
     googleClient.profile = { ...googleClient.profile, emailVerified: false };
 
     await expect(handler.execute(command())).rejects.toMatchObject({
       code: "GOOGLE_SIGN_IN_FAILED",
     });
     expect(authRepository.users).toHaveLength(0);
+    expect(error).toHaveBeenCalledWith("[google] sign-in failed", expect.anything());
+    error.mockRestore();
   });
 });
