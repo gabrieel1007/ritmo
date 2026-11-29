@@ -7,6 +7,31 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss()],
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: "react",
+                test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/,
+                priority: 3,
+              },
+              {
+                name: "forms",
+                test: /node_modules[\\/](zod|react-hook-form|@hookform)[\\/]/,
+                priority: 2,
+              },
+              {
+                name: "vendor",
+                test: /node_modules[\\/]/,
+                priority: 1,
+              },
+            ],
+          },
+        },
+      },
+    },
     server: {
       proxy: {
         "/api": {
