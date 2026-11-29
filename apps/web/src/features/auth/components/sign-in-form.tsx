@@ -1,3 +1,4 @@
+import { MAX_EMAIL_LENGTH, MAX_PASSWORD_LENGTH } from "@ritmo/schemas";
 import { Button } from "../../../ui/button";
 import { PasswordField } from "../../../ui/password-field";
 import { TextField } from "../../../ui/text-field";
@@ -18,6 +19,7 @@ export function SignInForm({ signIn }: SignInFormProps) {
         label="E-mail"
         type="email"
         autoComplete="email"
+        maxLength={MAX_EMAIL_LENGTH}
         placeholder="voce@email.com"
         disabled={isPending}
         error={errors.email?.message}
@@ -28,6 +30,7 @@ export function SignInForm({ signIn }: SignInFormProps) {
         <PasswordField
           label="Senha"
           autoComplete="current-password"
+          maxLength={MAX_PASSWORD_LENGTH}
           placeholder="Sua senha"
           disabled={isPending}
           error={errors.password?.message}

@@ -1,3 +1,4 @@
+import { MAX_EMAIL_LENGTH } from "@ritmo/schemas";
 import { ApiErrorAlert } from "../../../components/api-error-alert";
 import { Button } from "../../../ui/button";
 import { TextField } from "../../../ui/text-field";
@@ -13,6 +14,7 @@ export function ForgotPasswordForm() {
         label="E-mail"
         type="email"
         autoComplete="email"
+        maxLength={MAX_EMAIL_LENGTH}
         placeholder="voce@email.com"
         autoFocus
         disabled={isPending}

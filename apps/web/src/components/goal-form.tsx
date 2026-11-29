@@ -1,3 +1,4 @@
+import { MAX_GOAL_TITLE_LENGTH } from "@ritmo/schemas";
 import type { ReactNode } from "react";
 import { type GoalFormInput, type GoalFormOutput, useGoalForm } from "../lib/use-goal-form";
 import { useOnline } from "../lib/use-online";
@@ -41,6 +42,7 @@ export function GoalForm({
         <TextField
           label="Qual a atividade?"
           placeholder="Meditar, nadar, ler…"
+          maxLength={MAX_GOAL_TITLE_LENGTH}
           autoFocus
           disabled={isPending}
           error={form.formState.errors.title?.message}

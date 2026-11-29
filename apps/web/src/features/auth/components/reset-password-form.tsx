@@ -1,3 +1,4 @@
+import { MAX_PASSWORD_LENGTH } from "@ritmo/schemas";
 import { ApiErrorAlert } from "../../../components/api-error-alert";
 import { Button } from "../../../ui/button";
 import { PasswordField } from "../../../ui/password-field";
@@ -16,6 +17,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       <PasswordField
         label="Nova senha"
         autoComplete="new-password"
+        maxLength={MAX_PASSWORD_LENGTH}
         placeholder="Mínimo de 8 caracteres"
         disabled={isPending}
         error={errors.password?.message}
@@ -25,6 +27,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       <PasswordField
         label="Repita a nova senha"
         autoComplete="new-password"
+        maxLength={MAX_PASSWORD_LENGTH}
         placeholder="Digite de novo"
         disabled={isPending}
         error={errors.confirmPassword?.message}
