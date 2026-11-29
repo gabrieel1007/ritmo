@@ -9,6 +9,17 @@
 - Marcar uma meta como feita (uma vez por dia) e desfazer.
 - Ver o progresso e o histórico da semana, de domingo a sábado, no fuso horário da pessoa.
 
+## Decisões principais
+
+- **Autenticação feita na mão**, sem biblioteca: senha com argon2id, sessão no banco com o token guardado só como hash e login com Google por OAuth com PKCE ([TO-12](.docs/api/trade-offs.md)).
+- **Recuperar senha não revela se o e-mail tem conta**, e no login um e-mail sem conta e uma senha errada dão a mesma resposta, no mesmo tempo ([TO-05](.docs/api/trade-offs.md)).
+- **Regras garantidas pelo banco**: uma marcação por meta por dia e nome de meta único sem diferenciar maiúsculas, com índices únicos. Excluir uma meta apaga as marcações dela ([TO-09](.docs/api/trade-offs.md)).
+- **A semana no fuso da pessoa**: o navegador envia o fuso, e o servidor calcula "hoje" e a semana de domingo a sábado ([TO-10](.docs/api/trade-offs.md)).
+- **Marcar e desfazer aparecem na hora** (atualização otimista) e voltam ao valor anterior se a API falhar ([arquitetura do web](.docs/web/arquitetura.md)).
+- **Contrato compartilhado**: a API e o web validam com os mesmos schemas Zod do `packages/schemas`, então as regras e as mensagens são as mesmas nos dois lados.
+
+As outras decisões, com as alternativas descartadas e o custo de cada uma, estão no [índice de trade-offs](.docs/trade-offs.md).
+
 ## Estrutura
 
 Monorepo com [Bun workspaces](https://bun.sh/docs/install/workspaces). A API e o web têm o seu próprio `README.md` com os detalhes.
