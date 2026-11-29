@@ -8,35 +8,29 @@ Cobre cadastro e login (autenticação feita na mão), recuperação de senha, m
 
 ## Como rodar
 
-**Requisitos:** Git, Docker com Docker Compose e [Bun](https://bun.sh) 1.3+ (só para a opção A). As portas `3333` e `5432` precisam estar livres.
+**Requisitos:** Git, [Bun](https://bun.sh) 1.3+ e Docker com Docker Compose. As portas `3333` (API), `5432` (Postgres), `1025` e `8025` (Mailpit) precisam estar livres.
 
-### 1. Clonar e configurar
+Os comandos abaixo são rodados em `apps/api`. Para rodar a API e o web juntos a partir da raiz, veja o [README da raiz](../../README.md).
 
-```bash
-git clone https://github.com/gabrieel1007/ritmo.git
-cd ritmo/apps/api
-cp .env.example .env
-```
-
-Defina o `PASSWORD_OPENAPI` no `.env`. Se o `compose.yml` não existir, rode `cp compose.example.yml compose.yml`.
-
-### 2. Subir
-
-**Opção A: desenvolvimento** (Bun na sua máquina, Postgres no Docker, recarrega ao salvar)
+### 1. Configurar
 
 ```bash
 bun install
-docker compose up -d postgres
+cp .env.example .env
+```
+
+Os valores do `.env.example` já funcionam para rodar localmente.
+
+### 2. Subir os serviços e a API
+
+```bash
+docker compose up -d postgres mailpit
 bun run db:migrate
 bun run db:seed   # opcional: usuário de exemplo
 bun dev
 ```
 
-**Opção B: tudo no Docker** (não precisa de Bun; as migrations rodam ao subir)
-
-```bash
-docker compose up -d --build
-```
+O `compose.yml` tem só os serviços locais (Postgres e Mailpit). A API roda com o Bun e recarrega ao salvar.
 
 ### 3. Conferir
 
@@ -46,7 +40,39 @@ curl http://localhost:3333/health
 
 A resposta deve ser `{"status":"ok"}`. Depois abra **http://localhost:3333/docs** com `USER_OPENAPI` / `PASSWORD_OPENAPI` para ver e testar todas as rotas.
 
-Para parar: `docker compose down` (os dados ficam em `./docker/pgdata`).
+Para parar os serviços: `docker compose down` (os dados ficam em `./docker/pgdata` e `./data/mailpit`).
+
+### E-mails em desenvolvimento
+
+Os e-mails (como o link de recuperação de senha) chegam no Mailpit, em **http://localhost:8025** (usuário `admin`, senha `admin`), quando o `.env` tem:
+
+```
+SMTP_HOST=localhost
+SMTP_PORT=1025
+SMTP_USER=admin
+SMTP_PASSWORD=admin
+```
+
+Com o `SMTP_HOST` vazio, como vem no `.env.example`, o link só aparece no terminal da API.
+
+## Imagem Docker
+
+A imagem é buildada a partir da **raiz do repositório**, porque usa o `bun.lock` do monorepo e o pacote `@ritmo/schemas`:
+
+```bash
+docker build -f apps/api/Dockerfile -t ritmo-api:local .
+```
+
+A imagem não roda as migrations: aplique-as com `bun run db:migrate` no banco de destino antes de subir. Para rodar localmente, também a partir da raiz e apontando para o Postgres do compose (pare o `bun dev` antes, para liberar a porta `3333`):
+
+```bash
+docker run --rm -p 3333:3333 --env-file apps/api/.env \
+  --add-host=host.docker.internal:host-gateway \
+  -e DATABASE_URL=postgres://postgres:postgres@host.docker.internal:5432/ritmo \
+  ritmo-api:local
+```
+
+Dentro do container, `localhost` é o próprio container, por isso o banco é acessado por `host.docker.internal`. A imagem roda com o usuário `bun` (sem root), expõe a porta `3333` e tem healthcheck em `/health`.
 
 ## Variáveis de ambiente
 
@@ -58,9 +84,17 @@ Para parar: `docker compose down` (os dados ficam em `./docker/pgdata`).
 | `PORT`                                                | Não         | `3333`                            | Porta da API                                                                       |
 | `NODE_ENV`                                            | Não         | `development`                     | Em `production`, o cookie de sessão exige HTTPS                                    |
 | `WEB_URL`                                             | Não         | `http://localhost:5173`           | URL do front, usada no link de nova senha                                          |
+| `SMTP_HOST`                                           | Em produção | vazio                             | Servidor de e-mail. Vazio fora de produção: o link de nova senha só vai para o log |
+| `SMTP_USER` / `SMTP_PASSWORD`                         | Em produção | vazio                             | Usuário e senha do servidor de e-mail                                              |
+| `SMTP_PORT` / `SMTP_SECURE`                           | Não         | `587` / `false`                   | Porta e TLS do servidor de e-mail (Mailpit: `1025` / `false`)                      |
+| `SMTP_FROM`                                           | Não         | `Ritmo <no-reply@ritmo.app>`      | Remetente dos e-mails                                                              |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`           | Não         | vazio                             | Credenciais do cliente OAuth do Google Cloud                                       |
+| `GOOGLE_REDIRECT_URI`                                 | Não         | vazio                             | Endereço de retorno do Google. Em dev: `http://localhost:5173/api/auth/google/callback` |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Não         | `postgres` / `postgres` / `ritmo` | Credenciais do banco usadas pelo Docker Compose                                    |
 | `POSTGRES_PORT`                                       | Não         | `5432`                            | Porta do Postgres na sua máquina                                                   |
 | `TEST_DATABASE_URL`                                   | Não         | `…/ritmo_test`                    | Banco usado pelos testes (o nome precisa terminar em `_test`)                      |
+
+As três `GOOGLE_` são preenchidas juntas ou ficam todas vazias. Vazias, o botão "Continuar com Google" leva para `/entrar?error=google_failed`; preenchidas só em parte, a API não sobe.
 
 ## Scripts
 
@@ -95,7 +129,7 @@ Como funciona:
 | ------------------------------------------ | ------------------------------------------------------------------------ |
 | `failed to connect to the docker API`      | Ligue o Docker (Docker Desktop, ou o serviço do Docker no Linux/WSL)     |
 | `port is already allocated` / `EADDRINUSE` | Libere as portas `3333` / `5432`, ou mude `PORT` / `POSTGRES_PORT`       |
-| A API para ao subir com um erro do Zod     | Falta uma variável obrigatória no `.env`                                 |
+| A API para ao subir mostrando os campos inválidos | Falta uma variável obrigatória no `.env`, ou as `GOOGLE_` estão preenchidas só em parte |
 | `500` ao criar conta                       | Faltam as tabelas: rode `bun run db:migrate`                             |
 | O navegador não mantém a sessão            | Use `NODE_ENV=development` localmente (em produção o cookie exige HTTPS) |
 

@@ -18,10 +18,24 @@ Rules for `apps/web`. The root `AGENTS.md` rules also apply here.
 ## Commands
 
 ```bash
-bun dev         # start the dev server
-bun run build   # production build
-bun preview     # preview the production build
+bun dev                # start the dev server (Vite, with the /api proxy)
+bun run build          # type check and production build (dist/)
+bun preview            # preview the production build (no /api proxy)
+bun run build:server   # bundle the production server (dist-server/server.js)
+bun start              # run the production server
+bun run typecheck      # type check only
 ```
+
+## Environment variables
+
+| Variable           | Used by                                   | Default                 | Notes                                                                 |
+| ------------------ | ----------------------------------------- | ----------------------- | --------------------------------------------------------------------- |
+| `VITE_API_URL`     | Browser (`src/env.ts`, read at build time) | `/api`                  | A full URL or a path starting with `/`                                |
+| `API_PROXY_TARGET` | Vite dev server (`vite.config.ts`)         | `http://localhost:3333` | Where `bun dev` forwards `/api`. Not used by the build                |
+| `API_URL`          | Production server (`server/env.ts`)        | —                       | Required. Where the production server forwards `/api`                 |
+| `PORT`, `STATIC_DIR` | Production server                        | `8080`, `./dist`        |                                                                       |
+
+All of them are validated with Zod. In the browser, an invalid `VITE_API_URL` throws when the app loads; in `vite.config.ts` and in the production server, an invalid value stops the process. The template is `.env.example`.
 
 ## Project structure
 
@@ -30,7 +44,8 @@ The code is organized **by feature**, like the API modules (`auth`, `goals`, `we
 ```
 src/
 ├── main.tsx                  Mounts <App />
-├── app.tsx                   Providers (query client, toast) and the router (composition root)
+├── app.tsx                   Providers (query client, toast) and the router; pages are loaded with lazy()
+├── env.ts                    Browser environment (VITE_API_URL) validated with Zod
 ├── index.css                 Tailwind import + @theme tokens (from .docs/layout/components.md §10)
 ├── features/
 │   └── <feature>/            auth, goals, week
@@ -51,7 +66,19 @@ src/
 │                             used by more than one feature or by a layout
 └── lib/                      Helpers and hooks shared by features and layouts: errors.ts (error
                               code → pt-BR message), dates.ts, use-online.ts, use-session-guard.ts,
-                              use-sign-out.ts, use-register-goal-state.ts, …
+                              use-sign-out.ts, use-register-goal-state.ts, use-goal-form.ts,
+                              use-create-goal-form.ts, goal-messages.ts, week-cache.ts, …
+```
+
+Outside `src/`:
+
+```
+apps/web/
+├── server/                   Production server (Bun.serve): index.ts serves dist/ and forwards /api
+│                             to API_URL; env.ts validates its environment
+├── vite.config.ts            Tailwind and React plugins, /api proxy for dev, and the vendor chunks
+├── Dockerfile                Builds the app and the server; the image runs server.js on port 8080
+└── .env.example              Environment variables template
 ```
 
 Only create the subfolders a feature needs.
@@ -80,6 +107,8 @@ Every screen below is its own page and route.
 - "Cadastrar meta" (35–45) and "Editar meta" (60–67) are drawers, and "Excluir meta" (47–57) is a confirm dialog. They open over their page and have no route.
 - Routes under the app layout require a session: without one, or on `401`, the user goes to `/entrar`.
 - Route paths are in pt-BR; feature folders, files and components are in English.
+- Pages are loaded on demand: `app.tsx` imports each page with `lazy()`, and both layouts wrap the `Outlet` in `Suspense`. A new page is added the same way, never with a direct import.
+- The build splits the libraries into the `react`, `forms` and `vendor` chunks (`build.rolldownOptions.output.codeSplitting` in `vite.config.ts`). A new heavy library goes into one of these groups.
 
 ## Naming
 
@@ -90,12 +119,21 @@ Every screen below is its own page and route.
 ## Components
 
 - A component used by one feature lives in that feature's `components/`. It moves to `src/components/` only when a second feature or a layout uses it.
-- Design tokens (colors, typography, spacing, radius, motion) come from `.docs/layout/components.md` and live in the Tailwind `@theme`. Never use a raw Tailwind palette class (`zinc-900`, `lime-400`) or a hex value in a component.
+- Design tokens (colors, typography, spacing, radius, motion) come from `.docs/layout/components.md` and live in the Tailwind `@theme`. Never use a raw Tailwind palette class (`zinc-900`, `lime-400`) or a hex value in a component. The only exception is a third-party brand mark, such as the Google colors in `google-icon.tsx`.
+- Buttons and other clickable controls have `cursor-pointer` in their classes, and `cursor-not-allowed` when disabled.
 - Icon-only buttons always have `aria-label` and a tooltip.
 - Focus ring only with the keyboard (`focus-visible`), color `focus`.
 - Loading keeps the component size: spinner + gerund ("Salvando…").
 - Selecting never changes the font weight.
 - Respect `prefers-reduced-motion`: no animation when it is on.
+- Scrollbars are thin and use the theme colors (`scrollbar-width` and `scrollbar-color` in `index.css`).
+
+### Responsive layout
+
+- Below `lg` (1024px) the app area uses a single column, scrolls as a whole page and shows the "Cadastrar meta" button fixed at the bottom.
+- From `lg` the sections sit side by side, the page takes the screen height and only the sections scroll (`lg:overflow-y-auto` with `lg:*:shrink-0`, so the children never shrink). Fixed parts, such as the week progress and the divider, stay outside the scrolling area.
+- The content is centered with `max-w-270` and `px-5` at every size.
+- Drawers, dialogs and the access screens switch at `md`.
 
 ### Composition
 
@@ -112,7 +150,7 @@ Every screen below is its own page and route.
 ### Skeletons
 
 - Skeletons follow the same composite pattern. Every `components/` folder that needs loading states has a `skeleton/` subfolder holding them, one skeleton per file, named `<name>-skeleton.tsx` and exporting `<Name>Skeleton`.
-- Each visual piece has its own skeleton (button, input, icon button, text line, chip, row, card, dialog), and a larger skeleton (a list, a drawer, a modal, a page section) only composes the pieces it needs instead of drawing its own blocks.
+- Each visual piece has its own skeleton (button, input, icon button, text line, goal chip, goal row, history item), and a larger skeleton (a list, a page section, a whole screen) only composes the pieces it needs instead of drawing its own blocks.
 - Placement follows the component rule: a skeleton used by one feature lives in `src/features/<feature>/components/skeleton/`; a skeleton used by more than one feature or by a layout lives in `src/components/skeleton/`.
 - The base block is the `Skeleton` primitive in `src/ui/skeleton.tsx`; skeleton pieces are built on it and never repeat its styles.
 - A skeleton reproduces the size and spacing of the real component so nothing shifts when the content arrives. Fixed text that does not depend on data, such as titles and field labels, is rendered as real text, not as a skeleton block.
