@@ -5,6 +5,7 @@ import { parseTimezone } from "../../shared/helpers/calendar";
 import { presentUser } from "../../users/helpers/user-presenter";
 import { SignUpCommand } from "../commands/sign-up.command";
 import type { SignUpHandler } from "../handlers/sign-up.handler";
+import { resolveClientIp } from "../helpers/client-ip";
 import { RateLimiter } from "../helpers/rate-limiter";
 import { SESSION_COOKIE, sessionCookieOptions } from "../services/auth-shared.service";
 
@@ -14,7 +15,10 @@ export const signUpController = (handler: SignUpHandler) =>
   new Elysia({ name: "auth.sign-up" }).post(
     "/sign-up",
     async ({ body, headers, cookie, status, request, server }) => {
-      const ip = server?.requestIP(request)?.address ?? "unknown";
+      const ip = resolveClientIp({
+        forwardedFor: request.headers.get("x-forwarded-for"),
+        connectionIp: server?.requestIP(request)?.address,
+      });
       const attempt = signUpLimiter.hit(ip);
 
       if (!attempt.allowed) {

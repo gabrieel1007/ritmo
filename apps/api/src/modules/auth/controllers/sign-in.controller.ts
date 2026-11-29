@@ -5,6 +5,7 @@ import { parseTimezone } from "../../shared/helpers/calendar";
 import { presentUser } from "../../users/helpers/user-presenter";
 import { SignInCommand } from "../commands/sign-in.command";
 import type { SignInHandler } from "../handlers/sign-in.handler";
+import { resolveClientIp } from "../helpers/client-ip";
 import { RateLimiter } from "../helpers/rate-limiter";
 import { SESSION_COOKIE, sessionCookieOptions } from "../services/auth-shared.service";
 
@@ -14,7 +15,10 @@ export const signInController = (handler: SignInHandler) =>
   new Elysia({ name: "auth.sign-in" }).post(
     "/sign-in",
     async ({ body, headers, cookie, request, server }) => {
-      const ip = server?.requestIP(request)?.address ?? "unknown";
+      const ip = resolveClientIp({
+        forwardedFor: request.headers.get("x-forwarded-for"),
+        connectionIp: server?.requestIP(request)?.address,
+      });
       const limiterKey = `${ip}:${body.email}`;
       const attempt = signInLimiter.hit(limiterKey);
 
