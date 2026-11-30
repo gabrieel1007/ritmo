@@ -50,11 +50,11 @@ Requisitos: [Git](https://git-scm.com), [Bun](https://bun.sh) 1.3+ e [Docker](ht
 **0. Clone o projeto**
 
 ```bash
-git clone https://github.com/gabrieel1007/ritmo2.git
+git clone https://github.com/gabrieel1007/ritmo.git
 ```
 
 ```bash
-cd ritmo2
+cd ritmo
 ```
 
 Todos os comandos abaixo são rodados na **raiz do projeto**.
