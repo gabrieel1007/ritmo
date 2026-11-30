@@ -108,12 +108,12 @@ Fonte **Inter**. Regras:
 
 ### Sombra
 
-Só em elementos que **flutuam**: drawer, bottom sheet, modal e toast.
+Só em elementos pequenos que **flutuam** sobre o conteúdo: toast, tooltip e menu da conta. Drawer, bottom sheet e modal **não têm sombra**: o overlay escuro já os separa do resto da tela, e uma sombra preta em volta deles fica como um halo sobre o overlay.
 
 | Token | Uso |
 | --- | --- |
-| `shadow` | Toast |
-| `shadow-strong` | Drawer, bottom sheet, modal |
+| `shadow` | Toast, tooltip |
+| `shadow-strong` | Menu da conta |
 
 ---
 
@@ -265,7 +265,7 @@ Bloco com ícone + texto, `radius/md`.
 
 ### Modal de confirmação
 
-- **Desktop:** caixa centralizada (~400px), fundo `surface`, `shadow-strong`. Título + texto + botões "Cancelar" e ação destrutiva à direita.
+- **Desktop:** caixa centralizada (~400px), fundo `surface`, sem sombra. Título + texto + botões "Cancelar" e ação destrutiva à direita.
 - **Mobile:** bottom sheet com botões empilhados (destrutivo em cima, "Cancelar" embaixo).
 
 ### Avatar
