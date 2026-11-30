@@ -38,7 +38,7 @@ export function ConfirmDialog({
         <AlertDialog.Backdrop className="fixed inset-0 z-40 bg-overlay transition-opacity duration-medium ease-standard data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <AlertDialog.Popup
           className={[
-            "fixed z-50 flex flex-col gap-6 bg-surface shadow-strong outline-none",
+            "fixed z-50 flex flex-col gap-6 bg-surface outline-none",
             "inset-x-0 bottom-0 rounded-t-xl p-5",
             "md:inset-auto md:top-1/2 md:left-1/2 md:w-100 md:max-w-[calc(100vw-2.5rem)] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:p-6",
             "transition-opacity duration-medium ease-standard",

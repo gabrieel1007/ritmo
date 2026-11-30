@@ -27,7 +27,7 @@ export function Drawer({
         <Dialog.Popup
           initialFocus={initialFocus}
           className={[
-            "fixed right-0 bottom-0 left-0 z-50 flex max-h-[85dvh] flex-col rounded-t-xl bg-surface shadow-strong outline-none",
+            "fixed right-0 bottom-0 left-0 z-50 flex max-h-[85dvh] flex-col rounded-t-xl bg-surface outline-none",
             "transition-transform duration-medium ease-standard",
             "data-[starting-style]:translate-y-full data-[ending-style]:translate-y-full",
             "md:top-0 md:bottom-0 md:left-auto md:h-dvh md:max-h-none md:w-100 md:rounded-none",
